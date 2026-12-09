@@ -60,6 +60,59 @@ CLASSIC_9 = ["goldschmidt_t", "octahedral_factor", "delta_r", "delta_X_rel", "me
 TEMPORAL_CUT = 2024
 
 
+# ------------------------------------------------------------------ uncertainty --
+# protocol: docs/protocoles/02_evaluation_ic.md
+N_BOOT = 1000
+
+
+def system_publication_components(groups, dois):
+    """Connected components of the graph linking each cation system to every paper that
+    reports it: two systems of one paper always fall in the same fold."""
+    parent = {}
+
+    def find(a):
+        parent.setdefault(a, a)
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    for g, d in zip(groups, dois):
+        parent[find("s:" + g)] = find("d:" + d)
+    return np.array([find("s:" + g) for g in groups])
+
+
+def _boot_index(groups, rng):
+    G = np.unique(groups)
+    where = {g: np.flatnonzero(groups == g) for g in G}
+    return lambda: np.concatenate([where[g] for g in rng.choice(G, len(G))])
+
+
+def boot_ci(y, pred, groups):
+    """95 % intervals of accuracy and macro F1, bootstrap over groups."""
+    draw = _boot_index(groups, np.random.default_rng(SEED))
+    A, F = [], []
+    for _ in range(N_BOOT):
+        i = draw()
+        A.append(accuracy_score(y[i], pred[i]))
+        F.append(f1_score(y[i], pred[i], average="macro"))
+    return (float(np.percentile(A, 2.5)), float(np.percentile(A, 97.5)),
+            float(np.percentile(F, 2.5)), float(np.percentile(F, 97.5)))
+
+
+def paired_diff(y, pa, pb, groups):
+    """Accuracy of pa minus accuracy of pb, with its 95 % paired-bootstrap interval."""
+    draw = _boot_index(groups, np.random.default_rng(SEED))
+    hit = (pa == y).astype(float) - (pb == y).astype(float)
+    D = [hit[draw()].mean() for _ in range(N_BOOT)]
+    return float(hit.mean()), float(np.percentile(D, 2.5)), float(np.percentile(D, 97.5))
+
+
+def per_system_accuracy(y, pred, groups):
+    """Each cation system weighs 1, whatever its number of samples."""
+    w = 1.0 / np.array([np.sum(groups == g) for g in groups])
+    return float(np.sum(w * (pred == y)) / np.sum(w))
+
+
 def hgb():
     return HistGradientBoostingClassifier(**HGB_PARAMS)
 
@@ -311,17 +364,20 @@ def main():
     line(f"     classe majoritaire ({maj}) : exactitude {np.mean(y == maj):.3f}")
     M["baselines"] = {"majority": {"class": maj, "accuracy": float(np.mean(y == maj))}}
     pn = nearest_system_baseline(cats, y, groups)
+    base_pred = {"systeme publie le plus proche": pn}
     a, f = scores(y, pn)
     line(f"     systeme publie le plus proche (Jaccard, sans apprentissage) : "
          f"exactitude {a:.3f}, F1 macro {f:.3f}")
     M["baselines"]["nearest_system"] = {"accuracy": a, "f1_macro": f}
     oh = [fi["has_" + e] for e in onehot]
-    a, f = scores(y, oof(hgb, X[:, oh], y, groups)[0])
+    base_pred["presence des cations"] = oof(hgb, X[:, oh], y, groups)[0]
+    a, f = scores(y, base_pred["presence des cations"])
     line(f"     arbres boostes, presence des 30 cations seulement : exactitude {a:.3f}, "
          f"F1 macro {f:.3f}")
     M["baselines"]["cation_presence"] = {"accuracy": a, "f1_macro": f}
     c9 = [fi[n] for n in CLASSIC_9]
-    a, f = scores(y, oof(hgb, X[:, c9], y, groups)[0])
+    base_pred["9 descripteurs classiques"] = oof(hgb, X[:, c9], y, groups)[0]
+    a, f = scores(y, base_pred["9 descripteurs classiques"])
     line(f"     arbres boostes, 9 descripteurs classiques : exactitude {a:.3f}, "
          f"F1 macro {f:.3f}")
     M["baselines"]["classic_9"] = {"accuracy": a, "f1_macro": f}
@@ -340,7 +396,8 @@ def main():
     M["cv"]["equimolar_subset"] = {"n": int(eqm.sum()), "accuracy": a_eq, "f1_macro": f_eq}
     lr = lambda: make_pipeline(StandardScaler(),  # noqa: E731
                                LogisticRegression(max_iter=4000, class_weight="balanced"))
-    a, f = scores(y, oof(lr, X, y, groups)[0])
+    base_pred["regression logistique"] = oof(lr, X, y, groups)[0]
+    a, f = scores(y, base_pred["regression logistique"])
     line(f"     regression logistique, 134 descripteurs : exactitude {a:.3f}, "
          f"F1 macro {f:.3f}")
     M["baselines"]["logistic"] = {"accuracy": a, "f1_macro": f}
@@ -380,7 +437,8 @@ def main():
     km = KMeans(n_clusters=20, n_init=10, random_state=SEED).fit(X[:, oh])
     line("3. Chimie inedite : 20 groupes de systemes voisins (k-moyennes sur la presence "
          "des cations), chacun retire a son tour")
-    a, f = scores(y, oof(hgb, X, y, km.labels_)[0])
+    p_chem = oof(hgb, X, y, km.labels_)[0]
+    a, f = scores(y, p_chem)
     a0, f0 = scores(y, nearest_system_baseline(cats, y, km.labels_))
     a1, f1b = scores(y, oof(hgb, X[:, oh], y, km.labels_)[0])
     line(f"   arbres boostes, 134 descripteurs : exactitude {a:.3f}, F1 macro {f:.3f}")
@@ -391,7 +449,57 @@ def main():
                                 "nearest_system": a0}
     line()
 
-    # 4. final model, applicability domain, export --------------------------------
+    # 4. publication-level evaluation (docs/protocoles/02_evaluation_ic.md) --------
+    line("4. Incertitudes et groupage par publication (protocole 2) : IC 95 % par bootstrap "
+         f"sur les groupes, {N_BOOT} tirages")
+    dois = np.array([r["doi"] or ("sans-doi:" + r["title"]) for r in rows])[lab]
+    comp = system_publication_components(groups, dois)
+    pc_pred = oof(hgb, X, y, comp)[0]
+    E = {}
+
+    def ci_line(label, yy, pp, gg):
+        a_, f_ = scores(yy, pp)
+        lo, hi, flo, fhi = boot_ci(yy, pp, gg)
+        line(f"   {label} : exactitude {a_:.3f} [{lo:.3f}-{hi:.3f}], "
+             f"F1 macro {f_:.3f} [{flo:.3f}-{fhi:.3f}]")
+        return {"accuracy": a_, "accuracy_ci": [lo, hi], "f1_macro": f_, "f1_ci": [flo, fhi]}
+    E["system"] = ci_line(f"groupes = systeme ({len(set(groups))})", y, pred, groups)
+    E["system_publication"] = ci_line(
+        f"groupes = systeme + publication ({len(set(comp))} composantes)", y, pc_pred, comp)
+    E["temporal_unseen"] = ci_line(
+        f"temporelle, {int(unseen.sum())} systemes inedits", y[te][unseen], pt[unseen],
+        groups[te][unseen])
+    E["leave_chemistry_out"] = ci_line("chimie inedite (20 groupes)", y, p_chem, km.labels_)
+    E["per_system"] = {"system": per_system_accuracy(y, pred, groups),
+                       "system_publication": per_system_accuracy(y, pc_pred, groups)}
+    line(f"   une voix par systeme : exactitude {E['per_system']['system']:.3f} (groupes = "
+         f"systeme), {E['per_system']['system_publication']:.3f} (systeme + publication)")
+    prudent = min(("system", "system_publication"), key=lambda k: E[k]["accuracy"])
+    E["headline"] = prudent
+    line(f"   chiffre mis en avant (le plus prudent) : groupes = "
+         f"{'systeme' if prudent == 'system' else 'systeme + publication'}")
+    line("   modele - reference, difference d'exactitude appariee [IC 95 %] :")
+    E["paired"] = {}
+    for name, pb in base_pred.items():
+        d, lo, hi = paired_diff(y, pred, pb, groups)
+        verdict = "meilleur" if lo > 0 else ("moins bon" if hi < 0 else "non distinguable")
+        line(f"     {name:<30s} {d:+.3f} [{lo:+.3f} ; {hi:+.3f}] -> {verdict}")
+        E["paired"][name] = {"diff": d, "ci": [lo, hi], "verdict": verdict}
+    line("   courbe de fiabilite (probabilites calibrees, classe predite) :")
+    E["reliability"] = []
+    edges = np.linspace(0, 1, 11)
+    for lo_, hi_ in zip(edges[:-1], edges[1:]):
+        m_ = (conf > lo_) & (conf <= hi_)
+        if m_.sum():
+            line(f"     confiance {lo_:.1f}-{hi_:.1f} : {int(m_.sum()):4d} echantillons, "
+                 f"confiance moyenne {conf[m_].mean():.3f}, exactitude {hit[m_].mean():.3f}")
+            E["reliability"].append({"bin": [float(lo_), float(hi_)], "n": int(m_.sum()),
+                                     "confidence": float(conf[m_].mean()),
+                                     "accuracy": float(hit[m_].mean())})
+    M["publication_eval"] = E
+    line()
+
+    # 5. final model, applicability domain, export --------------------------------
     final = hgb().fit(X, y)
     assert list(final.classes_) == CLASSES
     model = {"classes": CLASSES,
@@ -433,7 +541,7 @@ def main():
     sk_raw = final._raw_predict(PX)
     ex_raw = np.array([raw_from_export(model, x) for x in PX])
     gap = float(np.abs(sk_raw - ex_raw).max())
-    line(f"4. Export : {sum(len(t) for it in model['trees'] for t in it)} noeuds ; "
+    line(f"5. Export : {sum(len(t) for it in model['trees'] for t in it)} noeuds ; "
          f"ecart maximal arbres exportes / scikit-learn sur le probe : {gap:.1e}")
     if gap > 1e-12:
         raise SystemExit("exported trees do not reproduce scikit-learn: not writing")

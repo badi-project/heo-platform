@@ -14,9 +14,9 @@ criblage de 739 222 compositions.
 
 | Sortie | Statut | Performance mesurée |
 |---|---|---|
-| Famille structurale (6 classes) | opérationnel | exactitude 93,2 %, F1 macro 0,875 (validation groupée par système, étiquettes auditées) |
-| — sur des systèmes publiés après l'entraînement | opérationnel | 88,7 % sur 186 systèmes inédits de 2025-2027 (présence des cations seule : 72,0 %) |
-| — sur des familles chimiques entières retirées | opérationnel | 90,8 % (système publié le plus proche : 55,9 %) |
+| Famille structurale (6 classes) | opérationnel | exactitude 92,4 % [IC 95 % 87,2-95,1], F1 macro 0,866 [0,757-0,906] (validation groupée par système et publication, étiquettes auditées) |
+| — sur des systèmes publiés après l'entraînement | opérationnel | 88,7 % [82,8-93,8] sur 186 systèmes inédits de 2025-2027 (présence des cations seule : 72,0 %) |
+| — sur des familles chimiques entières retirées | opérationnel | 90,8 % [86,5-94,4] (système publié le plus proche : 55,9 %) |
 | Pérovskite ou non | opérationnel | 98,9 % (règle de Goldschmidt optimisée sur la base : 95,0 %) |
 | Calibration des probabilités | opérationnel | erreur 0,055 → 0,028 (température ajustée sur d'autres systèmes) |
 | Paramètre de maille des spinelles (CHGNet) | opérationnel, ± 0,5 % | 0,35 % sur 13 spinelles HEO de maille mesurée ; échantillon interne +0,24 % |
@@ -93,6 +93,23 @@ les critères ; 318 lignes ont été relues contre le titre, la phrase source et
 - Effet : exactitude 91,6 → 93,2 %, F1 macro 0,848 → 0,875. Les références montent
   autant (système le plus proche 73,8 → 75,5 %) : le gain vient surtout d'un jeu de test
   moins bruité, pas d'un meilleur modèle.
+
+### Incertitudes et comparaison aux références (protocole 2)
+
+Chaque chiffre du classifieur porte maintenant un intervalle de confiance à 95 %
+(bootstrap sur les groupes, `QC/training_report.txt`, §4 ; protocole
+`docs/protocoles/02_evaluation_ic.md`). Regrouper aussi les systèmes d'un même article
+coûte 0,8 point (93,2 → 92,4 %) ; c'est ce chiffre, le plus prudent, qui est mis en avant.
+Quand chaque système ne compte qu'une fois, l'exactitude est de 91,2 %.
+
+Comparé à ses références par bootstrap apparié, le modèle est **meilleur** que le
+système publié le plus proche (+17,6 points [+4,9 ; +35,9]) et que la seule présence
+des cations (+6,6 [+3,6 ; +10,7]). Il n'est **pas distinguable** d'arbres entraînés sur
+9 descripteurs classiques (+1,0 [−0,6 ; +2,6]) ni d'une régression logistique (+2,2
+[−0,4 ; +6,6]) : les 134 descripteurs n'apportent pas de gain démontré sur ces
+données. Les probabilités au-dessus de 0,8 sont fiables (585 prédictions à 0,977 de
+confiance moyenne, 95,9 % justes) ; entre 0,4 et 0,7, la confiance surestime un peu
+l'exactitude.
 
 ### Couche physique et boucle de décision (étapes 1 à 3)
 

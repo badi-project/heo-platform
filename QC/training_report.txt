@@ -34,7 +34,28 @@ scikit-learn 1.9.1, numpy 2.5.3, graine 0
    presence des cations seulement : exactitude 0.834, F1 macro 0.681
    systeme publie le plus proche : exactitude 0.559, F1 macro 0.479
 
-4. Export : 22758 noeuds ; ecart maximal arbres exportes / scikit-learn sur le probe : 0.0e+00
+4. Incertitudes et groupage par publication (protocole 2) : IC 95 % par bootstrap sur les groupes, 1000 tirages
+   groupes = systeme (395) : exactitude 0.932 [0.898-0.955], F1 macro 0.875 [0.787-0.916]
+   groupes = systeme + publication (288 composantes) : exactitude 0.924 [0.872-0.951], F1 macro 0.866 [0.757-0.906]
+   temporelle, 186 systemes inedits : exactitude 0.887 [0.828-0.938], F1 macro 0.779 [0.664-0.875]
+   chimie inedite (20 groupes) : exactitude 0.908 [0.865-0.944], F1 macro 0.820 [0.639-0.852]
+   une voix par systeme : exactitude 0.922 (groupes = systeme), 0.912 (systeme + publication)
+   chiffre mis en avant (le plus prudent) : groupes = systeme + publication
+   modele - reference, difference d'exactitude appariee [IC 95 %] :
+     systeme publie le plus proche  +0.176 [+0.049 ; +0.359] -> meilleur
+     presence des cations           +0.066 [+0.036 ; +0.107] -> meilleur
+     9 descripteurs classiques      +0.010 [-0.006 ; +0.026] -> non distinguable
+     regression logistique          +0.022 [-0.004 ; +0.066] -> non distinguable
+   courbe de fiabilite (probabilites calibrees, classe predite) :
+     confiance 0.3-0.4 :    1 echantillons, confiance moyenne 0.315, exactitude 0.000
+     confiance 0.4-0.5 :    8 echantillons, confiance moyenne 0.463, exactitude 0.500
+     confiance 0.5-0.6 :   18 echantillons, confiance moyenne 0.556, exactitude 0.667
+     confiance 0.6-0.7 :    9 echantillons, confiance moyenne 0.654, exactitude 0.667
+     confiance 0.7-0.8 :   36 echantillons, confiance moyenne 0.761, exactitude 0.778
+     confiance 0.8-0.9 :  148 echantillons, confiance moyenne 0.877, exactitude 0.939
+     confiance 0.9-1.0 :  585 echantillons, confiance moyenne 0.977, exactitude 0.959
+
+5. Export : 22758 noeuds ; ecart maximal arbres exportes / scikit-learn sur le probe : 0.0e+00
    domaine d'applicabilite : 20 descripteurs, k = 5, seuil 2.859 (95e centile)
 
 genere par tools/train_model.py
