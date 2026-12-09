@@ -62,3 +62,18 @@ liste : le modèle n'y a pas fait ses preuves.
   à classer, pas à annoncer une chance de succès.
 
 Script : `tools/domain_candidates.py`, mode `--check`.
+
+## Amendement A1 (9 décembre 2026, après une première exécution, avant publication de toute liste)
+
+La première exécution comparait le score d'un système parent **vu à l'entraînement** au
+score de systèmes enfants **jamais vus**. Les arbres ajustent presque parfaitement leurs
+exemples d'entraînement : le gain était biaisé (nul pour les parents bien ajustés, énorme
+pour ceux dont la stœchiométrie publiée diffère de l'équimolaire). Ce biais rend la liste
+d'ajouts ininterprétable ; il ne s'agit pas d'un réglage sur un résultat.
+
+Correction : le gain d'un ajout ou d'une substitution est calculé avec le modèle du pli
+(20 plis groupés par système et publication, ceux de l'étape 3) qui **n'a pas vu** le
+système parent ; parent et enfant sont notés par ce même modèle. Le filtre de consensus
+et la liste des nouveaux systèmes ne changent pas. Tout le reste du protocole est
+inchangé. La première exécution (143 lignes, SHA-256
+c2e1452498c843f97cade904c41487b325fa9b25e3e178214ed44219997bd548) n'est pas publiée.
