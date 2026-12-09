@@ -196,6 +196,15 @@ des hypothèses à tester, pas des prédictions de performance. Elles sont figé
 test aveugle : à partir de 2027, les couples système/domaine publiés après le
 9 décembre 2026 seront comparés à un tirage au hasard dans les mêmes espaces.
 
+### Gel du modèle et test aveugle (protocole 7)
+
+Le modèle et la liste de candidats sont gelés au 9 décembre 2026
+(`docs/protocoles/07_test_aveugle.md`). À partir de 2028, `tools/blind_test.py` comptera
+les couples système/domaine de la liste publiés après le gel et les comparera à 10 000
+listes tirées au hasard dans les mêmes espaces (critère : p < 0,05 ; non concluant sous
+5 couples nouveaux). Fiches : `docs/FICHE_MODELE.md`, `docs/FICHE_DONNEES.md` ; plan
+d'article : `docs/PLAN_ARTICLE.md`.
+
 ### Couche physique et boucle de décision (étapes 1 à 3)
 
 Le classifieur dit ce que la littérature *rapporte*. Trois prolongements ajoutent ce
