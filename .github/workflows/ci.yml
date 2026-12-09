@@ -47,12 +47,6 @@ jobs:
       - name: Domain relabelling report is up to date
         run: python tools/label_domains.py --check
 
-      - name: Domain model report is up to date
-        run: python tools/domain_model.py --check
-
-      - name: Retrospective discovery report is up to date
-        run: python tools/retro_discovery.py --check
-
       - name: Page payload is up to date with data and model
         run: python tools/build_app.py --check
 
@@ -70,3 +64,23 @@ jobs:
 
       - name: Lattice-model validation report is up to date and its reference gate met
         run: python tools/validate_lattice.py --check
+
+  # Model-dependent reports need the pinned training stack (numpy, scikit-learn);
+  # one Python version is enough, the results are compared to the committed reports.
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install training dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements-train.txt
+
+      - name: Domain model report is up to date
+        run: python tools/domain_model.py --check
+
+      - name: Retrospective discovery report is up to date
+        run: python tools/retro_discovery.py --check
