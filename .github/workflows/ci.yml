@@ -44,6 +44,9 @@ jobs:
       - name: Label audit report is up to date
         run: python tools/audit_labels.py --check
 
+      - name: Domain relabelling report is up to date
+        run: python tools/label_domains.py --check
+
       - name: Page payload is up to date with data and model
         run: python tools/build_app.py --check
 

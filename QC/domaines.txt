@@ -1,0 +1,6 @@
+entrees : 1043
+decision : accord 742, relu 301
+domaines : none 191, battery 150, oxygen_electrocatalysis 146, thermal_catalysis 85, magnetic 84, other 77, thermal_protection 77, photocatalysis 62, dielectric 47, other_electrocatalysis 33, supercapacitor 33, fuel_cell 24, electromagnetic 17, sensing 17
+accord avec l'audit de l'etape 1 (domaines juges correct ou faux, ramenes a la taxonomie) : 229 / 246
+
+genere par tools/label_domains.py
