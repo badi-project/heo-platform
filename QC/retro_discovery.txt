@@ -1,0 +1,71 @@
+Test de decouverte retrospectif (protocole 4)
+==============================================================
+entrainement : 296 systemes publies jusqu'en 2024 ; test A : 239 systemes apparus en 2025+ ; descripteurs : 134
+
+battery : 51 positifs en entrainement ; test A 30/239 positifs ; test B 7/245
+   arbres boostes, 134 descripteurs           PR-AUC 0.637  ROC-AUC 0.872  rappel top10% 0.53
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.304  ROC-AUC 0.792  rappel top10% 0.30
+   logistique, presence des cations           PR-AUC 0.427  ROC-AUC 0.861  rappel top10% 0.30
+   frequence du domaine                       PR-AUC 0.126  ROC-AUC 0.500  rappel top10% 0.03
+oxygen_electrocatalysis : 40 positifs en entrainement ; test A 33/239 positifs ; test B 9/256
+   arbres boostes, 134 descripteurs           PR-AUC 0.335  ROC-AUC 0.798  rappel top10% 0.27
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.253  ROC-AUC 0.719  rappel top10% 0.15
+   logistique, presence des cations           PR-AUC 0.399  ROC-AUC 0.824  rappel top10% 0.30
+   frequence du domaine                       PR-AUC 0.138  ROC-AUC 0.500  rappel top10% 0.06
+other_electrocatalysis : 8 positifs en entrainement, 11 en test A, hors evaluation
+thermal_catalysis : 23 positifs en entrainement ; test A 25/239 positifs ; test B 11/273
+   arbres boostes, 134 descripteurs           PR-AUC 0.212  ROC-AUC 0.640  rappel top10% 0.28
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.122  ROC-AUC 0.584  rappel top10% 0.08
+   logistique, presence des cations           PR-AUC 0.244  ROC-AUC 0.726  rappel top10% 0.32
+   frequence du domaine                       PR-AUC 0.105  ROC-AUC 0.500  rappel top10% 0.32
+photocatalysis : 24 positifs en entrainement ; test A 27/239 positifs ; test B 4/272
+   arbres boostes, 134 descripteurs           PR-AUC 0.441  ROC-AUC 0.762  rappel top10% 0.41
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.184  ROC-AUC 0.643  rappel top10% 0.15
+   logistique, presence des cations           PR-AUC 0.412  ROC-AUC 0.736  rappel top10% 0.37
+   frequence du domaine                       PR-AUC 0.113  ROC-AUC 0.500  rappel top10% 0.19
+magnetic : 35 positifs en entrainement ; test A 20/239 positifs ; test B 1/261
+   arbres boostes, 134 descripteurs           PR-AUC 0.280  ROC-AUC 0.748  rappel top10% 0.30
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.264  ROC-AUC 0.776  rappel top10% 0.45
+   logistique, presence des cations           PR-AUC 0.275  ROC-AUC 0.805  rappel top10% 0.35
+   frequence du domaine                       PR-AUC 0.084  ROC-AUC 0.500  rappel top10% 0.05
+dielectric : 25 positifs en entrainement ; test A 7/239 positifs ; test B 4/271
+   arbres boostes, 134 descripteurs           PR-AUC 0.648  ROC-AUC 0.851  rappel top10% 0.71
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.067  ROC-AUC 0.696  rappel top10% 0.29
+   logistique, presence des cations           PR-AUC 0.324  ROC-AUC 0.811  rappel top10% 0.43
+   frequence du domaine                       PR-AUC 0.029  ROC-AUC 0.500  rappel top10% 0.14
+thermal_protection : 41 positifs en entrainement ; test A 23/239 positifs ; test B 5/255
+   arbres boostes, 134 descripteurs           PR-AUC 0.491  ROC-AUC 0.890  rappel top10% 0.48
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.163  ROC-AUC 0.628  rappel top10% 0.17
+   logistique, presence des cations           PR-AUC 0.417  ROC-AUC 0.856  rappel top10% 0.43
+   frequence du domaine                       PR-AUC 0.096  ROC-AUC 0.500  rappel top10% 0.00
+fuel_cell : 10 positifs en entrainement ; test A 10/239 positifs ; test B 2/286
+   arbres boostes, 134 descripteurs           PR-AUC 0.212  ROC-AUC 0.792  rappel top10% 0.50
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.092  ROC-AUC 0.671  rappel top10% 0.30
+   logistique, presence des cations           PR-AUC 0.261  ROC-AUC 0.715  rappel top10% 0.50
+   frequence du domaine                       PR-AUC 0.042  ROC-AUC 0.500  rappel top10% 0.00
+supercapacitor : 8 positifs en entrainement, 9 en test A, hors evaluation
+electromagnetic : 9 positifs en entrainement, 2 en test A, hors evaluation
+sensing : 6 positifs en entrainement, 2 en test A, hors evaluation
+other : 30 positifs en entrainement ; test A 25/239 positifs ; test B 4/266
+   arbres boostes, 134 descripteurs           PR-AUC 0.116  ROC-AUC 0.500  rappel top10% 0.04
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.118  ROC-AUC 0.502  rappel top10% 0.20
+   logistique, presence des cations           PR-AUC 0.173  ROC-AUC 0.552  rappel top10% 0.20
+   frequence du domaine                       PR-AUC 0.105  ROC-AUC 0.500  rappel top10% 0.20
+
+PR-AUC macro sur 8 domaines (test A, 'other' exclu) : battery, oxygen_electrocatalysis, thermal_catalysis, photocatalysis, magnetic, dielectric, thermal_protection, fuel_cell
+   arbres boostes, 134 descripteurs           0.407 [0.340-0.495]
+   systeme positif le plus proche (Jaccard)   0.181 [0.156-0.228]
+   logistique, presence des cations           0.345 [0.291-0.453]
+   frequence du domaine                       0.092 [0.082-0.101]
+   modele - systeme positif le plus proche (Jaccard) +0.226 [+0.162 ; +0.295]
+   modele - logistique, presence des cations         +0.062 [-0.018 ; +0.125]
+   modele - frequence du domaine                     +0.315 [+0.248 ; +0.401]
+   critere pre-enregistre : ATTEINT
+
+Test B (nouveaux usages de systemes connus, hors critere) : 47 couples sur 2385 candidats, PR-AUC moyenne sur les domaines
+   arbres boostes, 134 descripteurs           0.151
+   systeme positif le plus proche (Jaccard)   0.103
+   logistique, presence des cations           0.155
+   frequence du domaine                       0.020
+
+genere par tools/retro_discovery.py
