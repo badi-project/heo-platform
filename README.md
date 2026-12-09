@@ -111,6 +111,39 @@ données. Les probabilités au-dessus de 0,8 sont fiables (585 prédictions à 0
 confiance moyenne, 95,9 % justes) ; entre 0,4 et 0,7, la confiance surestime un peu
 l'exactitude.
 
+### Domaines d'application : où la communauté a publié un usage (protocole 3)
+
+Chaque entrée porte maintenant un domaine d'application relu (`domain`, 14 classes,
+`docs/protocoles/03_modele_domaines.md`) : 742 par règle concordante, 301 relues à la main
+avec justification (`QC/domaines_relus.csv`). Pour chaque domaine ayant au moins 20
+systèmes publiés, un classifieur dit si un système cationique ressemble à ceux qui y ont
+été publiés (`tools/domain_model.py`, rapport `QC/domain_model.txt`, 535 systèmes,
+20 plis groupés par système et publication).
+
+Critère fixé d'avance : battre le système publié le plus proche (Jaccard sur les
+cations) en PR-AUC, intervalle apparié à 95 % excluant zéro.
+
+| domaine | systèmes | PR-AUC modèle | plus proche | présence cations | critère |
+|---|---|---|---|---|---|
+| batteries | 88 | 0,62 | 0,44 | 0,48 | **atteint** |
+| barrières thermiques | 69 | 0,53 | 0,13 | 0,40 | **atteint** |
+| diélectriques | 36 | 0,41 | 0,24 | 0,26 | **atteint** |
+| piles SOFC/PCFC | 22 | 0,32 | 0,20 | 0,29 | atteint de justesse (borne basse +0,00003) |
+| photocatalyse | 55 | 0,28 | 0,15 | 0,28 | **atteint** |
+| électrocatalyse de l'oxygène | 82 | 0,44 | 0,36 | 0,48 | non |
+| magnétisme | 56 | 0,29 | 0,24 | 0,24 | non |
+| catalyse thermique | 59 | 0,27 | 0,18 | 0,26 | non |
+| supercondensateurs | 23 | 0,13 | 0,11 | 0,11 | non |
+| autre électrocatalyse | 25 | 0,04 | 0,07 | 0,09 | non |
+| autres usages | 59 | 0,13 | 0,12 | 0,13 | non |
+
+Le modèle apprend **où un usage a été publié**, pas une performance : un domaine absent
+peut être un domaine jamais essayé. En photocatalyse et en électrocatalyse de l'oxygène,
+la seule présence des cations fait aussi bien que les 134 descripteurs. Les domaines où
+le critère n'est pas atteint n'auront pas de score dans les étapes suivantes. Ce résultat
+est une validation croisée sur des systèmes publiés ; le test qui compte pour la
+découverte (prédire des usages publiés après 2024) est l'étape 4.
+
 ### Couche physique et boucle de décision (étapes 1 à 3)
 
 Le classifieur dit ce que la littérature *rapporte*. Trois prolongements ajoutent ce
@@ -233,6 +266,7 @@ QC/         rapports régénérés : nettoyage, entraînement, criblage, parité
 | `data/heo_database_raw.csv` | base v1.0 telle que publiée, jamais modifiée (entrée du nettoyage) |
 | `data/heo_database.csv` | 1 043 échantillons curés, fractions relues, étiquettes auditées, DOI et phrase source |
 | `data/heo_features.csv` | matrice des 134 descripteurs |
+| `data/domain_oof.csv` | scores de domaine hors pli, par système (protocole 3) |
 | `data/heo_candidats.csv` | 4 030 candidats non publiés, avec voisin publié le plus proche |
 | `data/screening_all.csv.gz` | les 739 222 compositions criblées |
 | `data/heo_corpus.jsonl` | 2 189 notices récoltées (EuropePMC, Crossref, arXiv), sans résumé |
@@ -327,6 +361,10 @@ Le détail complet, les contrôles physiques et les pièges de portage sont dans
 - Les grandeurs calculées (`thermo/`) viennent d'un potentiel appris, pas de la DFT ;
   ses erreurs redox brutes atteignent 0,7 eV/O et ne sont corrigées que pour Co, Fe et
   Mn (rapport, §11.2).
+- Le modèle de domaine dit si un système **ressemble à ceux publiés dans un domaine**,
+  pas s'il y sera performant. Il hérite des biais de la littérature (domaines à la mode,
+  familles faciles à synthétiser). Électromagnétisme et capteurs (moins de 20 systèmes)
+  ne sont pas modélisés.
 
 ## Licence
 

@@ -15,10 +15,11 @@ never names. This script replaces the language-model set by what the paper write
    stoichiometry cannot be guessed;
 3. entries with fewer than five cations at >= 1 % of the cation sum are dropped;
 4. exact duplicates (same DOI, same fractions, same labels) are merged;
-5. the label audit (QC/audit_etiquettes.csv, protocol docs/protocoles/01_audit_etiquettes.md)
+5. the application domain (``domain``) is set by tools/label_domains.py;
+6. the label audit (QC/audit_etiquettes.csv, protocol docs/protocoles/01_audit_etiquettes.md)
    is applied: non-oxides, unresolved site placeholders and duplicates are dropped,
    multiphase samples lose their family, wrong families and domains are corrected;
-6. the same study published twice (preprint and journal version) counts once: same
+7. the same study published twice (preprint and journal version) counts once: same
    normalised title and formula -> one row, a journal DOI preferred to a preprint DOI,
    a preprint DOI to none.
 
@@ -43,6 +44,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import features  # noqa: E402
 import formula  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import label_domains  # noqa: E402
 
 RAW = os.path.join(ROOT, "data", "heo_database_raw.csv")   # v1.0, never edited
 AUDIT = os.path.join(ROOT, "QC", "audit_etiquettes.csv")
@@ -233,13 +237,14 @@ def main(check=False):
         rows = list(csv.DictReader(fh))
     fields = list(rows[0].keys())
     rows += lab_rows(fields + ["cations_llm"])
-    for extra in ("cations_llm", "stoich_source", "parse_flags"):
+    for extra in ("cations_llm", "stoich_source", "parse_flags", "domain"):
         if extra not in fields:
             fields.append(extra)
 
     kept, dropped, seen = [], Counter(), set()
     changed = Counter()
     audit = load_audit()
+    domain_review = label_domains.load_review()
     for row in rows:
         out, why = clean_row(row, elements)
         if out is not None:
@@ -247,6 +252,9 @@ def main(check=False):
             out, why = apply_audit(out, audit)
             if out is not None and (out["proto"], out["app"]) != before:
                 changed["etiquette corrigee par l'audit (famille ou domaine)"] += 1
+            if out is not None:
+                # protocol 3: application domain in the new taxonomy
+                out["domain"] = label_domains.decide(out, domain_review)[0] or "none"
         if out is None:
             dropped[why.split(" (")[0]] += 1
             continue
