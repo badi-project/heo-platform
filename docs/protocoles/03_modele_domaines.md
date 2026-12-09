@@ -63,3 +63,25 @@ compte 12,5 % d'erreurs (audit de l'étape 1). Il est remplacé par `domain` :
 - La comparaison à la présence des cations est rapportée quel que soit son sens.
 - Domaines où le critère n'est pas atteint : le modèle n'affiche pas de score pour eux.
 - Aucun hyperparamètre n'est réglé sur ces résultats.
+
+## Amendement A1 (9 décembre 2026, après le réétiquetage, avant tout calcul du modèle)
+
+Précisions d'exécution, écrites avant d'entraîner quoi que ce soit :
+
+- `none` n'est pas un domaine modélisé. Un système seulement `none` est négatif partout.
+  `other` est modélisé comme les autres domaines, mais il est hétérogène : son résultat
+  est rapporté sans être utilisé pour orienter des candidats.
+- Descripteurs d'un système : moyenne des 134 descripteurs de ses lignes (les
+  stœchiométries publiées d'un même système diffèrent peu).
+- Composantes : graphe biparti système–DOI sur toutes les lignes, une composante par
+  système (même construction qu'à l'étape 2).
+- Référence « système publié le plus proche », rendue continue pour pouvoir calculer
+  une PR-AUC : score = similarité de Jaccard maximale entre les cations du système testé
+  et ceux d'un système d'entraînement positif pour le domaine. C'est la version la plus
+  forte des deux lectures possibles, donc la plus exigeante pour le modèle. La version
+  « étiquette moyenne des voisins à similarité maximale » est rapportée à titre indicatif.
+- Régression logistique sur la présence des cations : variables binaires, une par
+  cation présent dans la base, pondération équilibrée, C = 1.
+- Bootstrap : 1000 tirages sur les composantes, graine 0 ; un tirage sans positif est
+  écarté. Différence appariée = PR-AUC modèle − PR-AUC référence sur les mêmes tirages.
+- Le script est `tools/domain_model.py`, rapport `QC/domain_model.txt`, mode `--check`.
