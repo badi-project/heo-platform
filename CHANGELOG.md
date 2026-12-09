@@ -4,6 +4,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté — candidats par domaine et suggestions d'ajout d'éléments (protocole 6)
+
+- `tools/domain_candidates.py` et `data/candidats_domaines.csv` (157 lignes, figées le
+  9 décembre 2026, empreinte SHA-256 dans `QC/candidats_domaines.txt`) pour batteries,
+  barrières thermiques, diélectriques, photocatalyse et SOFC/PCFC.
+- Amendement A1 : gain d'ajout calculé hors pli. La première exécution, biaisée par la
+  comparaison d'un parent vu à l'entraînement à des enfants non vus, n'est pas publiée.
+
 ### Testé et écarté — descripteurs physiques par domaine (protocole 5)
 
 - 11 descripteurs électroniques ajoutés au modèle de domaine : différence de PR-AUC
