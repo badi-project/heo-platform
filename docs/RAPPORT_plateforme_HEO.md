@@ -17,9 +17,9 @@ entraîné, le calcul des descripteurs et la simulation de diffractogramme.
 
 | Sortie | Statut | Performance mesurée |
 |---|---|---|
-| Famille structurale (6 classes) | **opérationnel** | v1.1 : exactitude 91,6 %, F1 macro 0,848 (v1.0 : 83,7 %) |
-| — systèmes publiés après l'entraînement | **opérationnel** | 85,9 % sur 192 systèmes de 2025-2027 |
-| Pérovskite ou non | **opérationnel** | v1.1 : 98,5 % (Goldschmidt optimisé : 94,6 %) |
+| Famille structurale (6 classes) | **opérationnel** | v1.2 (étiquettes auditées) : exactitude 93,2 %, F1 macro 0,875 (v1.1 : 91,6 % ; v1.0 : 83,7 %) |
+| — systèmes publiés après l'entraînement | **opérationnel** | 88,7 % sur 186 systèmes de 2025-2027 |
+| Pérovskite ou non | **opérationnel** | v1.2 : 98,9 % (Goldschmidt optimisé : 95,0 %) |
 | Rocksalt ou spinelle, cation inconnu du modèle | **complément, hors domaine** | 78,6 % → 81,8 % avec le calcul CHGNet ; aucun gain dans le domaine — §11.3 |
 | Monophasage des rocksalt (Sivak et al.) | **démonstration, 8 systèmes** | 7 / 8 en un-contre-tous — §11.1 |
 | Paramètre de maille des spinelles (CHGNet) | **opérationnel, ± 0,5 %** | 0,35 % sur 13 spinelles HEO mesurés — §5, §11.4 |

@@ -1,5 +1,4 @@
 system,family_entropy,top_two_families,ad_distance,dH_ox_surrogate_eV_per_O,p_rocksalt_thermo
-Cu-Ga-Mg-Mn-Zn,0.695,rocksalt 0.53 / spinel 0.47,2.43,-2.68,0.18
-Co-Cu-Mg-Mn-Ni,0.687,spinel 0.56 / rocksalt 0.44,1.02,-1.27,0.88
-Cr-Cu-Fe-Mg-Ni-Zn,0.664,rocksalt 0.62 / spinel 0.38,0.76,-2.23,0.40
-Co-Ga-Mg-Ni-Zn,0.638,spinel 0.67 / rocksalt 0.33,2.23,-2.33,0.34
+Co-Ga-Mg-Mn-Zn,0.655,rocksalt 0.64 / spinel 0.36,2.03,-2.92,0.11
+Cu-Mg-Mn-Ni-Zn,0.646,spinel 0.65 / rocksalt 0.35,1.58,-1.46,0.82
+Co-Cr-Mg-Ni-Zn,0.624,rocksalt 0.68 / spinel 0.32,1.08,-2.11,0.48

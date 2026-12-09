@@ -415,8 +415,16 @@ def main():
     probe_fr = []
     for i in rng.choice(len(rows), 100, replace=False):
         fr = json.loads(rows[i]["frac"])
-        tot = sum(fr.values())
-        probe_fr.append({e: v / tot for e, v in fr.items()})
+        # renormalised exactly as Predictor.read() does (sorted keys, compensated sum)
+        # until the fractions no longer move, so that predict(), which renormalises
+        # once more, sees the very fractions frozen here
+        for _ in range(10):
+            tot = features.nsum(fr[e] for e in sorted(fr))
+            nxt = {e: fr[e] / tot for e in sorted(fr)}
+            if nxt == fr:
+                break
+            fr = nxt
+        probe_fr.append(fr)
     pool = sorted(set(e for r in rows for e in r["cations"].split("-")))
     for _ in range(100):
         els = rng.choice(pool, int(rng.integers(5, 8)), replace=False)

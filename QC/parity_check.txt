@@ -1,16 +1,16 @@
 compositions testees : 200
 longueur du vecteur de descripteurs : 134 / attendu 134
 ecart maximal de descripteur JS vs Python : 2.220e-16 (tolerance 1e-12)
-ecart maximal de probabilite JS vs Python : 2.220e-16 (tolerance 1e-12)
+ecart maximal de probabilite JS vs Python : 1.110e-16 (tolerance 1e-12)
 probabilites figees du probe (modele scikit-learn exporte par tools/train_model.py) :
-  ecart maximal 1.110e-16 (tolerance 1e-09), 0 changement(s) de classe predite
-analyseur de formules, 1086 formules (base + cas de test) : 0 ensemble(s) de cations differents, ecart maximal de fraction 0.000e+00 (tolerance 1e-12)
-prediction complete, src/predict.py vs heo_engine.js, 1272 compositions (base + probe) : 0 desaccord(s) de famille, de domaine, de modele de maille ou d'indices hkl
-  ecarts maximaux : probabilite 2.2e-16 (tolerance 1e-12), distance au domaine 8.9e-16, maille 1.8e-15 A, densite 2.7e-15 g/cm3,
-  position des pics 0.0e+00 deg, intensite 5.7e-14, thermodynamique 4.4e-16 (tolerance 1e-09)
-  ligne de tableau (export CSV de la page et de tools/heo_predict.py), 1086 formules : 0 ligne(s) differente(s), caractere pour caractere
-  profil continu du diffractogramme, 51 compositions : ecart maximal 3.6e-14 (tolerance 1e-09)
+  ecart maximal 2.776e-17 (tolerance 1e-09), 0 changement(s) de classe predite
+analyseur de formules, 1055 formules (base + cas de test) : 0 ensemble(s) de cations differents, ecart maximal de fraction 0.000e+00 (tolerance 1e-12)
+prediction complete, src/predict.py vs heo_engine.js, 1241 compositions (base + probe) : 0 desaccord(s) de famille, de domaine, de modele de maille ou d'indices hkl
+  ecarts maximaux : probabilite 2.2e-16 (tolerance 1e-12), distance au domaine 8.9e-16, maille 0.0e+00 A, densite 0.0e+00 g/cm3,
+  position des pics 0.0e+00 deg, intensite 5.7e-14, thermodynamique 5.6e-17 (tolerance 1e-09)
+  ligne de tableau (export CSV de la page et de tools/heo_predict.py), 1055 formules : 0 ligne(s) differente(s), caractere pour caractere
+  profil continu du diffractogramme, 50 compositions : ecart maximal 2.8e-14 (tolerance 1e-09)
   diffractogramme mesure (pics, indexation, maille affinee), 7 motifs synthetiques : ecart maximal 2.1e-14 (tolerance 1e-09)
-  modele de maille (src/lattice.py vs latticeModel), 6492 cas (mailles mesurees de reference, et chaque composition sous chacun des cinq prototypes) : ecart maximal 0.0e+00 A (tolerance 1e-09), notes comparees au caractere pres
+  modele de maille (src/lattice.py vs latticeModel), 6337 cas (mailles mesurees de reference, et chaque composition sous chacun des cinq prototypes) : ecart maximal 0.0e+00 A (tolerance 1e-09), notes comparees au caractere pres
 
 genere par tools/parity_check.py

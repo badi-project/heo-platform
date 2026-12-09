@@ -1,18 +1,23 @@
 entrees en entree : 1133
-entrees conservees : 1074
-  stoechiometrie lue dans la formule : 1072
+entrees conservees : 1043
+  stoechiometrie lue dans la formule : 1041
   ensemble attesté, repli equimolaire : 2
-entrees ecartees : 59
+entrees ecartees : 90
   cations non attestes dans le texte source : 29
+  meme etude publiee deux fois (preprint et revue) : 23
   stoechiometrie illisible pour une structure a plusieurs sites : 17
   formule lisible a moins de cinq cations : 10
+  audit des etiquettes : non-oxyde : 4
+  audit des etiquettes : site non resolu : 3
   rejet manuel apres audit : 2
   composition non equimolaire non chiffree : 1
+  audit des etiquettes : doublon d'un autre article : 1
 corrections par rapport a l'ensemble du modele de langue :
-  ensemble de cations corrige : 142
-    dont cations ajoutes (site oublie) : 121
+  etiquette corrigee par l'audit (famille ou domaine) : 32
+  ensemble de cations corrige : 140
+    dont cations ajoutes (site oublie) : 119
     dont cations retires (dopant, non atteste) : 25
-systemes cationiques distincts : 539
+systemes cationiques distincts : 535
 cations distincts : 54
 
 genere par tools/clean_database.py

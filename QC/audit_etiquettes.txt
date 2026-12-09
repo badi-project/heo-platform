@@ -1,0 +1,35 @@
+lignes relues : 318 (protocole docs/protocoles/01_audit_etiquettes.md)
+  extension_strate 14, signal 157, tirage_domaine 48, tirage_famille 150
+relecteur : Claude (modele de langue), sur le titre, la phrase source et la formule
+
+1. Famille : tirage aleatoire, 25 lignes par famille
+   spinel      correct 25
+   perovskite  correct 24, multiphase 1
+   rocksalt    correct 24, doublon 1
+   fluorite    correct 22, inverifiable 2, multiphase 1
+   pyrochlore  correct 7, inverifiable 17, placeholder 1
+   layered     correct 22, faux 2, multiphase 1
+   etiquette fausse : 2 / 150, soit 1.3 % [IC 95 % 0.4-4.7 %] ; repondere par la taille des familles : 0.3 %
+   etiquette inutilisable (faux, non_oxyde, multiphase, placeholder, doublon) : 7 / 150, soit 4.7 % [IC 95 % 2.3-9.3 %] ; repondere par la taille des familles : 2.6 %
+   invérifiable sur la source disponible : 19 / 150, soit 12.7 % [IC 95 % 8.3-18.9 %] ; repondere par la taille des familles : 3.8 %
+   borne haute du taux inutilisable > 5 % : strates layered et pyrochlore relues en entier (amendement A4)
+
+2. Domaine d'application : tirage stratifie par domaine
+   correct 39, faux 6, imprecis 3
+   faux : 6 / 48, soit 12.5 % [IC 95 % 5.9-24.7 %]
+   imprecis : 3 / 48, soit 6.2 % [IC 95 % 2.1-16.8 %]
+
+3. Toutes les lignes relues (tirages, signaux, extension)
+   famille : correct 246, inverifiable 33, multiphase 13, sans famille 11, faux 7, non_oxyde 4, placeholder 3, doublon 1
+   domaine : correct 247, imprecis 19, faux 13
+   invérifiables par famille : pyrochlore 22, spinel 6, fluorite 4, rocksalt 1
+
+4. Corrections appliquees par tools/clean_database.py
+   non_oxyde : 4 (ligne ecartee)
+   placeholder : 3 (ligne ecartee)
+   doublon : 1 (ligne ecartee)
+   multiphase : 13 (famille -> unk)
+   faux : 7 (famille corrigee)
+   domaine faux : 13 (domaine corrige)
+
+genere par tools/audit_labels.py

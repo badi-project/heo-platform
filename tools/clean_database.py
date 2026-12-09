@@ -14,7 +14,13 @@ never names. This script replaces the language-model set by what the paper write
    or English name) — never for perovskite, pyrochlore and layered entries, whose
    stoichiometry cannot be guessed;
 3. entries with fewer than five cations at >= 1 % of the cation sum are dropped;
-4. exact duplicates (same DOI, same fractions, same labels) are merged.
+4. exact duplicates (same DOI, same fractions, same labels) are merged;
+5. the label audit (QC/audit_etiquettes.csv, protocol docs/protocoles/01_audit_etiquettes.md)
+   is applied: non-oxides, unresolved site placeholders and duplicates are dropped,
+   multiphase samples lose their family, wrong families and domains are corrected;
+6. the same study published twice (preprint and journal version) counts once: same
+   normalised title and formula -> one row, a journal DOI preferred to a preprint DOI,
+   a preprint DOI to none.
 
 The input is data/heo_database_raw.csv — the v1.0 database exactly as published,
 never edited — so that a fix to the parser can bring back an entry dropped earlier.
@@ -30,6 +36,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +45,8 @@ import features  # noqa: E402
 import formula  # noqa: E402
 
 RAW = os.path.join(ROOT, "data", "heo_database_raw.csv")   # v1.0, never edited
+AUDIT = os.path.join(ROOT, "QC", "audit_etiquettes.csv")
+PREPRINT_DOI = ("10.21203/", "10.2139/", "10.26434/", "10.48550/", "10.31224/")
 DB = os.path.join(ROOT, "data", "heo_database.csv")
 REPORT = os.path.join(ROOT, "QC", "database_cleaning.txt")
 MIN_CATIONS = 5
@@ -83,6 +92,61 @@ def attested(symbol, text):
         return True
     name = NAMES.get(symbol)
     return bool(name) and name in text.lower()
+
+
+def load_audit():
+    """Verdicts of the label audit, keyed by (doi, formula_text, title)."""
+    with open(AUDIT, encoding="utf-8") as fh:
+        return {(r["doi"], r["formula_text"], r["title"]): r for r in csv.DictReader(fh)}
+
+
+def apply_audit(out, audit):
+    """Apply one audit verdict. Returns (row or None, reason for a drop)."""
+    v = audit.get((out["doi"], out["formula_text"], out["title"]))
+    if v is None:
+        return out, None
+    if v["verdict_famille"] == "non_oxyde":
+        return None, "audit des etiquettes : non-oxyde"
+    if v["verdict_famille"] == "placeholder":
+        return None, "audit des etiquettes : site non resolu (placeholder)"
+    if v["verdict_famille"] == "doublon":
+        return None, "audit des etiquettes : doublon d'un autre article"
+    if v["verdict_famille"] == "multiphase":
+        out["proto"] = "unk"
+    elif v["verdict_famille"] == "faux":
+        out["proto"] = v["famille_corrigee"]
+    if v["verdict_domaine"] == "faux":
+        out["app"] = v["domaine_corrige"]
+    return out, None
+
+
+def _norm_title(s):
+    s = re.sub(r"<[^>]+>|&lt;.*?&gt;", "", unicodedata.normalize("NFKC", s).lower())
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def _norm_formula(s):
+    return re.sub(r"[^A-Za-z0-9.]", "", unicodedata.normalize("NFKC", s))
+
+
+def _doi_rank(doi):
+    if not doi:
+        return 2
+    return 1 if doi.startswith(PREPRINT_DOI) else 0
+
+
+def merge_versions(rows):
+    """Keep one row per (normalised title, normalised formula): the best DOI wins."""
+    best = {}
+    for i, r in enumerate(rows):
+        if r.get("tier") == "lab":
+            best[("lab", i)] = i
+            continue
+        k = (_norm_title(r["title"]), _norm_formula(r["formula_text"]))
+        if k not in best or _doi_rank(r["doi"]) < _doi_rank(rows[best[k]]["doi"]):
+            best[k] = i
+    keep = set(best.values())
+    return [r for i, r in enumerate(rows) if i in keep], len(rows) - len(keep)
 
 
 def clean_row(row, elements):
@@ -175,8 +239,14 @@ def main(check=False):
 
     kept, dropped, seen = [], Counter(), set()
     changed = Counter()
+    audit = load_audit()
     for row in rows:
         out, why = clean_row(row, elements)
+        if out is not None:
+            before = (out["proto"], out["app"])
+            out, why = apply_audit(out, audit)
+            if out is not None and (out["proto"], out["app"]) != before:
+                changed["etiquette corrigee par l'audit (famille ou domaine)"] += 1
         if out is None:
             dropped[why.split(" (")[0]] += 1
             continue
@@ -196,6 +266,9 @@ def main(check=False):
             if llm - new:
                 changed["  dont cations retires (dopant, non atteste)"] += 1
         kept.append(out)
+    kept, n_versions = merge_versions(kept)
+    if n_versions:
+        dropped["meme etude publiee deux fois (preprint et revue)"] += n_versions
 
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n")
