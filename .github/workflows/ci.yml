@@ -47,6 +47,9 @@ jobs:
       - name: Domain relabelling report is up to date
         run: python tools/label_domains.py --check
 
+      - name: Domain model report is up to date
+        run: python tools/domain_model.py --check
+
       - name: Page payload is up to date with data and model
         run: python tools/build_app.py --check
 

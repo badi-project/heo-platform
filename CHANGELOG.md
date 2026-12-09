@@ -4,6 +4,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté — domaines d'application et modèle de domaine (protocole 3)
+
+- Taxonomie de 14 domaines fixée avant le réétiquetage ; colonne `domain` dans la base
+  (`tools/label_domains.py`, 301 décisions relues dans `QC/domaines_relus.csv`, rapport
+  `QC/domaines.txt` contrôlé par la CI). Accord avec l'audit de l'étape 1 : 229/246.
+- `tools/domain_model.py` : un classifieur par domaine (≥ 20 systèmes), PR-AUC et
+  ROC-AUC avec intervalles, trois références. Critère pré-enregistré atteint pour
+  batteries, barrières thermiques, diélectriques, photocatalyse et, de justesse, piles
+  SOFC/PCFC ; non atteint pour électrocatalyse de l'oxygène, magnétisme, catalyse
+  thermique, supercondensateurs, autre électrocatalyse et autres usages.
+
 ### Ajouté — évaluation de niveau publication (protocole 2)
 
 - Intervalles de confiance à 95 % (bootstrap sur les groupes) pour toutes les
