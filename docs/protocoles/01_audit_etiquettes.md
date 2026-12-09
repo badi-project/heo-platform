@@ -62,3 +62,29 @@ fluorure (`KCoMnNiMgZnF₃`), un mélange rocksalt + spinelle étiqueté rocksal
   F1 macro en validation groupée, rapportée **quel que soit le sens** de l'écart.
 - Réussite de l'étape : rapport régénéré, tous les contrôles `--check` et la suite de
   tests verts, parité Python / JavaScript intacte.
+
+## Amendements
+
+Ajoutés pendant la relecture, avant toute correction de la base et tout réentraînement.
+
+- **A1 (9 décembre 2026) — seuil des non-oxydes.** Une substitution anionique d'au plus
+  10 % des sites d'oxygène (Na₀.₈₅…O₁.₉F₀.₁) est un oxyde dopé, conservé. Au-delà
+  (Li₀.₅…Al₂O₃.₅F₀.₅, 12,5 %) ou pour un fluorure, la ligne est `non_oxyde`. Le
+  dopage par un non-métal (S, P) en surface ou en faible quantité reste un oxyde.
+- **A2 (9 décembre 2026) — attestation par la formule.** Quand ni le titre ni la phrase
+  source ne nomment la famille, la formule suffit dans quatre cas sans ambiguïté
+  pratique : M₃O₄ → spinelle, MO → rocksalt, MO₂ au cérium ou au zirconium → fluorine,
+  ABO₃ → pérovskite (sauf si la source dit hexagonal). Une formule A₂B₂O₇ ou RE₃BO₇
+  ne départage pas pyrochlore et fluorine défectueuse : la ligne est `invérifiable`.
+  Les cuprates et pérovskites de Ruddlesden-Popper restent dans `layered`, comme le
+  fait déjà la base.
+- **A3 (9 décembre 2026) — doublons entre versions.** Préprint et article publié (arXiv,
+  Research Square, SSRN, ChemRxiv), ou même article en deux langues, comptent une seule
+  fois. Règle automatique dans `tools/clean_database.py` : même titre et même formule
+  normalisés → une ligne, en préférant un DOI de revue, puis un DOI de préprint, puis
+  l'absence de DOI. Les doublons que la règle ne voit pas (traduction) sont marqués
+  `doublon` dans l'audit et écartés.
+- **A4 (9 décembre 2026) — extension.** La borne haute du taux d'étiquettes
+  inutilisables (faux, non-oxyde, multiphasé, placeholder) dépasse 5 %. Les strates
+  `layered` (2 faux sur 25) et `pyrochlore` (17 invérifiables sur 25) sont relues en
+  entier, conformément à la section 4.

@@ -41,6 +41,8 @@ jobs:
 
       - name: Database is the output of the cleaning script
         run: python tools/clean_database.py --check
+      - name: Label audit report is up to date
+        run: python tools/audit_labels.py --check
 
       - name: Page payload is up to date with data and model
         run: python tools/build_app.py --check
