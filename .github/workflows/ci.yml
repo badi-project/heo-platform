@@ -50,6 +50,9 @@ jobs:
       - name: Domain model report is up to date
         run: python tools/domain_model.py --check
 
+      - name: Retrospective discovery report is up to date
+        run: python tools/retro_discovery.py --check
+
       - name: Page payload is up to date with data and model
         run: python tools/build_app.py --check
 

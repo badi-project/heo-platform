@@ -4,6 +4,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté — test de découverte rétrospectif (protocole 4)
+
+- `tools/retro_discovery.py` : modèles entraînés sur les articles jusqu'à 2024, testés sur
+  les systèmes apparus en 2025-2026. PR-AUC macro 0,41 [0,34-0,50] contre 0,18 pour le
+  système publié le plus proche : critère atteint. Pas de gain démontré sur la logistique
+  à présence de cations (+0,06 [−0,02 ; +0,13]).
+
 ### Ajouté — domaines d'application et modèle de domaine (protocole 3)
 
 - Taxonomie de 14 domaines fixée avant le réétiquetage ; colonne `domain` dans la base
