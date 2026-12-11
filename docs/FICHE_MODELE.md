@@ -19,9 +19,9 @@
   batteries, barrières thermiques, diélectriques, photocatalyse, SOFC/PCFC (de justesse) ;
   non atteint pour électrocatalyse de l'oxygène, magnétisme, catalyse thermique,
   supercondensateurs, autre électrocatalyse, autres usages.
-- Domaine, test rétrospectif ≤ 2024 → 2025-26 (`QC/retro_discovery.txt`, protocole 4) :
-  PR-AUC moyenne 0,41 [0,34-0,50] contre 0,18 pour le système publié le plus proche et
-  0,09 au hasard ; pas distinguable de la logistique sur la présence des cations.
+- Test rétrospectif corrigé A1, voir [le protocole](protocoles/08_correction.md).
+  Précision moyenne macro des arbres 0,289 [0,258 à 0,371], de la logistique 0,345
+  et du voisin positif 0,181. Ces valeurs remplacent le score historique de 0,407.
 
 ## Usage prévu
 

@@ -1,0 +1,4 @@
+sample,doi,source,parts,matrix,wt_pct,temp_K,RLmin_dB,frequency_GHz,thickness_mm,EAB_GHz
+HEO-Zn,10.3390/molecules28083468,Table 2,Fe1 Co1 Ni1 Cr1 Zn1,paraffin,50,,-27.9,15.7,8.6,6.8
+HEO-Cu,10.3390/molecules28083468,Table 2,Fe1 Co1 Ni1 Cr1 Cu1,paraffin,50,,-27.3,13.3,9.1,7.5
+HEO-Mn,10.3390/molecules28083468,Table 2,Fe1 Co1 Ni1 Cr1 Mn1,paraffin,50,,-25.5,12.9,9.8,6.9

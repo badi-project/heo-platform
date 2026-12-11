@@ -30,8 +30,6 @@ import numpy as np
 warnings.filterwarnings("ignore")
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 
-from pymatgen.core import Lattice, Structure  # noqa: E402
-
 # --------------------------------------------------------------------- constants --
 KB = 8.617333262e-5          # eV / K
 EV_PER_KJMOL = 1 / 96.485332
@@ -43,40 +41,47 @@ R_O = 2.6                    # Å, cut-off for first-neighbour cation-oxygen bon
 
 def rocksalt(a=4.20, el="Mg"):
     """Conventional NaCl cell, 4 cations + 4 O."""
+    from pymatgen.core import Lattice, Structure
     return Structure.from_spacegroup("Fm-3m", Lattice.cubic(a), [el, "O"],
                                      [[0, 0, 0], [0.5, 0.5, 0.5]])
 
 
 def tenorite():
     """CuO, C2/c (Åsbrink & Norrby 1970)."""
+    from pymatgen.core import Lattice, Structure
     lat = Lattice.monoclinic(4.6837, 3.4226, 5.1288, 99.54)
     return Structure.from_spacegroup("C2/c", lat, ["Cu", "O"],
                                      [[0.25, 0.25, 0.0], [0.0, 0.4184, 0.25]])
 
 
 def wurtzite(el="Zn", a=3.2495, c=5.2069, u=0.3819):
+    from pymatgen.core import Lattice, Structure
     lat = Lattice.hexagonal(a, c)
     return Structure.from_spacegroup("P6_3mc", lat, [el, "O"],
                                      [[1 / 3, 2 / 3, 0.0], [1 / 3, 2 / 3, u]])
 
 
 def corundum(el, a=5.035, c=13.747, z=0.3553, x=0.3059):
+    from pymatgen.core import Lattice, Structure
     lat = Lattice.hexagonal(a, c)
     return Structure.from_spacegroup("R-3c", lat, [el, "O"], [[0, 0, z], [x, 0, 0.25]])
 
 
 def bixbyite(el="Mn", a=9.41, x=-0.0285, o=(0.3851, 0.1453, 0.3800)):
     """C-type sesquioxide (Mn2O3 at high temperature, In2O3), Ia-3, 80 atoms."""
+    from pymatgen.core import Lattice, Structure
     return Structure.from_spacegroup("Ia-3", Lattice.cubic(a), [el, el, "O"],
                                      [[0.25, 0.25, 0.25], [x, 0.0, 0.25], list(o)])
 
 
 def rutile(el, a=4.40, c=2.87, x=0.305):
+    from pymatgen.core import Lattice, Structure
     return Structure.from_spacegroup("P4_2/mnm", Lattice.tetragonal(a, c), [el, "O"],
                                      [[0, 0, 0], [x, x, 0]])
 
 
 def cuprite(a=4.2696):
+    from pymatgen.core import Lattice, Structure
     lat = Lattice.cubic(a)
     cu = [[0.25, 0.25, 0.25], [0.75, 0.75, 0.25], [0.75, 0.25, 0.75], [0.25, 0.75, 0.75]]
     return Structure(lat, ["O", "O"] + ["Cu"] * 4, [[0, 0, 0], [0.5, 0.5, 0.5]] + cu)
@@ -85,6 +90,7 @@ def cuprite(a=4.2696):
 def spinel(a=8.30, x=0.2625, tet="Mg", oct_="Al"):
     """Conventional Fd-3m spinel (origin choice 2): 8 tetrahedral + 16 octahedral
     cations, 32 O. Site kind in site_properties['site']."""
+    from pymatgen.core import Lattice, Structure
     s = None
     for sg in ("Fd-3m:2", "Fd-3m"):
         try:
@@ -151,6 +157,7 @@ def best_supercell(prim, ncells, span=2):
 def rattle(struct, sigma, rng):
     """Gaussian displacement of every atom (Å): breaks the symmetry of an ideal cell so
     that a relaxation can find distortions (Jahn-Teller, magnetostriction)."""
+    from pymatgen.core import Structure
     s = struct.copy()
     cart = s.cart_coords + rng.normal(0.0, sigma, (len(s), 3))
     props = {k: list(v) for k, v in s.site_properties.items()}
@@ -282,6 +289,8 @@ _SHOMATE_O2 = [(100, 700, (31.32234, -20.23531, 57.86644, -36.50624, -0.007374,
 
 def o2_h_s(T):
     """H(T) - H(298.15) in kJ/mol and S(T) in J/(mol K) of O2 gas at 1 bar."""
+    if not 100 <= T <= 2000:
+        raise ValueError("O2 Shomate fit requires 100–2000 K")
     for lo, hi, (A, B, C, D, E, F, G, H) in _SHOMATE_O2:
         if lo <= T <= hi:
             break
@@ -293,5 +302,7 @@ def o2_h_s(T):
 
 def delta_mu_O(T, p_bar=0.2123):
     """mu_O(T, p) - mu_O(298 K, 1 bar enthalpy reference), eV per O atom (air by default)."""
+    if not math.isfinite(p_bar) or p_bar <= 0:
+        raise ValueError("Oxygen partial pressure must be positive and finite")
     dh, s = o2_h_s(T)
     return (dh * 1000 - T * s) / 2 / 96485.332 + 0.5 * KB * T * math.log(p_bar)

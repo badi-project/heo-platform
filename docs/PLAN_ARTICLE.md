@@ -18,8 +18,8 @@ Chaque affirmation renvoie à un rapport régénéré en CI.
    - 4.1 Famille structurale : 92,4 % [87,2-95,1] ; pas de gain sur des modèles simples
      (`QC/training_report.txt`).
    - 4.2 Domaines en validation croisée : 5 domaines sur 11 (`QC/domain_model.txt`).
-   - 4.3 Test rétrospectif : PR-AUC 0,41 contre 0,18 (`QC/retro_discovery.txt`).
-   - 4.4 Résultat négatif : les descripteurs électroniques n'aident pas
+   - 4.3 Test rétrospectif : A1 postérieure au premier calcul, AP 0,289 contre 0,181 et 0,345 (`QC/retro_discovery.txt`).
+   - 4.4 Résultat négatif : gain des descripteurs électroniques incertain
      (`QC/physical_descriptors.txt`).
    - 4.5 Candidats et suggestions d'ajout figés (`QC/candidats_domaines.txt`).
 5. **Discussion.** Ce que le modèle apprend (où la communauté publie) et n'apprend pas
