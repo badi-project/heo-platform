@@ -1,0 +1,7 @@
+doi,source,system,temp_C,history,phase,a_A,direct_gap_eV,reported_inaccuracy_eV
+10.1063/5.0007944,Table I,Ce-La-Pr-Sm-Y,750,air,Fm-3m,5.4782,1.93,0.10
+10.1063/5.0007944,Table I,Ce-La-Pr-Sm-Y,1000,air,Ia-3,10.9632,2.03,0.10
+10.1063/5.0007944,Table I,Ce-La-Pr-Sm-Y,750,air>vacuum,Fm-3m,5.5035,2.47,0.10
+10.1063/5.0007944,Table I,Ce-La-Pr-Sm-Y,750,air>vacuum>air,Fm-3m,5.4832,1.98,0.10
+10.1063/5.0007944,Table I,Ce-La-Pr-Sm-Y,750,air>H2,Ia-3,11.0035,3.21,0.10
+10.1063/5.0007944,Table I,Ce-La-Pr-Sm-Y,750,air>H2>air,Fm-3m,5.4831,2.04,0.10

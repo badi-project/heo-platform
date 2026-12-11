@@ -23,10 +23,16 @@ def report(name):
 
 
 def test_oxygen_thermochemistry_matches_nist():
-    pytest.importorskip("pymatgen")
+    pytest.importorskip("numpy")
     import sys
     sys.path.insert(0, os.path.join(ROOT, "thermo"))
     import heo_thermo as ht
+    for invalid in (99, 2001, float("nan")):
+        with pytest.raises(ValueError):
+            ht.o2_h_s(invalid)
+    for invalid in (0, -1, float("inf"), float("nan")):
+        with pytest.raises(ValueError):
+            ht.delta_mu_O(1000, invalid)
     dh, s = ht.o2_h_s(298.15)
     assert abs(dh) < 0.01 and abs(s - 205.15) < 0.05          # NIST: S°(298) = 205.15
     dh, s = ht.o2_h_s(1000)

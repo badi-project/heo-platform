@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HEO · Comparer les gaps mesurés</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#142e36;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:36px 24px}header{border-top:4px solid #006c61;padding-top:18px}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(28px,5vw,47px);letter-spacing:-.04em;line-height:1.13}
+h2{font-size:21px;letter-spacing:-.02em}small,footer,thead{font-size:13px;color:#425e67}
+a,button{color:#00665b}header small{display:block;color:#00665b;letter-spacing:.13em;font-weight:700;margin-bottom:12px}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:24px 0}
+label{font-weight:600;font-size:14px}select,button{font:inherit;background:white;border:1px solid #aebfbc;border-radius:6px;padding:9px}
+select{display:block;color:inherit;width:100%;margin-top:5px}.filters label{flex:1 1 160px}.filters label:first-child{flex-grow:2}
+section{padding:20px;background:white;border:1px solid #d5dfda;border-radius:12px;margin:18px 0}
+.title{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+#value{font-size:26px;font-weight:700;color:#00665b}#plot{display:block;width:100%;max-width:720px;margin:auto}
+#plot text{fill:#38515a;font:13px system-ui}#plot .point{font-weight:700;fill:#12363c}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #e6ede8}td:nth-child(3),td:nth-child(4),th:nth-child(3),th:nth-child(4){text-align:right}
+button{cursor:pointer}td button{border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
+button:hover{background:#e8f4ec}.scroll{overflow:auto}#note{margin:8px 0;color:#52666e;font-size:14px}
+input{accent-color:#006c61}.neg{color:#00665b}.pos{color:#99401c}footer{margin-top:25px}
+@media(max-width:600px){main{padding:15px 10px}section{padding:12px}.filters label{flex-basis:120px}.filters label:first-child{flex-basis:100%}td,th{font-size:14px;padding:8px 5px}}
+</style>
+<main>
+<header><small>HEO PLATFORM &nbsp; / &nbsp; OPTIQUE EXPÉRIMENTALE</small>
+<h1>Effet d’une substitution sur le gap</h1>
+<p>64 compositions nominales · 2 températures · 4 étapes successives</p></header>
+<div class="filters">
+<label>Composition de départ<select id="parent"></select></label>
+<label>Température<select id="temp"><option>700 °C</option><option>900 °C</option></select></label>
+<label>Étape<select id="step"><option>1 · Air initial</option><option>2 · Argon</option><option>3 · 10 % H₂ dans Ar</option><option>4 · Retour à l’air</option></select></label>
+</div>
+<section><div class="title"><h2 id="system"></h2><span id="value" aria-live="polite"></span></div>
+<p id="info"></p>
+<svg id="plot" viewBox="0 0 540 190" role="img"></svg>
+<small>Le trait relie les mesures successives du même échantillon à la température choisie. Le dernier point conserve l’historique des traitements.</small>
+</section>
+<section>
+<div class="title"><h2 id="count"></h2><label><input id="single" type="checkbox"> Fluorite seule des deux côtés</label></div>
+<p id="note"></p>
+<div class="scroll"><table><thead><tr><th>Changement</th><th>Nouveau parent</th><th>Gap (eV)</th><th>Δ (eV)</th><th>Phase initiale</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="empty"></p>
+</section>
+<footer>Source · <a href="https://doi.org/10.1002/aenm.202204337">Kumbhakar et al. (2023), tableaux S1 à S5</a>. Les systèmes à quatre cations servent de références. Les variantes comportent au moins cinq cations. Un ajout redistribue les fractions nominales. Le gap optique seul ne mesure pas l’activité photocatalytique.</footer>
+</main>
+<script>
+'use strict';
+const csv = `system,nominal,n,S3_air700,S3_air900,air_700_eV,Ar_700_eV,H2Ar_700_eV,return_air_700_eV,air_900_eV,Ar_900_eV,H2Ar_900_eV,return_air_900_eV,phase_700,phase_900
+Ce-La-Pr-Sm,CeLaSmPr,4,2.08,2.06,2.08,3.25,2.51,2.01,2.06,3.36,3.36,3.18,unknown,Fm-3m
+Ce-La-Sm-Y,CeLaSmY,4,3.37,3.35,3.37,3.34,3.35,3.36,3.35,3.30,3.41,3.38,Ia-3,Ia-3
+Ce-La-Pr-Y,CeLaPrY,4,2.10,2.05,2.10,3.34,2.19,2.14,2.05,3.41,3.42,2.22,Fm-3m,Fm-3m
+Ce-Pr-Sm-Y,CeSmPrY,4,2.08,3.26,2.08,3.26,2.19,2.08,3.26,3.38,3.41,2.14,Fm-3m,Fm-3m
+La-Pr-Sm-Y,LaSmPrY,4,2.00,2.14,2.00,3.40,3.46,1.99,2.14,3.41,3.51,2.17,Ia-3,Ia-3
+La-Pr-Sm-Zr,LaSmPrZr,4,2.22,2.02,2.22,3.45,3.22,2.13,2.02,2.99,3.26,1.90,multi,Fm-3m
+Ce-La-Sm-Zr,CeLaSmZr,4,3.36,3.22,3.36,3.34,3.32,3.36,3.22,3.33,3.36,3.42,multi,multi
+Ce-La-Pr-Zr,CeLaPrZr,4,2.09,2.10,2.09,3.25,3.26,2.30,2.10,3.30,3.36,2.11,multi,multi
+Ce-Pr-Sm-Zr,CeSmPrZr,4,2.10,1.91,2.10,3.19,3.14,2.09,1.91,2.25,2.57,2.05,Fm-3m,Fm-3m
+Ce-Pr-Tb-Zr,CePrZrTb,4,2.16,1.88,2.16,2.29,2.16,2.07,1.88,2.33,2.37,3.20,multi,multi
+Ce-La-Y-Zr,CeLaYZr,4,3.41,3.33,3.41,3.34,3.30,3.34,3.33,3.35,3.39,3.36,Fm-3m,Fm-3m
+Ce-Sm-Y-Zr,CeSmYZr,4,3.35,3.29,3.35,3.28,3.28,3.32,3.29,3.32,2.59,3.30,Fm-3m,Fm-3m
+La-Sm-Y-Zr,LaSmYZr,4,4.91,3.03,4.91,4.78,4.76,4.89,3.03,2.90,2.93,3.09,multi,Fm-3m
+Ce-Pr-Y-Zr,CePrYZr,4,2.12,1.84,2.12,2.31,2.09,2.11,1.84,2.31,3.39,3.33,multi,multi
+La-Pr-Y-Zr,LaPrYZr,4,2.15,2.08,2.15,3.38,3.22,2.07,2.08,3.43,2.78,2.10,multi,multi
+Pr-Sm-Y-Zr,SmPrYZr,4,2.14,2.02,2.14,3.30,3.47,2.21,2.02,3.37,3.14,1.92,Fm-3m,Fm-3m
+Ce-La-Sm-Tb,CeLaSmTb,4,2.14,2.14,2.14,3.30,3.23,2.09,2.14,3.42,3.44,2.27,Fm-3m,Fm-3m
+Ce-La-Pr-Tb,CeLaPrTb,4,1.99,2.05,1.99,2.43,2.29,2.02,2.05,3.42,3.43,2.05,multi,multi
+Ce-Pr-Sm-Tb,CeSmPrTb,4,1.92,2.06,1.92,2.49,2.18,1.94,2.06,3.37,3.43,2.15,Fm-3m,Fm-3m
+La-Pr-Sm-Tb,LaSmPrTb,4,2.05,2.23,2.05,3.44,3.50,2.02,2.23,3.39,3.52,2.18,Fm-3m,Fm-3m
+Ce-La-Tb-Y,CeLaYTb,4,2.08,2.14,2.08,3.31,2.34,2.06,2.14,3.36,2.70,2.18,Fm-3m,Fm-3m
+Ce-Sm-Tb-Y,CeSmYTb,4,2.14,2.13,2.14,3.30,3.25,2.10,2.13,3.38,3.40,2.24,Fm-3m,Ia-3
+La-Sm-Tb-Y,LaSmYTb,4,2.25,2.24,2.25,3.64,3.53,2.33,2.24,3.37,3.52,2.27,Ia-3,multi
+Ce-Pr-Tb-Y,CePrYTb,4,1.95,2.02,1.95,2.48,2.40,1.99,2.02,3.32,3.37,3.24,Fm-3m,Fm-3m
+La-Pr-Tb-Y,LaPrYTb,4,2.13,2.14,2.13,3.42,3.53,2.16,2.14,3.38,3.49,2.13,Ia-3,multi
+Pr-Sm-Tb-Y,SmPrYTb,4,2.01,2.11,2.01,3.50,3.51,1.99,2.11,3.40,3.51,2.17,Ia-3,Ia-3
+Ce-La-Tb-Zr,CeLaZrTb,4,2.22,2.11,2.22,3.37,3.29,2.30,2.11,3.31,2.68,3.24,Fm-3m,Fm-3m
+Ce-Sm-Tb-Zr,CeSmZrTb,4,2.25,2.06,2.25,3.25,3.19,2.21,2.06,3.21,2.52,2.18,Fm-3m,multi
+La-Sm-Tb-Zr,LaSmZrTb,4,2.11,2.14,2.11,3.43,3.35,2.09,2.14,3.32,1.85,2.15,Fm-3m,Fm-3m
+La-Pr-Tb-Zr,LaPrZrTb,4,2.11,1.96,2.11,3.23,3.06,2.06,1.96,3.10,3.32,2.00,Fm-3m,Fm-3m
+Pr-Sm-Tb-Zr,SmPrZrTb,4,2.12,1.99,2.12,3.26,3.07,2.01,1.99,3.32,2.93,2.02,Fm-3m,multi
+Ce-Tb-Y-Zr,CeYZrTb,4,2.25,2.07,2.25,3.37,3.28,2.25,2.07,3.16,3.25,3.23,Fm-3m,Fm-3m
+La-Tb-Y-Zr,LaYZrTb,4,2.24,2.22,2.24,3.49,3.14,2.22,2.22,3.23,3.17,2.30,Fm-3m,Fm-3m
+Sm-Tb-Y-Zr,SmYZrTb,4,2.31,2.06,2.31,3.39,2.72,2.20,2.06,3.49,1.28,2.11,multi,Fm-3m
+Pr-Tb-Y-Zr,PrYZrTb,4,2.18,2.03,2.18,3.37,2.98,2.12,2.03,3.43,2.85,2.02,Fm-3m,Fm-3m
+Ce-La-Pr-Sm-Y,CeLaSmPrY,5,1.99,2.12,1.99,3.35,3.33,2.05,2.12,3.46,3.48,3.11,Ia-3,Ia-3
+Ce-La-Pr-Sm-Zr,CeLaSmPrZr,5,2.06,1.97,2.06,3.28,3.29,2.15,1.97,2.74,2.65,2.08,Fm-3m,Fm-3m
+Ce-La-Sm-Y-Zr,CeLaSmYZr,5,3.36,3.31,3.36,3.32,3.22,3.32,3.31,3.22,3.35,3.31,Fm-3m,multi
+Ce-La-Pr-Y-Zr,CeLaPrYZr,5,2.20,2.02,2.20,3.24,2.52,2.21,2.02,3.31,2.62,2.05,Fm-3m,multi
+Ce-Pr-Sm-Y-Zr,CeSmPrYZr,5,2.21,2.01,2.21,3.36,3.29,2.12,2.01,3.35,2.51,3.30,multi,Fm-3m
+La-Pr-Sm-Y-Zr,LaSmPrYZr,5,2.14,2.09,2.14,3.41,3.11,2.06,2.09,3.09,2.89,2.16,Fm-3m,Fm-3m
+Ce-La-Pr-Sm-Tb,CeLaSmPrTb,5,2.08,2.09,2.08,2.52,2.25,2.08,2.09,3.42,2.65,2.13,Fm-3m,multi
+Ce-La-Sm-Tb-Y,CeLaSmYTb,5,2.13,2.22,2.13,3.27,3.03,2.12,2.22,3.50,3.50,2.32,Fm-3m,Fm-3m
+Ce-La-Pr-Tb-Y,CeLaPrYTb,5,2.06,2.17,2.06,2.35,2.05,2.05,2.17,3.48,3.46,2.21,Fm-3m,Fm-3m
+Ce-Pr-Sm-Tb-Y,CeSmPrYTb,5,2.05,2.14,2.05,3.33,3.26,1.97,2.14,3.41,2.66,2.19,Fm-3m,Fm-3m
+La-Pr-Sm-Tb-Y,LaSmPrYTb,5,2.11,2.24,2.11,3.51,3.49,2.10,2.24,3.42,3.52,2.33,Fm-3m,Fm-3m
+Ce-La-Sm-Tb-Zr,CeLaSmZrTb,5,2.18,2.14,2.18,3.25,3.11,2.13,2.14,3.38,2.73,2.14,multi,multi
+Ce-La-Pr-Tb-Zr,CeLaPrZrTb,5,2.17,2.02,2.17,2.43,2.23,2.13,2.02,2.51,2.60,2.15,multi,Fm-3m
+Ce-Pr-Sm-Tb-Zr,CeSmPrZrTb,5,2.24,2.04,2.24,2.42,2.15,2.26,2.04,2.46,2.58,2.12,multi,multi
+La-Pr-Sm-Tb-Zr,LaSmPrZrTb,5,2.16,2.02,2.16,3.44,3.18,2.12,2.02,3.38,3.30,2.00,multi,Fm-3m
+Ce-La-Tb-Y-Zr,CeLaYZrTb,5,2.24,2.17,2.24,3.28,3.25,2.31,2.17,3.38,2.59,3.16,Fm-3m,multi
+Ce-Sm-Tb-Y-Zr,CeSmYZrTb,5,2.26,2.17,2.26,3.30,3.22,2.29,2.17,3.37,2.61,3.21,Fm-3m,multi
+La-Sm-Tb-Y-Zr,LaSmYZrTb,5,2.19,2.21,2.19,3.49,3.17,2.09,2.21,3.55,2.01,2.21,multi,multi
+Ce-Pr-Tb-Y-Zr,CePrYZrTb,5,2.22,1.98,2.22,2.39,2.12,2.16,1.98,2.85,2.51,2.18,Fm-3m,Fm-3m
+La-Pr-Tb-Y-Zr,LaPrYZrTb,5,2.08,2.07,2.08,3.45,3.00,2.04,2.07,3.37,2.58,2.24,Fm-3m,Fm-3m
+Pr-Sm-Tb-Y-Zr,SmPrYZrTb,5,2.19,1.94,2.19,3.44,3.01,2.12,1.94,3.37,2.96,2.21,multi,multi
+Ce-La-Pr-Sm-Y-Zr,CeLaSmPrYZr,6,2.18,2.08,2.18,3.32,3.20,2.22,2.08,3.36,3.37,2.09,Fm-3m,Fm-3m
+Ce-La-Pr-Sm-Tb-Y,CeLaSmPrYTb,6,2.09,2.10,2.09,2.61,2.49,2.03,2.10,3.37,2.62,2.12,Fm-3m,Fm-3m
+Ce-La-Pr-Sm-Tb-Zr,CeLaSmPrZrTb,6,2.19,2.00,2.19,2.52,2.24,2.18,2.00,3.39,2.59,2.31,Fm-3m,Fm-3m
+Ce-La-Sm-Tb-Y-Zr,CeLaSmYZrTb,6,2.22,2.15,2.22,3.26,3.25,2.31,2.15,3.31,2.63,2.24,Fm-3m,Fm-3m
+Ce-La-Pr-Tb-Y-Zr,CeLaPrYZrTb,6,2.18,2.01,2.18,3.16,3.29,2.19,2.01,3.30,2.62,2.12,Fm-3m,Fm-3m
+Ce-Pr-Sm-Tb-Y-Zr,CeSmPrYZrTb,6,2.23,1.96,2.23,3.27,3.21,2.20,1.96,3.37,2.59,2.56,Fm-3m,Fm-3m
+La-Pr-Sm-Tb-Y-Zr,LaSmPrYZrTb,6,2.10,2.18,2.10,3.50,3.02,2.04,2.18,3.34,3.36,2.24,Fm-3m,Fm-3m
+Ce-La-Pr-Sm-Tb-Y-Zr,CeLaSmPrYZrTb,7,2.20,2.17,2.20,3.28,3.22,2.24,2.17,3.38,2.57,2.18,Fm-3m,Fm-3m
+`;
+const el = id=>document.getElementById(id);
+const rows = csv.trim().split('\n').slice(1).map(line=>{
+ const x=line.split(',');
+ return {key:x[0],ions:x[0].split('-'),gaps:x.slice(5,13).map(Number),phases:x.slice(13)};
+}).sort((a,b)=>a.ions.length-b.ions.length || a.key.localeCompare(b.key));
+const fmt=x=>x.toFixed(2).replace('.',',');
+const phase=s=>({multi:'Plusieurs phases',unknown:'Non précisée'}[s]||s);
+const labels=['Air initial','Argon','H₂ / Ar','Retour à l’air'];
+function compare(p,t,j,only){
+ const out=[];
+ for(const r of rows){
+  const added=r.ions.filter(a=>!p.ions.includes(a)), removed=p.ions.filter(a=>!r.ions.includes(a));
+  if(added.length!==1||removed.length>1||r.ions.length<5)continue;
+  if(only&&r.phases[t]!=='Fm-3m')continue;
+  out.push({r,move:removed.length?removed[0]+' → '+added[0]:'+ '+added[0],delta:r.gaps[j]-p.gaps[j]});
+ }
+ return out.sort((a,b)=>a.delta-b.delta);
+}
+function plot(v,step){
+ const x=i=>68+134*i,y=d=>149-32*(d-1.6);
+ let svg=[2,3,4,5].map(d=>'<path stroke="#dfe7e4" d="M40 '+y(d)+'H515"/><text x="12" y="'+(y(d)+4)+'">'+d+'</text>').join('');
+ svg+='<polyline stroke="#006c61" stroke-width="2.6" fill="none" points="'+v.map((d,i)=>x(i)+','+y(d)).join(' ')+'"/>';
+ v.forEach((d,i)=>{
+  svg+='<circle cx="'+x(i)+'" cy="'+y(d)+'" r="'+(i===step?7:4)+'" fill="'+(i===step?'#c4531b':'#006c61')+'"/><text class="point" text-anchor="middle" x="'+x(i)+'" y="'+(y(d)-13)+'">'+fmt(d)+'</text><text text-anchor="middle" x="'+x(i)+'" y="174">'+labels[i]+'</text>';
+ });
+ el('plot').innerHTML=svg;
+ el('plot').setAttribute('aria-label',v.map((d,i)=>labels[i]+' '+fmt(d)+' eV').join(', '));
+}
+function render(){
+ const p=rows.find(r=>r.key===el('parent').value),t=el('temp').selectedIndex,s=el('step').selectedIndex,j=4*t+s;
+ el('system').textContent=p.key+' · '+(t?900:700)+' °C';
+ el('value').textContent=fmt(p.gaps[j])+' eV';
+ el('info').textContent=p.ions.length+' cations · Phase initiale à cette température · '+phase(p.phases[t]);
+ plot(p.gaps.slice(4*t,4*t+4),s);
+ const check=el('single');
+ check.disabled=s!==0||p.phases[t]!=='Fm-3m';
+ if(check.disabled)check.checked=false;
+ const out=compare(p,t,j,check.checked);
+ el('count').textContent=out.length+' variantes mesurées';
+ el('note').textContent='Δ = gap de la variante moins celui du parent. Choisis une composition pour en faire le parent.'+(check.disabled?' Le filtre exige un parent Fm-3m seul et l’air initial.':'');
+ el('results').innerHTML=out.map(({r,move,delta})=>'<tr><td>'+move+'</td><td><button data-key="'+r.key+'">'+r.key+'</button></td><td>'+fmt(r.gaps[j])+'</td><td class="'+(delta<0?'neg':'pos')+'">'+(delta>0?'+':'')+fmt(delta)+'</td><td>'+phase(r.phases[t])+'</td></tr>').join('');
+ el('empty').textContent=out.length?'':'Aucune variante compatible. Sélectionne un autre parent ou désactive le filtre.';
+}
+el('parent').innerHTML=rows.map(r=>'<option>'+r.key+'</option>').join('');
+el('parent').value='Ce-La-Sm-Y-Zr';
+for(const id of ['parent','temp','step','single'])el(id).onchange=render;
+el('results').onclick=e=>{if(e.target.dataset.key){el('parent').value=e.target.dataset.key;render()}};
+render();
+</script></html>

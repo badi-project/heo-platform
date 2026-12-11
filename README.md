@@ -10,6 +10,26 @@ chimiques et dans le temps, paramètre de maille calculé à partir des rayons d
 et validé sur 132 mailles mesurées sourcées, simulation de diffractogramme de poudre, et
 criblage de 740 853 compositions.
 
+## Choisir les prochains essais
+
+- [Comparer les substitutions et les traitements hors ligne](app/kit_optics.html) · [512 mesures de gap](docs/KIT.md) · [validation par système](QC/kit_optics.md)
+- [Filtrer les données micro-ondes par fréquence, épaisseur et température](docs/MICROONDES.md)
+
+- [Résultats et dix compositions proposées](QC/discovery.md) · [fractions, références et sensibilité](data/properties/candidates.csv)
+- [Méthode et sources](docs/DECOUVERTE.md) · [proposition pour un laboratoire](docs/ESSAIS.md)
+- [Correction du test temporel et du comptage prospectif](docs/protocoles/08_correction.md)
+
+Sur 35 mesures de cinq publications, le modèle de gap optique atteint 0,347 eV
+d’erreur absolue moyenne par étude, contre 0,281 eV pour la règle Pr/Tb.
+Le classement des substitutions sert à construire des expériences. Une amélioration
+de l’activité photocatalytique ou des pertes magnétiques reste à démontrer.
+
+```sh
+python -m pip install -r requirements.txt
+python tools/discover.py --check
+python tools/discover.py --target 2.1 --out essai_01
+```
+
 ## Résultats principaux (v1.2)
 
 | Sortie | Statut | Performance mesurée |
