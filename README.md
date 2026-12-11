@@ -8,7 +8,7 @@ de 2 189 notices bibliographiques, stœchiométrie relue dans les formules écri
 134 descripteurs compositionnels, classifieur de famille structurale validé par groupes
 chimiques et dans le temps, paramètre de maille calculé à partir des rayons de Shannon
 et validé sur 132 mailles mesurées sourcées, simulation de diffractogramme de poudre, et
-criblage de 739 222 compositions.
+criblage de 740 853 compositions.
 
 ## Résultats principaux (v1.2)
 
@@ -27,8 +27,8 @@ criblage de 739 222 compositions.
 | Choix des prochaines synthèses | opérationnel | 43 % de synthèses en moins que le hasard [IC 30-53 %] (banc rétrospectif, critère 25 %) ; 3 propositions à la frontière rocksalt / spinelle |
 | Diffractogramme simulé | opérationnel | positions et intensités validées contre `pymatgen` |
 | Domaine d'applicabilité | opérationnel | seuil au 95ᵉ centile des distances d'entraînement |
-| Monophasé / multiphasé | peu fiable | 406 positifs contre 49 négatifs (biais de publication) |
-| Propriétés catalytiques | non implémenté, délibérément | les surpotentiels publiés ne sont pas apprenables (corrélation intraclasse 0,00) — §6 et §12 du rapport |
+| Monophasé / multiphasé | peu fiable | 391 monophases contre 47 multiphases et 605 cas inconnus (biais de publication) |
+| Propriétés catalytiques | non implémenté, délibérément | le petit échantillon hétérogène ne justifie pas de prédiction (corrélation intraclasse 0,00) — §6 et §12 du rapport |
 
 La confusion dominante reste **rocksalt ↔ spinelle** (19 rocksalt prédits spinelle,
 10 l'inverse) : les mêmes cations 3d donnent l'une ou l'autre structure selon la
@@ -146,40 +146,38 @@ découverte (prédire des usages publiés après 2024) est l'étape 4.
 
 ### Test de découverte rétrospectif (protocole 4)
 
-Le test le plus proche de l'usage visé : tous les modèles sont réentraînés sur les seuls
-articles publiés jusqu'à fin 2024 (296 systèmes), puis classent les 239 systèmes apparus
-en 2025-2026 pour chaque domaine (`tools/retro_discovery.py`, `QC/retro_discovery.txt`,
-protocole `docs/protocoles/04_decouverte_retrospective.md`, poussé avant calcul).
+Le [protocole corrigé A1](docs/protocoles/08_correction.md) utilise les données
+jusqu’en 2024 pour entraîner les modèles sur 296 systèmes. Le test A classe 239
+systèmes apparus ensuite en donnant seulement la liste de leurs cations.
 
-Sur les 8 domaines évaluables, la PR-AUC moyenne du modèle est de **0,41 [0,34-0,50]**,
-contre 0,18 pour le système publié le plus proche et 0,09 pour le hasard : **critère
-pré-enregistré atteint** (+0,23 [+0,16 ; +0,30]). Le modèle n'est pas distinguable d'une
-régression logistique sur la seule présence des cations (+0,06 [−0,02 ; +0,13]).
-Exemples : en diélectriques, 5 des 7 systèmes publiés après 2024 sont dans les 10 %
-premiers du classement ; en photocatalyse, 11 sur 27 ; en magnétisme, le modèle ne fait
-pas mieux que le système publié le plus proche. Prédire un nouvel usage pour un système
-déjà connu (47 cas) reste difficile : PR-AUC 0,15, comme la présence des cations.
+| Classement des usages publiés | Précision moyenne macro sur 8 domaines | IC 95 % |
+|---|---:|---:|
+| Régression logistique sur la présence des cations | 0,345 | 0,291–0,453 |
+| Arbres boostés | 0,289 | 0,258–0,371 |
+| Voisin positif (Jaccard) | 0,181 | 0,156–0,228 |
+| Score constant | 0,092 | 0,082–0,101 |
 
-### Descripteurs physiques par domaine (protocole 5) : écartés
+Les arbres battent le voisin positif. Leur différence avec la logistique
+vaut −0,056 [−0,138 à +0,024]. En photocatalyse, le rappel des arbres dans
+le premier décile est de 33 %. En magnétisme, le voisin positif fait mieux.
+Le test B, pour un nouvel usage d’un système connu, donne 0,131 pour les arbres
+et 0,141 pour la logistique. Voir [les résultats par domaine](QC/retro_discovery.txt).
+Les absences de publication restent des négatifs incertains.
 
-Onze descripteurs de structure électronique choisis pour leur lien physique avec un
-domaine (électrons d, électrons non appariés et moment de spin, cations d⁰, d¹⁰ et à
-paire libre, couche 4f ouverte, électronégativité de Butler et Ginley) ont été ajoutés
-au modèle et jugés sur le test rétrospectif de l'étape 4 (`tools/physical_descriptors.py`,
-`QC/physical_descriptors.txt`, protocole `docs/protocoles/05_descripteurs_physiques.md`).
-Différence appariée de PR-AUC moyenne : **−0,000 [−0,039 ; +0,038]**. Critère non
-atteint : ils sont écartés. Ils aident l'électrocatalyse de l'oxygène (+0,09) et la
-catalyse thermique (+0,05) mais dégradent les diélectriques (−0,13) ; le magnétisme ne
-gagne rien (−0,04). Aucun sous-ensemble n'a été essayé après coup.
+### Descripteurs physiques par domaine (protocole 5)
+
+Les 11 descripteurs électroniques supplémentaires portent la précision moyenne
+à 0,313. Le gain apparié de 0,025 [−0,012 à +0,058] reste incertain.
+Ils restent exclus du modèle figé. [Détail des comparaisons](QC/physical_descriptors.txt).
 
 ### Candidats par domaine et suggestions d'ajout, figés le 9 décembre 2026 (protocole 6)
 
-Pour les cinq domaines où le modèle a fait ses preuves aux étapes 3 et 4 (batteries,
+Pour les cinq domaines retenus avant la correction A1 (batteries,
 barrières thermiques, diélectriques, photocatalyse, piles SOFC/PCFC),
 `tools/domain_candidates.py` publie dans `data/candidats_domaines.csv` (157 lignes,
 empreinte SHA-256 dans `QC/candidats_domaines.txt`) :
 
-- **de nouveaux systèmes** jamais publiés, classés en tête à la fois par les arbres et
+- **des systèmes absents du corpus**, classés en tête à la fois par les arbres et
   par la logistique sur les cations, dans le domaine d'applicabilité et avec une famille
   prédite à p ≥ 0,8 ;
 - **des ajouts et substitutions d'éléments** sur des systèmes déjà publiés dans le
@@ -193,7 +191,7 @@ passe les filtres en diélectriques ; en SOFC les gains sont faibles (≤ 0,05).
 
 Le score signifie « ressemble aux systèmes où cet usage a été publié ». Ces listes sont
 des hypothèses à tester, pas des prédictions de performance. Elles sont figées pour un
-test aveugle : à partir de 2027, les couples système/domaine publiés après le
+test aveugle : à partir du 1er janvier 2028, les couples système/domaine publiés après le
 9 décembre 2026 seront comparés à un tirage au hasard dans les mêmes espaces.
 
 ### Gel du modèle et test aveugle (protocole 7)
@@ -329,8 +327,8 @@ QC/         rapports régénérés : nettoyage, entraînement, criblage, parité
 | `data/heo_features.csv` | matrice des 134 descripteurs |
 | `data/domain_oof.csv` | scores de domaine hors pli, par système (protocole 3) |
 | `data/candidats_domaines.csv` | candidats et suggestions d'ajout par domaine, figés le 9 décembre 2026 (protocole 6) |
-| `data/heo_candidats.csv` | 4 030 candidats non publiés, avec voisin publié le plus proche |
-| `data/screening_all.csv.gz` | les 739 222 compositions criblées |
+| `data/heo_candidats.csv` | 4 030 candidats absents du corpus, avec voisin publié le plus proche |
+| `data/screening_all.csv.gz` | les 740 853 compositions criblées |
 | `data/heo_corpus.jsonl` | 2 189 notices récoltées (EuropePMC, Crossref, arXiv), sans résumé |
 | `data/heo_extracted.jsonl` | sortie brute d'extraction, avant curation |
 | `app/heo_model.json` | modèle exporté, métriques, domaine d'applicabilité, jeu de contrôle |

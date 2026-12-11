@@ -8,6 +8,7 @@ and a date column `published` in ISO format when available) and contains the pap
 harvested after the freeze date.
 """
 import csv
+from datetime import date
 import os
 import sys
 
@@ -19,7 +20,7 @@ sys.path.insert(0, HERE)
 import domain_candidates as dc  # noqa: E402
 import domain_model as dm  # noqa: E402
 
-FROZEN = "2026-12-09"
+from prospective import EARLIEST, check_frozen, eligible_pairs, monte_carlo_p, unique_hits
 N_DRAW = 10000
 
 
@@ -66,7 +67,14 @@ def frozen_lists():
 def main():
     from threadpoolctl import threadpool_limits
     threadpool_limits(1)
+    check_frozen(dc.OUT_CSV)
+    if "--pools" not in sys.argv and date.today() < EARLIEST:
+        raise SystemExit("Test prospectif à partir du 1er janvier 2028")
     P = pools()
+    L = frozen_lists()
+    for key, chosen in L.items():
+        if len(set(chosen)) != len(chosen) or not set(chosen) <= set(P[key]):
+            raise ValueError(f"Liste invalide pour {key}")
     if "--pools" in sys.argv:
         for k, v in P.items():
             print(f"{k[0]:<20} {k[1]:<20} {len(v)}")
@@ -75,9 +83,7 @@ def main():
     with open(path, encoding="utf-8") as fh:
         new = list(csv.DictReader(fh))
     before = {(r["sysk"], r["domain"]) for r in dm.tm.load_rows()}
-    hits_pairs = {(r["sysk"], r["domain"]) for r in new
-                  if r.get("published", f"{r['year']}-12-31") > FROZEN} - before
-    L = frozen_lists()
+    hits_pairs = eligible_pairs(new, before, date.today())
     rng = np.random.default_rng(0)
     obs_pairs = set()
     draw_pairs = [set() for _ in range(N_DRAW)]
@@ -99,9 +105,12 @@ def main():
               f"{len(hit_idx)}/{len(pool)}")
     obs = len(obs_pairs)
     draws = np.array([len(x) for x in draw_pairs])
-    n_new = sum(int(np.sum([(s, k[0]) in hits_pairs for s in pool])) for k, pool in P.items())
-    p = float(np.mean(draws >= obs))
-    print(f"succes : {obs} ; attendus au hasard : {draws.mean():.2f} ; p = {p:.4f}")
+    active = {k: v for k, v in P.items() if L.get(k)}
+    n_new = len(unique_hits(active, hits_pairs))
+    print(f"couples admissibles distincts : {n_new}")
+    p = monte_carlo_p(obs, draws)
+    print(f"succes : {obs} ; attendus au hasard : {draws.mean():.2f} ; p = {p:.7f}")
+    print(f"p historique sans correction : {float(np.mean(draws >= obs)):.7f}")
     if n_new < 5:
         print("moins de 5 couples nouveaux dans les espaces : test non concluant")
     else:
