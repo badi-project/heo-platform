@@ -38,7 +38,9 @@ if (process.argv[2] === "predict") {
   const full = createContext({ ...job.context });
   runInContext(read("app", "heo_engine.js"), full, { filename: "heo_engine.js" });
   runInContext(
-    `globalThis.run = frac => { const r = predict(frac);
+    `/* a composition given as amounts is renormalised first, as Predictor.read() does for
+       a dictionary: predict() itself takes fractions as they come */
+     globalThis.run = frac => { const r = predict(normalizeFractions(frac));
        return { probs: r.probs, top: r.top, ad: r.adDistance, inDomain: r.inDomain,
                 a: r.a, aPct: r.aPct, aSrc: r.aSrc, aNotes: r.aNotes, rho: r.rho,
                 pattern: r.pattern, thermo: r.thermo }; };
@@ -47,7 +49,7 @@ if (process.argv[2] === "predict") {
     full);
   runInContext(
     `globalThis.rows = texts => texts.map(predictRow);
-     globalThis.prof = frac => { const r = predict(frac); return patternProfile(r.pattern).I; };
+     globalThis.prof = frac => { const r = predict(normalizeFractions(frac)); return patternProfile(r.pattern).I; };
      globalThis.fitm = m => { const c = compareMeasured(m.tt, m.I, m.frac, { radiation: m.radiation, zero: m.zero });
        return { peaks: c.found.peaks, fits: c.fits.map(f => ({ proto: f.proto, a: f.a, a0: f.a0,
          sigma: f.sigmaA ?? null, zero: f.zero ?? null, rms: f.rms ?? null, n: f.n, nPred: f.nPred,

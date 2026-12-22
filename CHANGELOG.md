@@ -4,6 +4,25 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé — audit des étiquettes de famille et de domaine
+
+- Protocole écrit et publié avant le calcul (`docs/protocoles/01_audit_etiquettes.md`),
+  contrôles automatiques et tirage reproductibles (`tools/audit_labels.py`), 318 lignes
+  relues avec une justification chacune (`QC/audit_etiquettes.csv`), rapport
+  (`QC/audit_etiquettes.txt`, contrôlé par la CI).
+- Familles : 1,3 % fausses, 4,7 % inutilisables sur le tirage aléatoire ; domaines :
+  12,5 % faux. 22 pyrochlores sur 38 invérifiables (pyrochlore ou fluorine défectueuse).
+- `tools/clean_database.py` applique l'audit et fusionne les versions préprint / revue
+  d'une même étude : 1 074 → 1 043 échantillons, 850 → 805 étiquetés.
+- Modèle réentraîné : exactitude 91,6 → 93,2 %, F1 macro 0,848 → 0,875 ; les références
+  progressent d'autant, le gain vient surtout d'étiquettes moins bruitées.
+- Apprentissage actif rejoué sur la base auditée : 43 % de synthèses en moins que le
+  hasard [IC 30-53 %] au lieu de 27 % ; trois propositions au lieu de quatre
+  (`data/next_experiments.csv`).
+- Contrôle de parité : la composition donnée en quantités est renormalisée côté
+  JavaScript comme côté Python, et le jeu de contrôle figé est un point fixe de cette
+  renormalisation (un cas du nouveau modèle franchissait un seuil d'arbre à 10⁻¹⁶ près).
+
 ### Modifié — nouveau modèle de paramètre de maille
 
 - **Rayons de Shannon par valence, coordinence et spin** (`data/reference/shannon_radii.json`,

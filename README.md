@@ -10,34 +10,34 @@ chimiques et dans le temps, paramètre de maille calculé à partir des rayons d
 et validé sur 132 mailles mesurées sourcées, simulation de diffractogramme de poudre, et
 criblage de 739 222 compositions.
 
-## Résultats principaux (v1.1)
+## Résultats principaux (v1.2)
 
 | Sortie | Statut | Performance mesurée |
 |---|---|---|
-| Famille structurale (6 classes) | opérationnel | exactitude 91,6 %, F1 macro 0,848 (validation groupée par système) |
-| — sur des systèmes publiés après l'entraînement | opérationnel | 85,9 % sur 192 systèmes inédits de 2025-2027 (présence des cations seule : 70,8 %) |
-| — sur des familles chimiques entières retirées | opérationnel | 89,5 % (système publié le plus proche : 54,0 %) |
-| Pérovskite ou non | opérationnel | 98,5 % (règle de Goldschmidt optimisée sur la base : 94,6 %) |
-| Calibration des probabilités | opérationnel | erreur 0,070 → 0,019 (température ajustée sur d'autres systèmes) |
+| Famille structurale (6 classes) | opérationnel | exactitude 93,2 %, F1 macro 0,875 (validation groupée par système, étiquettes auditées) |
+| — sur des systèmes publiés après l'entraînement | opérationnel | 88,7 % sur 186 systèmes inédits de 2025-2027 (présence des cations seule : 72,0 %) |
+| — sur des familles chimiques entières retirées | opérationnel | 90,8 % (système publié le plus proche : 55,9 %) |
+| Pérovskite ou non | opérationnel | 98,9 % (règle de Goldschmidt optimisée sur la base : 95,0 %) |
+| Calibration des probabilités | opérationnel | erreur 0,055 → 0,028 (température ajustée sur d'autres systèmes) |
 | Paramètre de maille des spinelles (CHGNet) | opérationnel, ± 0,5 % | 0,35 % sur 13 spinelles HEO de maille mesurée ; échantillon interne +0,24 % |
 | Paramètre de maille, autres familles (rayons de Shannon par valence et coordinence) | opérationnel, ± 0,2 à 1,2 % selon la famille | 0,53 % sur 63 HEO mesurés des cinq familles (modèle précédent : 1,99 %) ; rocksalt 1,18 %, **critère de 1 % non atteint** |
 | Rocksalt ou spinelle, cation inconnu du modèle | complément, hors domaine | 78,6 % → 81,8 % avec l'enthalpie d'oxydation calculée ; aucun gain dans le domaine |
 | Monophasage des rocksalt (Sivak et al.) | démonstration, 8 systèmes | 7 / 8 en un-contre-tous |
 | Énergie de lacune d'oxygène | descripteur validé, activité non prédite | suit la réductibilité mesurée de 9 oxydes binaires (corrélation de rang 0,93) ; §12 du rapport |
-| Choix des prochaines synthèses | opérationnel | 27 % de synthèses en moins que le hasard (banc rétrospectif, critère 25 %) ; 4 propositions à la frontière rocksalt / spinelle |
+| Choix des prochaines synthèses | opérationnel | 43 % de synthèses en moins que le hasard [IC 30-53 %] (banc rétrospectif, critère 25 %) ; 3 propositions à la frontière rocksalt / spinelle |
 | Diffractogramme simulé | opérationnel | positions et intensités validées contre `pymatgen` |
 | Domaine d'applicabilité | opérationnel | seuil au 95ᵉ centile des distances d'entraînement |
 | Monophasé / multiphasé | peu fiable | 406 positifs contre 49 négatifs (biais de publication) |
 | Propriétés catalytiques | non implémenté, délibérément | les surpotentiels publiés ne sont pas apprenables (corrélation intraclasse 0,00) — §6 et §12 du rapport |
 
-La confusion dominante reste **rocksalt ↔ spinelle** (23 rocksalt prédits spinelle,
-13 l'inverse) : les mêmes cations 3d donnent l'une ou l'autre structure selon la
+La confusion dominante reste **rocksalt ↔ spinelle** (19 rocksalt prédits spinelle,
+10 l'inverse) : les mêmes cations 3d donnent l'une ou l'autre structure selon la
 température et la pression d'oxygène, information que la composition seule ne porte
 pas.
 
-Base curée : **1 074 échantillons**, 869 publications identifiées par DOI, 539 systèmes
-cationiques distincts, 54 cations. Criblage : **274 712** compositions dans le domaine
-d'applicabilité, dont **274 514** absentes de la base.
+Base curée : **1 043 échantillons**, 859 publications identifiées par DOI, 535 systèmes
+cationiques distincts, 54 cations. Criblage : **243 385** compositions dans le domaine
+d'applicabilité, dont **243 180** absentes de la base.
 
 ![Validation du classifieur](figures/fig4_validation.png)
 
@@ -66,9 +66,33 @@ JavaScript vérifié sur les 1 086 formules de la base et des tests) :
   longueurs restent).
 
 **La stœchiométrie écrite ne « souffle » pas la réponse** : un modèle qui ne voit que
-les fractions triées, sans aucune identité chimique, plafonne à 25,6 % ; restreint aux
-458 compositions équimolaires (aucun indice de stœchiométrie), le modèle complet garde
-91,5 % d'exactitude.
+les fractions triées, sans aucune identité chimique, plafonne à 29,1 % ; restreint aux
+437 compositions équimolaires (aucun indice de stœchiométrie), le modèle complet garde
+92,7 % d'exactitude.
+
+### Audit des étiquettes (décembre 2026)
+
+Les familles et les domaines d'application venaient d'un modèle de langue lisant un
+résumé ou un titre, et n'avaient jamais été vérifiés. Un protocole écrit et publié avant
+le calcul (`docs/protocoles/01_audit_etiquettes.md`) a fixé les contrôles, le tirage et
+les critères ; 318 lignes ont été relues contre le titre, la phrase source et la formule
+(`QC/audit_etiquettes.csv`, une justification par ligne ; `QC/audit_etiquettes.txt`).
+
+- Familles, tirage aléatoire de 150 lignes : 1,3 % d'étiquettes fausses [0,4-4,7 %],
+  4,7 % inutilisables [2,3-9,3 %] en comptant non-oxydes, multiphasés, placeholders et
+  doublons. Strates `layered` et `pyrochlore` relues en entier.
+- **Pyrochlore** : 22 lignes sur 38 sont invérifiables, la source ne départageant pas
+  pyrochlore et fluorine défectueuse. Les métriques de cette famille sont à lire avec
+  cette réserve.
+- Domaines, tirage stratifié de 48 lignes : **12,5 % faux** [5,9-24,7 %].
+- Corrections appliquées par `tools/clean_database.py` : 4 non-oxydes (fluorures,
+  oxyhalogénures) et 3 placeholders de site écartés, 13 multiphasés sans famille,
+  7 familles et 13 domaines corrigés (dont 5 disilicates de terres rares classés à tort
+  lamellaires ou pyrochlores, et un ABO₃ hexagonal), 24 doublons préprint / revue ou
+  traduction retirés.
+- Effet : exactitude 91,6 → 93,2 %, F1 macro 0,848 → 0,875. Les références montent
+  autant (système le plus proche 73,8 → 75,5 %) : le gain vient surtout d'un jeu de test
+  moins bruité, pas d'un meilleur modèle.
 
 ### Couche physique et boucle de décision (étapes 1 à 3)
 
@@ -84,7 +108,7 @@ calcul (rapport, §11 à §13) :
    domaine, où il évite par exemple de tomber au hasard quand Zn est inconnu du modèle.
 2. **Réductibilité** : la variance des surpotentiels OER publiés est mesurée (la
    composition en explique 0 % [0-16 %]) ; à la place, l'énergie de formation d'une lacune d'oxygène est calculée : elle suit la réductibilité mesurée de 9 oxydes binaires (corrélation de rang 0,93, critère 0,70) et classe les substitutions de (CoCrFeMnNi)₃O₄ dans l'ordre attendu de leur chimie redox. Elle reste à confronter à des mesures OER à protocole constant — une série de substitutions est proposée pour cela.
-3. **Apprentissage actif** (`tools/active_learning.py`) : rejouée sur la base, la sélection des synthèses les plus informatives atteint la même exactitude avec 27 % de synthèses en moins que le hasard — critère atteint de justesse. Quatre compositions inédites sont proposées, à la frontière rocksalt / spinelle, chacune avec la prédiction du classifieur et celle du calcul (`data/next_experiments.csv`). Les résultats
+3. **Apprentissage actif** (`tools/active_learning.py`) : rejouée sur la base, la sélection des synthèses les plus informatives atteint la même exactitude avec 43 % de synthèses en moins que le hasard [IC 30-53 %] sur la base auditée (27 % avant l'audit, critère atteint de justesse) ; la meilleure des trois stratégies est choisie après coup, ce qui flatte un peu le chiffre. Trois compositions inédites sont proposées, à la frontière rocksalt / spinelle, chacune avec la prédiction du classifieur et celle du calcul (`data/next_experiments.csv`). Les résultats
    de laboratoire, échecs compris, entrent par `data/lab_results.csv`.
 
 La page affiche ces résultats dans une carte « Thermodynamique calculée ».
@@ -105,7 +129,7 @@ On y saisit une formule comme dans un article — `La(CrMnFeCoNi)O3`,
 
 Le portage JavaScript des descripteurs, du modèle et de la lecture des formules est
 vérifié contre Python à chaque commit : écart maximal de probabilité 1,1 × 10⁻¹⁶, 0 écart
-sur les 1 086 formules (`QC/parity_check.txt`).
+sur les 1 055 formules (`QC/parity_check.txt`).
 
 Depuis l'étape « outil de travail » (voir le journal des modifications), la page fait aussi :
 
@@ -143,8 +167,8 @@ r = Predictor().predict("(FeCoNiCrMn)3O4")
 r["family"], r["probability"], r["in_domain"], r["lattice"]["a"], r["lattice"]["density_g_cm3"]
 ```
 
-Les deux moteurs sont comparés à chaque commit sur les 1 272 compositions de la base et
-du jeu de contrôle, sur les lignes de tableau des 1 086 formules (caractère pour
+Les deux moteurs sont comparés à chaque commit sur les 1 241 compositions de la base et
+du jeu de contrôle, sur les lignes de tableau des 1 055 formules (caractère pour
 caractère), sur l'indexation de sept motifs mesurés synthétiques, et sur le modèle de
 maille seul dans 6 492 cas — chaque composition sous chacun des cinq prototypes, plus les
 oxydes de référence : écart nul, remarques identiques au caractère près
@@ -163,7 +187,7 @@ oxydes de référence : écart nul, remarques identiques au caractère près
 | Idem, motifs bruités | écart maximal 0,14 % (critère 0,25 %) | idem |
 | Raies d'une phase étrangère signalées | 4 / 4, aucune fausse alerte | idem |
 
-L'onglet « Candidats criblés » montre les **3 786 candidats exportés** — un
+L'onglet « Candidats criblés » montre les **4 030 candidats exportés** — un
 sous-ensemble plafonné à 700 par prototype. Le criblage intégral est dans
 `data/screening_all.csv.gz`, pas dans l'application.
 
@@ -190,9 +214,9 @@ QC/         rapports régénérés : nettoyage, entraînement, criblage, parité
 | Fichier | Contenu |
 |---|---|
 | `data/heo_database_raw.csv` | base v1.0 telle que publiée, jamais modifiée (entrée du nettoyage) |
-| `data/heo_database.csv` | 1 074 échantillons curés, fractions relues, DOI et phrase source |
+| `data/heo_database.csv` | 1 043 échantillons curés, fractions relues, étiquettes auditées, DOI et phrase source |
 | `data/heo_features.csv` | matrice des 134 descripteurs |
-| `data/heo_candidats.csv` | 3 786 candidats non publiés, avec voisin publié le plus proche |
+| `data/heo_candidats.csv` | 4 030 candidats non publiés, avec voisin publié le plus proche |
 | `data/screening_all.csv.gz` | les 739 222 compositions criblées |
 | `data/heo_corpus.jsonl` | 2 189 notices récoltées (EuropePMC, Crossref, arXiv), sans résumé |
 | `data/heo_extracted.jsonl` | sortie brute d'extraction, avant curation |

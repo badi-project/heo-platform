@@ -1,17 +1,17 @@
 vivier : 40 cations documentes au moins 20 fois
-compositions criblees : 739222 (658008 quinaires equimolaires, 81214 senaires issues des 3000 meilleurs quinaires)
-dans le domaine d'applicabilite : 274712 (37 %)
-dans le domaine et absentes de la base : 274514
-dans le domaine, p >= 0,7 : 169396
-famille predite, toutes compositions : spinel 13 %, perovskite 51 %, rocksalt 0 %, fluorite 26 %, pyrochlore 9 %, layered 1 %
-famille predite, dans le domaine : spinel 9 %, perovskite 53 %, rocksalt 0 %, fluorite 29 %, pyrochlore 9 %, layered 0 %
-candidats exportes : 3786 (au plus 700 par famille)
+compositions criblees : 740853 (658008 quinaires equimolaires, 82845 senaires issues des 3000 meilleurs quinaires)
+dans le domaine d'applicabilite : 243385 (33 %)
+dans le domaine et absentes de la base : 243180
+dans le domaine, p >= 0,7 : 149704
+famille predite, toutes compositions : spinel 11 %, perovskite 45 %, rocksalt 0 %, fluorite 30 %, pyrochlore 12 %, layered 2 %
+famille predite, dans le domaine : spinel 7 %, perovskite 46 %, rocksalt 0 %, fluorite 34 %, pyrochlore 12 %, layered 0 %
+candidats exportes : 4030 (au plus 700 par famille)
 meilleur candidat non publie par famille :
-  spinel      Al-Co-Fe-Mn-Ti         p = 0.997  a = 8.458 A
-  perovskite  Ba-Ca-Co-Dy-Ni-Sc      p = 0.996  a = 3.852 A
-  rocksalt    Cu-Li-Mg-Ni-Zn         p = 0.964  a = 4.204 A
-  fluorite    Ce-Er-Hf-La-Sc         p = 0.996  a = 5.292 A
-  pyrochlore  Gd-Hf-Pr-Ta-Yb         p = 0.962  a = 10.403 A
-  layered     Cu-Li-Mn-Na-Ti         p = 0.928  a = -
+  spinel      Cu-Mg-Mn-Ti-V          p = 0.997  a = 8.444 A
+  perovskite  Ca-Co-Gd-Sc-Sr-Ti      p = 0.997  a = 3.883 A
+  rocksalt    Ca-Co-Cu-Mg-Zn         p = 0.978  a = 4.374 A
+  fluorite    Ce-Hf-La-Lu-Sc         p = 0.997  a = 5.281 A
+  pyrochlore  Gd-Hf-La-Ta-Yb         p = 0.987  a = 10.425 A
+  layered     Li-Mn-Na-Ni-Sr         p = 0.949  a = -
 
 genere par tools/screen.py
