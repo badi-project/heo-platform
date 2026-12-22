@@ -1,0 +1,152 @@
+Modele de domaine d'application (protocole 3, amendement A1)
+==============================================================
+systemes : 535 ; composantes systeme+publication : 384 ; cations : 54 ; plis : 20
+unite : systeme cationique ; positif = au moins un article dans le domaine
+
+battery : 88 systemes positifs sur 535 (frequence 0.164)
+   arbres boostes, 134 descripteurs           PR-AUC 0.620 [0.524-0.733]  ROC-AUC 0.853 [0.806-0.909]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.443 [0.294-0.550]  ROC-AUC 0.848 [0.797-0.881]
+   etiquette des plus proches voisins         PR-AUC 0.386 [0.283-0.488]  ROC-AUC 0.774 [0.729-0.841]
+   logistique, presence des cations           PR-AUC 0.475 [0.381-0.620]  ROC-AUC 0.835 [0.784-0.883]
+   frequence du domaine                       PR-AUC 0.119 [0.075-0.178]  ROC-AUC 0.277 [0.235-0.378]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.177 [+0.067 ; +0.354]
+   PR-AUC modele - etiquette des plus proches voisins       +0.234 [+0.148 ; +0.357]
+   PR-AUC modele - logistique, presence des cations         +0.145 [+0.055 ; +0.215]
+   critere pre-enregistre (vs systeme positif le plus proche) : ATTEINT
+
+oxygen_electrocatalysis : 82 systemes positifs sur 535 (frequence 0.153)
+   arbres boostes, 134 descripteurs           PR-AUC 0.444 [0.351-0.553]  ROC-AUC 0.841 [0.803-0.885]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.355 [0.261-0.448]  ROC-AUC 0.823 [0.783-0.856]
+   etiquette des plus proches voisins         PR-AUC 0.274 [0.206-0.362]  ROC-AUC 0.710 [0.660-0.798]
+   logistique, presence des cations           PR-AUC 0.479 [0.368-0.601]  ROC-AUC 0.871 [0.832-0.909]
+   frequence du domaine                       PR-AUC 0.110 [0.079-0.148]  ROC-AUC 0.311 [0.237-0.376]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.089 [-0.003 ; +0.200]
+   PR-AUC modele - etiquette des plus proches voisins       +0.170 [+0.083 ; +0.257]
+   PR-AUC modele - logistique, presence des cations         -0.034 [-0.123 ; +0.062]
+   critere pre-enregistre (vs systeme positif le plus proche) : non atteint
+
+other_electrocatalysis : 25 systemes positifs sur 535 (frequence 0.047)
+   arbres boostes, 134 descripteurs           PR-AUC 0.043 [0.025-0.089]  ROC-AUC 0.419 [0.285-0.543]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.071 [0.030-0.121]  ROC-AUC 0.604 [0.408-0.720]
+   etiquette des plus proches voisins         PR-AUC 0.059 [0.033-0.111]  ROC-AUC 0.547 [0.459-0.637]
+   logistique, presence des cations           PR-AUC 0.089 [0.044-0.219]  ROC-AUC 0.621 [0.523-0.720]
+   frequence du domaine                       PR-AUC 0.033 [0.018-0.050]  ROC-AUC 0.260 [0.157-0.337]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) -0.029 [-0.067 ; +0.024]
+   PR-AUC modele - etiquette des plus proches voisins       -0.017 [-0.057 ; +0.015]
+   PR-AUC modele - logistique, presence des cations         -0.047 [-0.153 ; -0.013]
+   critere pre-enregistre (vs systeme positif le plus proche) : non atteint
+
+thermal_catalysis : 59 systemes positifs sur 535 (frequence 0.110)
+   arbres boostes, 134 descripteurs           PR-AUC 0.272 [0.187-0.400]  ROC-AUC 0.735 [0.663-0.832]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.184 [0.094-0.257]  ROC-AUC 0.672 [0.592-0.725]
+   etiquette des plus proches voisins         PR-AUC 0.126 [0.081-0.180]  ROC-AUC 0.557 [0.499-0.662]
+   logistique, presence des cations           PR-AUC 0.262 [0.164-0.389]  ROC-AUC 0.722 [0.652-0.794]
+   frequence du domaine                       PR-AUC 0.077 [0.045-0.113]  ROC-AUC 0.269 [0.203-0.334]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.088 [-0.001 ; +0.234]
+   PR-AUC modele - etiquette des plus proches voisins       +0.145 [+0.082 ; +0.253]
+   PR-AUC modele - logistique, presence des cations         +0.010 [-0.079 ; +0.113]
+   critere pre-enregistre (vs systeme positif le plus proche) : non atteint
+
+photocatalysis : 55 systemes positifs sur 535 (frequence 0.103)
+   arbres boostes, 134 descripteurs           PR-AUC 0.283 [0.123-0.413]  ROC-AUC 0.709 [0.576-0.775]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.154 [0.074-0.214]  ROC-AUC 0.628 [0.530-0.696]
+   etiquette des plus proches voisins         PR-AUC 0.153 [0.071-0.226]  ROC-AUC 0.620 [0.519-0.682]
+   logistique, presence des cations           PR-AUC 0.283 [0.103-0.413]  ROC-AUC 0.701 [0.605-0.771]
+   frequence du domaine                       PR-AUC 0.070 [0.037-0.109]  ROC-AUC 0.235 [0.169-0.301]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.129 [+0.010 ; +0.231]
+   PR-AUC modele - etiquette des plus proches voisins       +0.130 [+0.019 ; +0.224]
+   PR-AUC modele - logistique, presence des cations         -0.000 [-0.077 ; +0.132]
+   critere pre-enregistre (vs systeme positif le plus proche) : ATTEINT
+
+magnetic : 56 systemes positifs sur 535 (frequence 0.105)
+   arbres boostes, 134 descripteurs           PR-AUC 0.294 [0.149-0.436]  ROC-AUC 0.792 [0.731-0.867]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.238 [0.092-0.370]  ROC-AUC 0.763 [0.637-0.817]
+   etiquette des plus proches voisins         PR-AUC 0.147 [0.067-0.227]  ROC-AUC 0.580 [0.528-0.689]
+   logistique, presence des cations           PR-AUC 0.244 [0.097-0.369]  ROC-AUC 0.764 [0.653-0.811]
+   frequence du domaine                       PR-AUC 0.074 [0.032-0.132]  ROC-AUC 0.201 [0.163-0.298]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.056 [-0.024 ; +0.241]
+   PR-AUC modele - etiquette des plus proches voisins       +0.147 [+0.053 ; +0.278]
+   PR-AUC modele - logistique, presence des cations         +0.050 [-0.025 ; +0.238]
+   critere pre-enregistre (vs systeme positif le plus proche) : non atteint
+
+dielectric : 36 systemes positifs sur 535 (frequence 0.067)
+   arbres boostes, 134 descripteurs           PR-AUC 0.405 [0.219-0.621]  ROC-AUC 0.799 [0.684-0.909]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.240 [0.123-0.390]  ROC-AUC 0.725 [0.624-0.830]
+   etiquette des plus proches voisins         PR-AUC 0.210 [0.109-0.357]  ROC-AUC 0.672 [0.585-0.776]
+   logistique, presence des cations           PR-AUC 0.257 [0.132-0.469]  ROC-AUC 0.721 [0.598-0.840]
+   frequence du domaine                       PR-AUC 0.046 [0.032-0.063]  ROC-AUC 0.269 [0.173-0.362]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.165 [+0.028 ; +0.317]
+   PR-AUC modele - etiquette des plus proches voisins       +0.195 [+0.041 ; +0.357]
+   PR-AUC modele - logistique, presence des cations         +0.148 [+0.008 ; +0.285]
+   critere pre-enregistre (vs systeme positif le plus proche) : ATTEINT
+
+thermal_protection : 69 systemes positifs sur 535 (frequence 0.129)
+   arbres boostes, 134 descripteurs           PR-AUC 0.532 [0.371-0.691]  ROC-AUC 0.793 [0.671-0.898]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.133 [0.095-0.185]  ROC-AUC 0.508 [0.433-0.587]
+   etiquette des plus proches voisins         PR-AUC 0.217 [0.143-0.323]  ROC-AUC 0.605 [0.538-0.682]
+   logistique, presence des cations           PR-AUC 0.400 [0.262-0.565]  ROC-AUC 0.738 [0.635-0.857]
+   frequence du domaine                       PR-AUC 0.094 [0.073-0.124]  ROC-AUC 0.307 [0.222-0.399]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.399 [+0.263 ; +0.537]
+   PR-AUC modele - etiquette des plus proches voisins       +0.315 [+0.192 ; +0.443]
+   PR-AUC modele - logistique, presence des cations         +0.132 [+0.033 ; +0.232]
+   critere pre-enregistre (vs systeme positif le plus proche) : ATTEINT
+
+fuel_cell : 22 systemes positifs sur 535 (frequence 0.041)
+   arbres boostes, 134 descripteurs           PR-AUC 0.322 [0.148-0.575]  ROC-AUC 0.812 [0.698-0.936]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.202 [0.086-0.368]  ROC-AUC 0.774 [0.647-0.903]
+   etiquette des plus proches voisins         PR-AUC 0.145 [0.059-0.307]  ROC-AUC 0.677 [0.569-0.814]
+   logistique, presence des cations           PR-AUC 0.287 [0.146-0.536]  ROC-AUC 0.804 [0.673-0.941]
+   frequence du domaine                       PR-AUC 0.030 [0.019-0.043]  ROC-AUC 0.291 [0.189-0.390]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.121 [+0.000 ; +0.284]
+   PR-AUC modele - etiquette des plus proches voisins       +0.177 [+0.037 ; +0.360]
+   PR-AUC modele - logistique, presence des cations         +0.036 [-0.185 ; +0.235]
+   critere pre-enregistre (vs systeme positif le plus proche) : ATTEINT
+
+supercapacitor : 23 systemes positifs sur 535 (frequence 0.043)
+   arbres boostes, 134 descripteurs           PR-AUC 0.133 [0.057-0.201]  ROC-AUC 0.756 [0.667-0.836]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.113 [0.056-0.176]  ROC-AUC 0.774 [0.651-0.850]
+   etiquette des plus proches voisins         PR-AUC 0.054 [0.031-0.100]  ROC-AUC 0.580 [0.490-0.687]
+   logistique, presence des cations           PR-AUC 0.107 [0.062-0.183]  ROC-AUC 0.774 [0.703-0.855]
+   frequence du domaine                       PR-AUC 0.031 [0.018-0.048]  ROC-AUC 0.247 [0.150-0.322]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.019 [-0.040 ; +0.074]
+   PR-AUC modele - etiquette des plus proches voisins       +0.078 [+0.002 ; +0.134]
+   PR-AUC modele - logistique, presence des cations         +0.026 [-0.059 ; +0.078]
+   critere pre-enregistre (vs systeme positif le plus proche) : non atteint
+
+electromagnetic : 13 systemes positifs < 20, non modelise
+
+sensing : 12 systemes positifs < 20, non modelise
+
+other : 59 systemes positifs sur 535 (frequence 0.110)
+   arbres boostes, 134 descripteurs           PR-AUC 0.128 [0.082-0.187]  ROC-AUC 0.518 [0.419-0.594]
+   systeme positif le plus proche (Jaccard)   PR-AUC 0.117 [0.080-0.158]  ROC-AUC 0.492 [0.400-0.574]
+   etiquette des plus proches voisins         PR-AUC 0.110 [0.080-0.144]  ROC-AUC 0.494 [0.442-0.551]
+   logistique, presence des cations           PR-AUC 0.125 [0.080-0.179]  ROC-AUC 0.537 [0.426-0.618]
+   frequence du domaine                       PR-AUC 0.080 [0.058-0.104]  ROC-AUC 0.327 [0.231-0.408]
+   PR-AUC modele - systeme positif le plus proche (Jaccard) +0.010 [-0.017 ; +0.051]
+   PR-AUC modele - etiquette des plus proches voisins       +0.018 [-0.016 ; +0.064]
+   PR-AUC modele - logistique, presence des cations         +0.002 [-0.037 ; +0.044]
+   critere pre-enregistre (vs systeme positif le plus proche) : non atteint
+
+Resume
+--------------------------------------------------------------
+domaine                     pos   PR mod  PR proche   PR cat   critere  >cat
+battery                      88    0.620      0.443    0.475       oui   oui
+oxygen_electrocatalysis      82    0.444      0.355    0.479       non   non
+other_electrocatalysis       25    0.043      0.071    0.089       non   non
+thermal_catalysis            59    0.272      0.184    0.262       non   non
+photocatalysis               55    0.283      0.154    0.283       oui   non
+magnetic                     56    0.294      0.238    0.244       non   non
+dielectric                   36    0.405      0.240    0.257       oui   oui
+thermal_protection           69    0.532      0.133    0.400       oui   oui
+fuel_cell                    22    0.322      0.202    0.287       oui   non
+supercapacitor               23    0.133      0.113    0.107       non   non
+electromagnetic              13                                non modelise
+sensing                      12                                non modelise
+other                        59    0.128      0.117    0.125       non   non
+
+'>cat' : PR-AUC du modele au-dessus de la logistique sur la presence des cations,
+intervalle apparie a 95 % excluant zero (rapporte, hors critere).
+Le modele apprend ou la communaute a publie un usage, pas une performance.
+
+genere par tools/domain_model.py
