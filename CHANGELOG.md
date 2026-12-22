@@ -4,6 +4,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté — gel et test aveugle (protocole 7)
+
+- Protocole du test aveugle sur la littérature postérieure au 9 décembre 2026
+  (évaluation à partir de 2028), `tools/blind_test.py`, fiche modèle, fiche de données,
+  plan d'article.
+
 ### Ajouté — candidats par domaine et suggestions d'ajout d'éléments (protocole 6)
 
 - `tools/domain_candidates.py` et `data/candidats_domaines.csv` (157 lignes, figées le
