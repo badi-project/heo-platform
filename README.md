@@ -172,6 +172,30 @@ atteint : ils sont écartés. Ils aident l'électrocatalyse de l'oxygène (+0,09
 catalyse thermique (+0,05) mais dégradent les diélectriques (−0,13) ; le magnétisme ne
 gagne rien (−0,04). Aucun sous-ensemble n'a été essayé après coup.
 
+### Candidats par domaine et suggestions d'ajout, figés le 9 décembre 2026 (protocole 6)
+
+Pour les cinq domaines où le modèle a fait ses preuves aux étapes 3 et 4 (batteries,
+barrières thermiques, diélectriques, photocatalyse, piles SOFC/PCFC),
+`tools/domain_candidates.py` publie dans `data/candidats_domaines.csv` (157 lignes,
+empreinte SHA-256 dans `QC/candidats_domaines.txt`) :
+
+- **de nouveaux systèmes** jamais publiés, classés en tête à la fois par les arbres et
+  par la logistique sur les cations, dans le domaine d'applicabilité et avec une famille
+  prédite à p ≥ 0,8 ;
+- **des ajouts et substitutions d'éléments** sur des systèmes déjà publiés dans le
+  domaine, qui augmentent le score sans changer la famille prédite. Le gain est calculé
+  par un modèle qui n'a pas vu le système parent (amendement A1).
+
+Exemples : ajouter ou substituer Li dans les spinelles Cr-Fe-Mg-Mn-Ni et
+Co-Cr-Cu-Fe-Mn-Ni (batteries) ; remplacer Hf par Tb ou Ho dans la fluorine Ce-Gd-Hf-Pr-Zr
+(photocatalyse) ; ajouter Zr ou Nb à Er-Gd-Lu-Y-Yb (barrières thermiques). Aucun ajout ne
+passe les filtres en diélectriques ; en SOFC les gains sont faibles (≤ 0,05).
+
+Le score signifie « ressemble aux systèmes où cet usage a été publié ». Ces listes sont
+des hypothèses à tester, pas des prédictions de performance. Elles sont figées pour un
+test aveugle : à partir de 2027, les couples système/domaine publiés après le
+9 décembre 2026 seront comparés à un tirage au hasard dans les mêmes espaces.
+
 ### Couche physique et boucle de décision (étapes 1 à 3)
 
 Le classifieur dit ce que la littérature *rapporte*. Trois prolongements ajoutent ce
@@ -295,6 +319,7 @@ QC/         rapports régénérés : nettoyage, entraînement, criblage, parité
 | `data/heo_database.csv` | 1 043 échantillons curés, fractions relues, étiquettes auditées, DOI et phrase source |
 | `data/heo_features.csv` | matrice des 134 descripteurs |
 | `data/domain_oof.csv` | scores de domaine hors pli, par système (protocole 3) |
+| `data/candidats_domaines.csv` | candidats et suggestions d'ajout par domaine, figés le 9 décembre 2026 (protocole 6) |
 | `data/heo_candidats.csv` | 4 030 candidats non publiés, avec voisin publié le plus proche |
 | `data/screening_all.csv.gz` | les 739 222 compositions criblées |
 | `data/heo_corpus.jsonl` | 2 189 notices récoltées (EuropePMC, Crossref, arXiv), sans résumé |

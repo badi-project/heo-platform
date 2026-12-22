@@ -1,0 +1,76 @@
+Candidats par domaine et suggestions d'ajout (protocole 6)
+==============================================================
+liste figee le 2026-12-09 ; domaines valides : battery, thermal_protection, dielectric, photocatalysis, fuel_cell
+filtres : domaine d'applicabilite, famille p >= 0.8, consensus top 10 % arbres ET logistique
+le score dit 'ressemble aux systemes publies dans ce domaine', pas une performance
+
+batteries (battery) : 88 systemes publies positifs
+  nouveaux systemes : 4030 explores, 181 en consensus, 91 apres filtre de famille ; 20 retenus
+     1. Cr-Fe-Li-Mn-Ni-Zn            spinel      score 1.000  (logistique 0.971, voisin publie Cr-Fe-Mn-Ni-Zn)
+     2. Co-Cr-Fe-Mg-Ti-Zn            spinel      score 0.998  (logistique 0.807, voisin publie Co-Cr-Cu-Fe-Ga-Mg-Mn-Ni-Ti-Zn)
+     3. Cr-Fe-Mg-Mn-Ni-V             spinel      score 0.996  (logistique 0.785, voisin publie Cr-Fe-Mg-Mn-Ni)
+     4. Co-Cr-Fe-Mg-Mn-Ti            spinel      score 0.993  (logistique 0.761, voisin publie Co-Cr-Cu-Fe-Ga-Mg-Mn-Ni-Ti-Zn)
+     5. Cr-Fe-Mg-Mn-Ni-Ti            spinel      score 0.982  (logistique 0.833, voisin publie Co-Cr-Cu-Fe-Ga-Mg-Mn-Ni-Ti-Zn)
+  ajouts/substitutions : 20125 explores, 506 en consensus, 49 apres filtres (gain > 0, meme famille) ; 20 retenus
+     1. Cr-Fe-Mg-Mn-Ni             +Li      -> Cr-Fe-Li-Mg-Mn-Ni              spinel     gain +1.000
+     2. Cr-Fe-Mg-Mn-Ni             Mg->Li   -> Cr-Fe-Li-Mn-Ni                 spinel     gain +1.000
+     3. Co-Cr-Cu-Fe-Mn-Ni          Mn->Li   -> Co-Cr-Cu-Fe-Li-Ni              spinel     gain +1.000
+     4. Co-Cr-Cu-Fe-Mn-Ni          +Li      -> Co-Cr-Cu-Fe-Li-Mn-Ni           spinel     gain +0.998
+     5. Co-Cr-Cu-Fe-Mn-Ni          Co->Li   -> Cr-Cu-Fe-Li-Mn-Ni              spinel     gain +0.996
+
+barrieres thermiques (thermal_protection) : 69 systemes publies positifs
+  nouveaux systemes : 4030 explores, 120 en consensus, 120 apres filtre de famille ; 20 retenus
+     1. Ce-Er-La-Lu-Zr               fluorite    score 1.000  (logistique 0.927, voisin publie Ce-Er-La-Yb-Zr)
+     2. Ce-Er-Hf-La-Lu-Sc            fluorite    score 1.000  (logistique 0.923, voisin publie Ce-Er-La-Yb-Zr)
+     3. Er-Hf-La-Sm-Y-Zr             fluorite    score 1.000  (logistique 0.936, voisin publie Gd-Hf-La-Nd-Pr-Sm-Sn-Y-Yb-Zr)
+     4. Eu-Hf-La-Lu-Y-Zr             fluorite    score 1.000  (logistique 0.910, voisin publie Hf-La-Pr-Y-Zr)
+     5. Ce-Er-Hf-La-Lu-Y             fluorite    score 1.000  (logistique 0.954, voisin publie Ce-Er-Gd-La-Sm-Y-Yb)
+  ajouts/substitutions : 20279 explores, 327 en consensus, 94 apres filtres (gain > 0, meme famille) ; 20 retenus
+     1. Er-Gd-Lu-Y-Yb              +Nb      -> Er-Gd-Lu-Nb-Y-Yb               fluorite   gain +1.000
+     2. Er-Gd-Lu-Y-Yb              Y->Nb    -> Er-Gd-Lu-Nb-Yb                 fluorite   gain +1.000
+     3. Er-Gd-Lu-Y-Yb              +Zr      -> Er-Gd-Lu-Y-Yb-Zr               fluorite   gain +1.000
+     4. Ce-Er-La-Nd-Yb             Nd->Eu   -> Ce-Er-Eu-La-Yb                 fluorite   gain +0.951
+     5. Ce-La-Sm-Yb-Zr             +Er      -> Ce-Er-La-Sm-Yb-Zr              fluorite   gain +0.850
+
+dielectriques (dielectric) : 36 systemes publies positifs
+  nouveaux systemes : 4030 explores, 86 en consensus, 71 apres filtre de famille ; 20 retenus
+     1. Al-Cr-Li-Ni-Ti               spinel      score 1.000  (logistique 0.755, voisin publie Al-Co-Cr-Cu-Fe-Mo-Ni-Ti-V)
+     2. Bi-La-Nb-Sm-Ti               pyrochlore  score 0.998  (logistique 0.901, voisin publie Ba-Bi-Ca-La-Sn-Sr-Ti)
+     3. Bi-La-Sm-V-Zr                pyrochlore  score 0.992  (logistique 0.624, voisin publie Ce-La-Nd-Sm-Zr)
+     4. Bi-Nd-Sm-Ti-V                pyrochlore  score 0.989  (logistique 0.673, voisin publie Bi-Ce-Gd-La-Nd-Ti)
+     5. Bi-Gd-La-Nb-Ti               pyrochlore  score 0.984  (logistique 0.752, voisin publie Bi-Ce-Gd-La-Nd-Ti)
+  ajouts/substitutions : 10946 explores, 22 en consensus, 0 apres filtres (gain > 0, meme famille) ; 0 retenus
+
+photocatalyse (photocatalysis) : 55 systemes publies positifs
+  nouveaux systemes : 4030 explores, 147 en consensus, 143 apres filtre de famille ; 20 retenus
+     1. Ce-Pr-Sm-Y-Zr                fluorite    score 1.000  (logistique 0.846, voisin publie Ce-Gd-Pr-Sm-Y-Zr)
+     2. Ce-Eu-Sm-Y-Zr                fluorite    score 1.000  (logistique 0.786, voisin publie Ce-Gd-La-Sm-Y-Zr)
+     3. Ce-Gd-Ho-Pr-Zr               fluorite    score 0.992  (logistique 0.932, voisin publie Ba-Ce-Gd-Pr-Y-Yb-Zr)
+     4. Ce-Gd-Ho-Nd-Zr               fluorite    score 0.990  (logistique 0.859, voisin publie Ce-Gd-Ho-La-Zr)
+     5. Ce-Dy-Ho-Lu-Zr               fluorite    score 0.975  (logistique 0.912, voisin publie Ce-Gd-Ho-La-Zr)
+  ajouts/substitutions : 14181 explores, 506 en consensus, 9 apres filtres (gain > 0, meme famille) ; 9 retenus
+     1. Ce-Gd-Hf-Pr-Zr             Hf->Tb   -> Ce-Gd-Pr-Tb-Zr                 fluorite   gain +0.991
+     2. Ce-Gd-Hf-Pr-Zr             Hf->Ho   -> Ce-Gd-Ho-Pr-Zr                 fluorite   gain +0.961
+     3. Ce-Gd-Hf-Pr-Zr             Hf->Lu   -> Ce-Gd-Lu-Pr-Zr                 fluorite   gain +0.667
+     4. Ce-Gd-Sm-Y-Zr              Y->Tb    -> Ce-Gd-Sm-Tb-Zr                 fluorite   gain +0.142
+     5. Cr-Ga-Mn-Ni-Zn             Mn->Zr   -> Cr-Ga-Ni-Zn-Zr                 spinel     gain +0.047
+
+piles SOFC/PCFC (fuel_cell) : 22 systemes publies positifs
+  nouveaux systemes : 4030 explores, 105 en consensus, 52 apres filtre de famille ; 20 retenus
+     1. Ba-Co-Er-Fe-Mg-Sm            perovskite  score 0.780  (logistique 0.623, voisin publie Ba-Co-Fe-La-Nd-Sm-Sr)
+     2. Ba-Co-Fe-La-Mn-Nd            perovskite  score 0.046  (logistique 0.612, voisin publie Ba-Co-Fe-La-Nd-Pr-Sr)
+     3. Al-Cr-Mg-Ni-Zn               spinel      score 0.028  (logistique 0.526, voisin publie Al-Co-Cr-Cu-Fe-Ga-Mg-Mn-Ni-Zn)
+     4. Ba-Co-Gd-Mg-Nd-V             perovskite  score 0.006  (logistique 0.368, voisin publie Ba-Co-Fe-Gd-La-Nd-Sr)
+     5. Co-Fe-Ho-Mg-Sm-Sr            perovskite  score 0.005  (logistique 0.515, voisin publie Ba-Co-Fe-La-Nd-Sm-Sr)
+  ajouts/substitutions : 7194 explores, 154 en consensus, 8 apres filtres (gain > 0, meme famille) ; 8 retenus
+     1. Ba-Co-Fe-Gd-La-Nd-Sr       La->Pr   -> Ba-Co-Fe-Gd-Nd-Pr-Sr           perovskite gain +0.046
+     2. Ba-Ca-Fe-La-Pr-Sr          Ca->Sn   -> Ba-Fe-La-Pr-Sn-Sr              perovskite gain +0.014
+     3. Ba-Co-Fe-La-Nd-Pr-Sr       La->Sm   -> Ba-Co-Fe-Nd-Pr-Sm-Sr           perovskite gain +0.011
+     4. Ba-Co-Fe-La-Nd-Pr-Sr       La->Tb   -> Ba-Co-Fe-Nd-Pr-Sr-Tb           perovskite gain +0.004
+     5. Ba-Co-Fe-La-Nd-Sm-Sr       La->Ce   -> Ba-Ce-Co-Fe-Nd-Sm-Sr           perovskite gain +0.002
+
+data/candidats_domaines.csv : 157 lignes, SHA-256 b61ee5ec3c09406b225ca4e19fc255155e4435002f432b800499a31849bbc7d0
+test aveugle prevu (etape 7) : couples systeme/domaine publies apres cette date,
+compares a un tirage au hasard dans les memes espaces et avec le meme filtre.
+
+genere par tools/domain_candidates.py

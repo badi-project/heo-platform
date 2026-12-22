@@ -87,3 +87,6 @@ jobs:
 
       - name: Physical descriptor report is up to date
         run: python tools/physical_descriptors.py --check
+
+      - name: Frozen domain candidate list is reproducible
+        run: python tools/domain_candidates.py --check
