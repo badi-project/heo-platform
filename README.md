@@ -144,6 +144,22 @@ le critère n'est pas atteint n'auront pas de score dans les étapes suivantes. 
 est une validation croisée sur des systèmes publiés ; le test qui compte pour la
 découverte (prédire des usages publiés après 2024) est l'étape 4.
 
+### Test de découverte rétrospectif (protocole 4)
+
+Le test le plus proche de l'usage visé : tous les modèles sont réentraînés sur les seuls
+articles publiés jusqu'à fin 2024 (296 systèmes), puis classent les 239 systèmes apparus
+en 2025-2026 pour chaque domaine (`tools/retro_discovery.py`, `QC/retro_discovery.txt`,
+protocole `docs/protocoles/04_decouverte_retrospective.md`, poussé avant calcul).
+
+Sur les 8 domaines évaluables, la PR-AUC moyenne du modèle est de **0,41 [0,34-0,50]**,
+contre 0,18 pour le système publié le plus proche et 0,09 pour le hasard : **critère
+pré-enregistré atteint** (+0,23 [+0,16 ; +0,30]). Le modèle n'est pas distinguable d'une
+régression logistique sur la seule présence des cations (+0,06 [−0,02 ; +0,13]).
+Exemples : en diélectriques, 5 des 7 systèmes publiés après 2024 sont dans les 10 %
+premiers du classement ; en photocatalyse, 11 sur 27 ; en magnétisme, le modèle ne fait
+pas mieux que le système publié le plus proche. Prédire un nouvel usage pour un système
+déjà connu (47 cas) reste difficile : PR-AUC 0,15, comme la présence des cations.
+
 ### Couche physique et boucle de décision (étapes 1 à 3)
 
 Le classifieur dit ce que la littérature *rapporte*. Trois prolongements ajoutent ce
