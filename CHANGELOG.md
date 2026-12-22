@@ -4,6 +4,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté — évaluation de niveau publication (protocole 2)
+
+- Intervalles de confiance à 95 % (bootstrap sur les groupes) pour toutes les
+  validations, groupage système + publication, exactitude à une voix par système,
+  comparaison appariée aux références, courbe de fiabilité (`QC/training_report.txt`, §4).
+- Chiffre mis en avant : 92,4 % [87,2-95,1] (groupage par système et publication).
+- Le modèle bat le système publié le plus proche et la présence des cations, mais n'est
+  pas distinguable de 9 descripteurs classiques ni d'une régression logistique.
+- Le modèle exporté ne change pas.
+
 ### Corrigé — audit des étiquettes de famille et de domaine
 
 - Protocole écrit et publié avant le calcul (`docs/protocoles/01_audit_etiquettes.md`),
