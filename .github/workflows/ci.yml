@@ -84,3 +84,6 @@ jobs:
 
       - name: Retrospective discovery report is up to date
         run: python tools/retro_discovery.py --check
+
+      - name: Physical descriptor report is up to date
+        run: python tools/physical_descriptors.py --check

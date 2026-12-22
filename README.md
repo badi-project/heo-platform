@@ -160,6 +160,18 @@ premiers du classement ; en photocatalyse, 11 sur 27 ; en magnétisme, le modèl
 pas mieux que le système publié le plus proche. Prédire un nouvel usage pour un système
 déjà connu (47 cas) reste difficile : PR-AUC 0,15, comme la présence des cations.
 
+### Descripteurs physiques par domaine (protocole 5) : écartés
+
+Onze descripteurs de structure électronique choisis pour leur lien physique avec un
+domaine (électrons d, électrons non appariés et moment de spin, cations d⁰, d¹⁰ et à
+paire libre, couche 4f ouverte, électronégativité de Butler et Ginley) ont été ajoutés
+au modèle et jugés sur le test rétrospectif de l'étape 4 (`tools/physical_descriptors.py`,
+`QC/physical_descriptors.txt`, protocole `docs/protocoles/05_descripteurs_physiques.md`).
+Différence appariée de PR-AUC moyenne : **−0,000 [−0,039 ; +0,038]**. Critère non
+atteint : ils sont écartés. Ils aident l'électrocatalyse de l'oxygène (+0,09) et la
+catalyse thermique (+0,05) mais dégradent les diélectriques (−0,13) ; le magnétisme ne
+gagne rien (−0,04). Aucun sous-ensemble n'a été essayé après coup.
+
 ### Couche physique et boucle de décision (étapes 1 à 3)
 
 Le classifieur dit ce que la littérature *rapporte*. Trois prolongements ajoutent ce

@@ -4,6 +4,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Testé et écarté — descripteurs physiques par domaine (protocole 5)
+
+- 11 descripteurs électroniques ajoutés au modèle de domaine : différence de PR-AUC
+  macro sur le test rétrospectif −0,000 [−0,039 ; +0,038]. Critère non atteint, le
+  modèle de domaine reste sur les 134 descripteurs.
+
 ### Ajouté — test de découverte rétrospectif (protocole 4)
 
 - `tools/retro_discovery.py` : modèles entraînés sur les articles jusqu'à 2024, testés sur

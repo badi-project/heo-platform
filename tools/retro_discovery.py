@@ -170,13 +170,13 @@ def evaluate(extra_features=None, label=""):
             line(f"   {LAB[k]:<42} {np.mean(v):.3f}")
         line("")
     line(f"genere par tools/retro_discovery.py")
-    return "\n".join(out) + "\n", macro, point
+    return "\n".join(out) + "\n", macro, point, resA
 
 
 def main():
     from threadpoolctl import threadpool_limits
     threadpool_limits(1)  # tiny data: one thread is faster and results are identical
-    text, _, _ = evaluate()
+    text = evaluate()[0]
     if "--check" in sys.argv:
         old = open(REPORT, encoding="utf-8").read() if os.path.exists(REPORT) else ""
         if old != text:
