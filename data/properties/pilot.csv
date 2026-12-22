@@ -1,0 +1,10 @@
+id,parent,x,parts,optical_status,family,p_family,structural_domain,ad,n_database,kit_system,a_A
+Tb-5,CGHPZ,0.05000,Ce20 Gd20 Hf15 Pr20 Tb5 Zr20,abstain,fluorite,0.98915,True,1.29689,0,False,5.31159
+Tb-10,CGHPZ,0.10000,Ce20 Gd20 Hf10 Pr20 Tb10 Zr20,abstain,fluorite,0.98522,True,1.32008,0,False,5.32203
+Tb-20,CGHPZ,0.20000,Ce20 Gd20 Pr20 Tb20 Zr20,abstain,fluorite,0.99349,True,0.79185,0,False,5.34355
+Ho-5,CGHPZ,0.05000,Ce20 Gd20 Hf15 Ho5 Pr20 Zr20,abstain,fluorite,0.98915,True,1.30090,0,False,5.31327
+Ho-10,CGHPZ,0.10000,Ce20 Gd20 Hf10 Ho10 Pr20 Zr20,abstain,fluorite,0.98276,True,1.32200,0,False,5.32587
+Ho-20,CGHPZ,0.20000,Ce20 Gd20 Ho20 Pr20 Zr20,abstain,fluorite,0.99332,True,0.71301,0,False,5.35379
+Lu-5,CGHPZ,0.05000,Ce20 Gd20 Hf15 Lu5 Pr20 Zr20,abstain,fluorite,0.98974,True,1.30061,0,False,5.30921
+Lu-10,CGHPZ,0.10000,Ce20 Gd20 Hf10 Lu10 Pr20 Zr20,abstain,fluorite,0.98734,True,1.30770,0,False,5.31771
+Lu-20,CGHPZ,0.20000,Ce20 Gd20 Lu20 Pr20 Zr20,abstain,fluorite,0.99537,True,0.67700,0,False,5.33730

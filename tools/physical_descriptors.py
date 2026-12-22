@@ -108,7 +108,7 @@ def run():
     line(f"modele augmente - presence des cations  "
          f"{aug_point['model'] - aug_point['presence']:+.3f} [{lo2:+.3f} ; {hi2:+.3f}]")
     keep = lo > 0
-    line(f"critere pre-enregistre : {'ATTEINT, descripteurs conserves' if keep else 'non atteint, descripteurs ecartes'}")
+    line(f"critere initial applique apres correction A1 : {'ATTEINT, descripteurs conserves' if keep else 'non atteint, descripteurs ecartes'}")
     line("")
     line("Detail du modele augmente")
     line("-" * 62)

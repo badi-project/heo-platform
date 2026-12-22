@@ -8,11 +8,12 @@ model above the nearest-positive-system reference on test A, paired 95 % interva
     python tools/retro_discovery.py           # writes QC/retro_discovery.txt
     python tools/retro_discovery.py --check
 """
-import csv
+import json
 import os
 import sys
 
 import numpy as np
+from sklearn.model_selection import GroupKFold
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 
@@ -33,16 +34,24 @@ LAB = {"model": "arbres boostes, 134 descripteurs",
        "prior": "frequence du domaine"}
 
 
+def time_rows(rows, cut):
+    """Use prior fractions only. Unseen systems get one equimolar query each."""
+    known = [r for r in rows if int(r["year"]) <= cut]
+    unseen = sorted({r["sysk"] for r in rows} - {r["sysk"] for r in known})
+    queries = []
+    for system in unseen:
+        ions = system.split("-")
+        queries.append({"sysk": system, "frac": json.dumps(dict.fromkeys(ions, 1 / len(ions)))})
+    return known, queries
+
+
 def load(extra_features=None):
-    """System table with features averaged over rows, first year, and per-domain first
-    year. extra_features(rows) -> (names, matrix per row) may append descriptors."""
     rows = tm.load_rows()
-    with open(os.path.join(ROOT, "data", "heo_features.csv"), encoding="utf-8") as fh:
-        frows = list(csv.DictReader(fh))
-    names = [k for k in frows[0] if k not in ("doi", "sysk", "proto", "phase", "tier")]
-    F = np.array([[float(f[k]) for k in names] for f in frows])
+    history, queries = time_rows(rows, CUT)
+    inputs = history + queries
+    names, F = tm.featurize_rows(inputs, tm.features.load_elements(), tm.onehot_elements(history))
     if extra_features is not None:
-        en, E = extra_features(rows)
+        en, E = extra_features(inputs)
         names = names + en
         F = np.hstack([F, E])
     systems = sorted({r["sysk"] for r in rows})
@@ -50,12 +59,14 @@ def load(extra_features=None):
     n = len(systems)
     X = np.zeros((n, F.shape[1]))
     cnt = np.zeros(n)
-    first = np.full(n, 9999)
-    dom_first = {d: np.full(n, 9999) for d in DOMAINS}
-    for r, x in zip(rows, F):
+    for r, x in zip(inputs, F, strict=True):
         i = idx[r["sysk"]]
         X[i] += x
         cnt[i] += 1
+    first = np.full(n, 9999)
+    dom_first = {d: np.full(n, 9999) for d in DOMAINS}
+    for r in rows:
+        i = idx[r["sysk"]]
         y = int(r["year"])
         first[i] = min(first[i], y)
         if r["domain"] in dom_first:
@@ -66,7 +77,11 @@ def load(extra_features=None):
     comp = {r["sysk"]: g for r, g in zip(rows, g_rows)}
     groups = np.array([comp[s] for s in systems])
     cats = [frozenset(s.split("-")) for s in systems]
-    return systems, names, X, first, dom_first, groups, cats
+    old = tm.system_publication_components([r["sysk"] for r in history],
+                                           [r["doi"] for r in history])
+    old_groups = {r["sysk"]: g for r, g in zip(history, old)}
+    return systems, names, X, first, dom_first, groups, cats, np.array(
+        [old_groups.get(s, "") for s in systems])
 
 
 def scores_for(d, X, P, cats, train, test, ytr):
@@ -86,13 +101,16 @@ def scores_for(d, X, P, cats, train, test, ytr):
 
 def recall_top(y, sc, frac=0.10):
     k = max(1, int(round(frac * len(y))))
-    order = np.argsort(-sc, kind="stable")
-    return y[order[:k]].sum() / max(1, y.sum())
+    threshold = np.sort(sc)[-k]
+    tied = sc == threshold
+    above = sc > threshold
+    hits = y[above].sum() + (k - above.sum()) * y[tied].mean()
+    return hits / max(1, y.sum())
 
 
 def evaluate(extra_features=None, label=""):
-    systems, names, X, first, dom_first, groups, cats = load(extra_features)
-    elems = sorted(set().union(*cats))
+    systems, names, X, first, dom_first, groups, cats, old_groups = load(extra_features)
+    elems = sorted(set().union(*(cats[i] for i in np.flatnonzero(first <= CUT))))
     P = np.array([[1.0 if e in c else 0.0 for e in elems] for c in cats])
     known = np.flatnonzero(first <= CUT)
     newA = np.flatnonzero(first > CUT)
@@ -100,6 +118,8 @@ def evaluate(extra_features=None, label=""):
     line = out.append
     line(f"Test de decouverte retrospectif (protocole 4){label}")
     line("=" * 62)
+    line("A1 : fractions historiques, requetes A equimolaires, B hors groupe.")
+    line("PR-AUC = average precision. Rappel attendu si ex aequo au seuil.")
     line(f"entrainement : {len(known)} systemes publies jusqu'en {CUT} ; "
          f"test A : {len(newA)} systemes apparus en {CUT + 1}+ ; descripteurs : "
          f"{len(names)}")
@@ -118,7 +138,17 @@ def evaluate(extra_features=None, label=""):
         candB = known[ytr == 0]
         yB = (dom_first[d][candB] < 9999).astype(int)
         if yB.sum() > 0:
-            sB_all = scores_for(d, X, P, cats, known, candB, ytr)
+            # No candidate is scored by a model fitted with itself as a negative.
+            sB_all = {k: np.full(len(candB), np.nan) for k in KEYS}
+            folds = GroupKFold(n_splits=5).split(known, groups=old_groups[known])
+            for tr, te in folds:
+                mask = np.isin(candB, known[te])
+                if mask.any():
+                    pred = scores_for(d, X, P, cats, known[tr], candB[mask], ytr[tr])
+                    for k in KEYS:
+                        sB_all[k][mask] = pred[k]
+            if not all(np.isfinite(v).all() for v in sB_all.values()):
+                raise ValueError("Missing or invalid held-out B scores")
             resB[d] = (yB, sB_all)
         line(f"{d} : {ytr.sum()} positifs en entrainement ; test A {yA.sum()}/{len(yA)}"
              f" positifs ; test B {yB.sum()}/{len(yB)}")
@@ -135,7 +165,13 @@ def evaluate(extra_features=None, label=""):
     rng = np.random.default_rng(tm.SEED)
     macro = {k: [] for k in KEYS}
     kept = 0
+    if not evald:
+        raise ValueError("No eligible domain")
+    attempts = 0
     while kept < tm.N_BOOT:
+        attempts += 1
+        if attempts > 100 * tm.N_BOOT:
+            raise RuntimeError("Too few independent positive groups for bootstrap")
         i = np.concatenate([where[g] for g in rng.choice(G, len(G))])
         if any(resA[d][0][i].sum() == 0 for d in evald):
             continue
@@ -158,7 +194,7 @@ def evaluate(extra_features=None, label=""):
              f"[{lo:+.3f} ; {hi:+.3f}]")
     lo, _ = q(macro["model"] - macro["nearest_pos"])
     ok = lo > 0
-    line(f"   critere pre-enregistre : {'ATTEINT' if ok else 'non atteint'}")
+    line(f"   critere initial applique apres correction A1 : {'ATTEINT' if ok else 'non atteint'}")
     line("")
     if resB:
         yb = np.concatenate([resB[d][0] for d in resB])

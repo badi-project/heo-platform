@@ -1,0 +1,6 @@
+id,parts,measured_gap_eV,family,p_family,structural_domain,ad,n_database,kit_system,a_A
+HEO-0,Ce1 Gd1 Sm1 Y1 Zr1,3.15000,fluorite,0.98952,True,0.32088,2,False,5.34981
+Pr20,Ce2 Zr2 Pr2 Sm2 Eu2,2.63000,fluorite,0.98468,True,0.73849,1,False,5.38721
+KIT-CeLaSmYZr-700-air,Ce1 La1 Sm1 Y1 Zr1,3.36000,fluorite,0.98945,True,0.51915,0,True,5.39604
+CGHPZ,Ce1 Gd1 Hf1 Pr1 Zr1,2.01000,fluorite,0.99074,True,0.79983,1,False,5.30133
+HEO-3,Ce19 Gd19 Sm19 Y19 Zr19 Pr5,1.99000,fluorite,0.99018,True,0.91671,1,False,5.35778

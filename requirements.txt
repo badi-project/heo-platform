@@ -1,3 +1,5 @@
 # Runtime: src/features.py and the web application use the standard library only.
 # These are the development and continuous-integration dependencies.
 pytest>=8.0
+# Small-sample optical benchmarks and periodic electrostatic checks.
+numpy>=1.26

@@ -1,0 +1,6 @@
+sample,Mg_per_O4,parts,status,Ms_emu_g,Hc_Oe,family,p_family,structural_domain,ad,n_database,kit_system,a_A
+RFS-Fe,0.00000,Mn4 Co4 Ni4 Cu4 Fe44,measured_300K,63.00000,56.00000,spinel,0.98131,True,0.32614,24,False,8.39872
+Mg-5,0.05000,Mn4 Co4 Ni4 Cu4 Fe43 Mg1,hypothesis,,,spinel,0.99356,True,0.96657,1,False,8.39600
+Mg-10,0.10000,Mn4 Co4 Ni4 Cu4 Fe42 Mg2,hypothesis,,,spinel,0.99438,True,0.71589,1,False,8.39328
+Mg-15,0.15000,Mn4 Co4 Ni4 Cu4 Fe41 Mg3,hypothesis,,,spinel,0.99433,True,0.56640,1,False,8.39056
+RFS-Mg,0.20000,Mn4 Co4 Ni4 Cu4 Fe40 Mg4,measured_300K,57.00000,20.00000,spinel,0.99418,True,0.42142,1,False,8.38784

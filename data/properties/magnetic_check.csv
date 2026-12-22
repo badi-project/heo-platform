@@ -1,0 +1,6 @@
+sample,doi,source,route,parts,measurement,Ms_emu_g,Hc_Oe,Tt_K,family,p_family,structural_domain,ad,n_database,kit_system,a_A
+RFS-Fe,10.1016/j.jeurceramsoc.2024.116686,Table 3,RFS,Mn1 Co1 Ni1 Cu1 Fe11,300K,63.00000,56.00000,764.00000,spinel,0.98131,True,0.32614,24,False,8.39872
+RFS-Mg,10.1016/j.jeurceramsoc.2024.116686,Table 3,RFS,Mn1 Co1 Ni1 Cu1 Mg1 Fe10,300K,57.00000,20.00000,737.00000,spinel,0.99418,True,0.42142,1,False,8.38784
+HEO-Zn,10.3390/molecules28083468,Table 1,SSR,Fe1 Co1 Ni1 Cr1 Zn1,unspecified,12.00000,433.40000,,spinel,0.96933,True,0.39934,4,False,8.30391
+HEO-Cu,10.3390/molecules28083468,Table 1,SSR,Fe1 Co1 Ni1 Cr1 Cu1,unspecified,8.20000,278.60000,,spinel,0.54353,True,0.00001,9,False,8.27354
+HEO-Mn,10.3390/molecules28083468,Table 1,SSR,Fe1 Co1 Ni1 Cr1 Mn1,unspecified,0.48000,0.10000,,spinel,0.72491,True,0.00001,110,False,8.33804

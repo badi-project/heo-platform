@@ -1,0 +1,6 @@
+sample,doi,source,route,parts,measurement,Ms_emu_g,Hc_Oe,Tt_K
+RFS-Fe,10.1016/j.jeurceramsoc.2024.116686,Table 3,RFS,Mn1 Co1 Ni1 Cu1 Fe11,300K,63,56,764
+RFS-Mg,10.1016/j.jeurceramsoc.2024.116686,Table 3,RFS,Mn1 Co1 Ni1 Cu1 Mg1 Fe10,300K,57,20,737
+HEO-Zn,10.3390/molecules28083468,Table 1,SSR,Fe1 Co1 Ni1 Cr1 Zn1,unspecified,12.0,433.4,
+HEO-Cu,10.3390/molecules28083468,Table 1,SSR,Fe1 Co1 Ni1 Cr1 Cu1,unspecified,8.2,278.6,
+HEO-Mn,10.3390/molecules28083468,Table 1,SSR,Fe1 Co1 Ni1 Cr1 Mn1,unspecified,0.48,0.1,

@@ -1,0 +1,21 @@
+sample,doi,source,route,temp_C,atmosphere,parts,gap_eV,a_A,mb30_pct,bet_m2_g
+air,10.1063/5.0007944,Table I,cycle,750,air,Ce1 La1 Pr1 Sm1 Y1,1.93,5.4782,,
+vac,10.1063/5.0007944,Table I,cycle,750,air>vacuum,Ce1 La1 Pr1 Sm1 Y1,2.47,5.5035,,
+REO-4,10.1002/aenm.202204337,Table 2,coprecipitation,700,air,La1 Tb1 Y1 Zr1,2.2,,,
+REO-5,10.1002/aenm.202204337,Table 2,coprecipitation,700,air,La1 Tb1 Y1 Zr1 Pr1,2.1,,,
+REO-6,10.1002/aenm.202204337,Table 2,coprecipitation,700,air,La1 Tb1 Y1 Zr1 Pr1 Sm1,2.1,,,
+REO-7,10.1002/aenm.202204337,Table 2,coprecipitation,700,air,La1 Tb1 Y1 Zr1 Pr1 Sm1 Ce1,2.2,,,
+CGHPZ,10.1016/j.surfin.2024.104815,abstract,hydrothermal,,unknown,Ce1 Gd1 Hf1 Pr1 Zr1,2.01,,,
+HEO-0,10.3390/gels11020117,Table 1,gel,950,unspecified,Ce1 Gd1 Sm1 Y1 Zr1,3.15,5.3668,,
+HEO-1,10.3390/gels11020117,Table 1,gel,950,unspecified,Ce198 Gd198 Sm198 Y198 Zr198 Pr10,2.96,5.3682,,
+HEO-2,10.3390/gels11020117,Table 1,gel,950,unspecified,Ce196 Gd196 Sm196 Y196 Zr196 Pr20,2.59,5.3699,,
+HEO-3,10.3390/gels11020117,Table 1,gel,950,unspecified,Ce19 Gd19 Sm19 Y19 Zr19 Pr5,1.99,5.3749,,
+HEO-4,10.3390/gels11020117,Table 1,gel,950,unspecified,Ce185 Gd185 Sm185 Y185 Zr185 Pr75,1.91,5.3776,,
+HEO-5,10.3390/gels11020117,Table 1,gel,950,unspecified,Ce18 Gd18 Sm18 Y18 Zr18 Pr10,1.89,5.3804,,
+HEO-6,10.3390/gels11020117,Table 1,gel,950,unspecified,Ce17 Gd17 Sm17 Y17 Zr17 Pr15,1.87,5.3857,,
+Pr20,10.3390/molecules31040598,Tables 2-3,citrate,700,unspecified,Ce2 Zr2 Pr2 Sm2 Eu2,2.63,,63.44,33.784
+Pr30,10.3390/molecules31040598,Tables 2-3,citrate,700,unspecified,Ce175 Zr175 Pr300 Sm175 Eu175,2.65,,98.86,29.766
+Pr40,10.3390/molecules31040598,Tables 2-3,citrate,700,unspecified,Ce15 Zr15 Pr40 Sm15 Eu15,2.66,,46.51,32.921
+Pr50,10.3390/molecules31040598,Tables 2-3,citrate,700,unspecified,Ce125 Zr125 Pr500 Sm125 Eu125,2.66,,86.77,25.925
+LNSEG-Ce,10.1016/j.jssc.2026.126073,abstract,FSP,,unspecified,Ce5 La1 Nd1 Sm1 Eu1 Gd1,3.13,,,
+LPNSEG-Ce,10.1016/j.jssc.2026.126073,abstract,FSP,,unspecified,Ce6 La1 Pr1 Nd1 Sm1 Eu1 Gd1,2.16,,,
