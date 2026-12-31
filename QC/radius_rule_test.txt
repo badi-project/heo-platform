@@ -1,0 +1,60 @@
+Fluorine ou pyrochlore : regle des rayons r(A, VIII) / r(B, VI) >= 1,46, sans parametre ajuste
+protocole et criteres : docs/protocoles/12_regle_rayons.md
+
+Exactitude, bootstrap par groupe de publications
+   Z aveugle (fluorines et pyrochlores)           n =  42   modele 0.452   avec la regle 0.738   difference +0.286 [+0.000 ; +0.545]
+   X fluorines et pyrochlores (non aveugle)       n =  43   modele 0.535   avec la regle 0.837   difference +0.302 [+0.070 ; +0.513]
+   X toutes familles (non aveugle)                n =  98   modele 0.786   avec la regle 0.918   difference +0.133 [+0.020 ; +0.244]
+   B base, fluorines et pyrochlores, hors pli     n = 108   modele 0.833   avec la regle 0.676   difference -0.157 [-0.323 ; -0.011]
+   B base, toutes familles, hors pli              n = 805   modele 0.924   avec la regle 0.903   difference -0.021 [-0.062 ; -0.002]
+
+Criteres
+   1 Z : la regle ameliore, intervalle excluant zero    -> NON ATTEINT
+   2 Z : exactitude avec la regle >= 0,85               -> NON ATTEINT
+   3 B : perte d'au plus un point hors pli              -> NON ATTEINT
+
+Jeu aveugle Z, composition par composition
+   Z001  (Yb0.2Nd0.2Sm0.2Eu0.2Gd0.2)2Zr2O7                              rA/rB 1.470  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z002  Ce0.2Sm0.2La0.2Nd0.2Gd0.2O2                                    rA/rB 1.228  article fluorite   modele fluorite    regle fluorite   
+   Z003  (La0.2Nd0.2Sm0.2Gd0.2Yb0.2)2Ce2O7                              rA/rB 1.276  article fluorite   modele pyrochlore  regle fluorite   
+   Z004  (La0.2Yb0.2Sm0.2Gd0.2Dy0.2)2Ce2O7                              rA/rB 1.271  article fluorite   modele pyrochlore  regle fluorite   
+   Z005  (La0.2Nd0.2Sm0.2Yb0.2Dy0.2)2Ce2O7                              rA/rB 1.283  article fluorite   modele pyrochlore  regle fluorite   
+   Z006  (La0.2Nd0.2Yb0.2Gd0.2Dy0.2)2Ce2O7                              rA/rB 1.278  article fluorite   modele pyrochlore  regle fluorite   
+   Z007  (La0.2Nd0.2Sm0.2Gd0.2Dy0.2)2Ce2O7                              rA/rB 1.263  article fluorite   modele pyrochlore  regle fluorite   
+   Z008  (Nd0.2Sm0.2Eu0.2Gd0.2Dy0.2)2Zr2O7                              rA/rB 1.482  article pyrochlore modele fluorite    regle pyrochlore 
+   Z009  (Nd0.2Gd0.2Y0.2Er0.2Yb0.2)2Zr2O7                               rA/rB 1.436  article fluorite   modele pyrochlore  regle fluorite   
+   Z010  Gd2(Ti0.25Zr0.25Sn0.25Hf0.25)2O7                               rA/rB 1.546  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z011  (Ce0.2Pr0.2Zn0.2Nd0.2Tb0.2)2Zr2O7                              rA/rB 1.477  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z012  (Sm0.2Yb0.2Gd0.2Er0.2Dy0.2)2Ti2O7                              rA/rB 1.702  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z013  (Sm0.2Eu0.2Gd0.2Dy0.2Er0.2)2Hf2O7                              rA/rB 1.473  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z014  (Y0.2Gd0.2Dy0.2Er0.2Yb0.2)2Hf2O7                               rA/rB 1.433  article fluorite   modele pyrochlore  regle fluorite   
+   Z015  (La0.2Y0.2Gd0.2Yb0.2Lu0.2)2Ce2O7                               rA/rB 1.292  article fluorite   modele pyrochlore  regle fluorite   
+   Z016  (Lu0.25Y0.25Eu0.25Gd0.25)2Ti2O7                                rA/rB 1.700  article pyrochlore modele perovskite  regle perovskite   ERREUR
+   Z017  (La1/8Sm1/8Nd1/8Pr1/8Y1/8Dy1/8Gd1/8Yb1/8)2(Sn1/3Hf1/3Zr1/3)2O7 rA/rB 1.514  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z018  (Y0.2Nd0.2Sm0.2Eu0.2Gd0.2)2Zr2O7                               rA/rB 1.479  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z019  (La0.2Pr0.2Nd0.2Sm0.2Eu0.2)2Ce2O7                              rA/rB 1.239  article fluorite   modele pyrochlore  regle fluorite   
+   Z020  Sm2(Nb0.2Sn0.2Ti0.2Y0.2Zr0.2)2O7                               rA/rB 1.518  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z021  Sm2(Nb0.2Ta0.2Y0.2Yb0.2Zr0.2)2O7                               rA/rB 1.432  article fluorite   modele pyrochlore  regle fluorite   
+   Z022  (La0.2Ce0.2Nd0.2Sm0.2Gd0.2)2Zr2O7                              rA/rB 1.540  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z023  (Zr0.2Ti0.2Y0.2La0.2Sc0.2)O2                                   rA/rB 1.540  article fluorite   modele fluorite    regle pyrochlore   ERREUR
+   Z024  (Zr0.2Ti0.2Y0.2Nd0.2La0.2)O2                                   rA/rB 1.565  article fluorite   modele fluorite    regle pyrochlore   ERREUR
+   Z025  (Zr0.2Ti0.2Dy0.2Nd0.2La0.2)O2                                  rA/rB 1.562  article fluorite   modele fluorite    regle pyrochlore   ERREUR
+   Z026  (La0.3Gd0.3Ca0.4)2(Ti0.2Zr0.2Hf0.2Nb0.2Ta0.2)2O7               rA/rB 1.677  article pyrochlore modele perovskite  regle perovskite   ERREUR
+   Z027  (La1/8Sm1/8Yb1/8Y1/8Er1/8Eu1/8Nd1/8Gd1/8)2Ce2O7                rA/rB 1.267  article fluorite   modele fluorite    regle fluorite   
+   Z028  (La0.2Gd0.2Y0.2Yb0.2Er0.2)2Zr2O7                               rA/rB 1.450  article fluorite   modele pyrochlore  regle fluorite   
+   Z029  Ce0.2La0.2Nd0.2Mg0.2Al0.2O2                                    rA/rB 1.681  article fluorite   modele perovskite  regle perovskite   ERREUR
+   Z030  Bi2Cr1/6Mn1/6Fe1/6Co1/6Ni1/6Cu1/6Ta2O9                         rA/rB 1.695  article pyrochlore modele perovskite  regle perovskite   ERREUR
+   Z031  (Sm0.2Eu0.2Tb0.2Dy0.2Lu0.2)2Zr2O7                              rA/rB 1.441  article fluorite   modele pyrochlore  regle fluorite   
+   Z032  (Y0.2Yb0.2Ho0.2Er0.2Tm0.2)2Hf2O7                               rA/rB 1.413  article fluorite   modele pyrochlore  regle fluorite   
+   Z033  (Zr0.2Ti0.2Sn0.2Hf0.2Y0.2)O2                                   rA/rB 1.378  article fluorite   modele spinel      regle spinel       ERREUR
+   Z034  (Zr0.2Ti0.2Sn0.2Hf0.2Ho0.2)O2                                  rA/rB 1.376  article fluorite   modele spinel      regle spinel       ERREUR
+   Z035  (Zr0.2Ti0.2Sn0.2Hf0.2Er0.2)O2                                  rA/rB 1.369  article fluorite   modele spinel      regle spinel       ERREUR
+   Z036  (Zr0.2Ti0.2Sn0.2Hf0.2Yb0.2)O2                                  rA/rB 1.358  article fluorite   modele spinel      regle spinel       ERREUR
+   Z037  (Y0.2La0.2Nd0.2Sm0.2Eu0.2)2Zr2O7                               rA/rB 1.509  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z038  (Y0.2Nd0.2Gd0.2Sm0.2Dy0.2)2Zr2O7                               rA/rB 1.469  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z039  (Y0.2Nd0.2Gd0.2La0.2Eu0.2)2Zr2O7                               rA/rB 1.502  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z040  (Sm0.2Lu0.2Yb0.2Y0.2Dy0.2)3TaO7                                rA/rB 1.378  article fluorite   modele pyrochlore  regle fluorite   
+   Z041  (La0.95Y0.05)2(Zr0.5Ce0.2Hf0.1Sn0.1Ti0.1)2O7                   rA/rB 1.575  article pyrochlore modele pyrochlore  regle pyrochlore 
+   Z042  (La1/6Nd1/6Yb1/6Y1/6Sm1/6Lu1/6)2Ce2O7                          rA/rB 1.294  article fluorite   modele fluorite    regle fluorite   
+
+genere par tools/radius_rule_test.py

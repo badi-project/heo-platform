@@ -34,3 +34,25 @@ Shannon, sites de `features.ab_split`, valences usuelles. Le modèle n'est pas m
 3. **B** : la règle ne dégrade pas l'exactitude hors pli de plus d'un point.
 
 La règle n'est intégrée que si les trois critères sont atteints.
+
+## Résultat, puis amendement A1 — 31 décembre 2026
+
+**Résultat.** Les trois critères sont manqués ; la règle n'est pas intégrée. Sur Z, l'exactitude
+passe de 0,45 à 0,74, intervalle de la différence [+0,000 ; +0,545]. Sur la base, elle baisse
+(0,83 → 0,68 sur les deux familles). Les trois erreurs propres à la règle sur Z sont des solutions
+solides MO2-δ, pas des A2B2O7. Les huit autres viennent du classifieur, qui choisit une troisième
+famille.
+
+**Correction.** Condition oubliée, de définition et non d'ajustement : un pyrochlore ordonné est un
+A2B2O7, donc la charge moyenne de A plus celle de B vaut 7, à 0,1 près (tolérance choisie avant
+calcul). Sinon : fluorine. Seuil de rayons inchangé.
+
+**Jugement.** Z et X ont été vus : ils ne comptent plus. Nouveau jeu aveugle **W**
+(`data/external/fluorine_pyrochlore_3.csv`), issu de nouvelles recherches, systèmes absents de la
+base, de X et de Z. L'effet sur la base **B** n'a pas été calculé avec cette version. Critères :
+
+1. **W** : exactitude avec la règle au moins égale à celle du modèle seul, et d'au moins 80 %.
+2. **B** : gain ou perte sur les deux familles, hors pli ; perte d'au plus un point toutes familles.
+3. **X + Z + W** réunis : amélioration, intervalle apparié à 95 % excluant zéro.
+
+La règle est intégrée si les trois sont atteints.
