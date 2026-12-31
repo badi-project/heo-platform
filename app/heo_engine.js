@@ -881,10 +881,11 @@ const FX = (() => {
     if (text === null || text === undefined) return { amounts: {}, flags: ["empty"] };
     let best = null;
     for (const [s, f0] of placeholderVariants(normalize(text))) {
-      const [cat, , f] = parseString(s);
+      const [cat, an, f] = parseString(s);
       const n = Object.values(cat).filter(v => v > 0).length;
       if (best === null || (best[0] < 5 && n > best[0]))
-        best = [n, { amounts: cat, flags: [...new Set([...f, ...f0])].sort() }];
+        best = [n, { amounts: cat, flags: [...new Set([...f, ...f0])].sort(),
+          nonOxide: an.O ? [] : Object.keys(an).filter(a => a !== "H" && an[a] > 0).sort() }];
     }
     return best[1];
   }
@@ -982,15 +983,18 @@ const MIN_CATIONS = 4, TRAINED_MIN_CATIONS = 5;
    across a tree threshold for a few dozen database formulas. */
 function readComposition(text) {
   const t = String(text === null || text === undefined ? "" : text).trim();
-  const raw = FX.cationFractions(t);
+  const raw = FX.cationFractions(t), parsed = FX.parse(t);
   const els = Object.keys(raw).sort();
+  if (els.length && (parsed.nonOxide || []).length)
+    return { error: "pas un oxyde : " + parsed.nonOxide.join(", ")
+      + " sans oxygène dans la formule ; le modèle ne connaît que des oxydes" };
   const unknown = els.filter(e => !Object.prototype.hasOwnProperty.call(ELEM, e));
   if (unknown.length) return { error: "cation sans propriétés tabulées : " + unknown.join(", ") };
   if (els.length < 2)
     return { error: "formule non lue : écrivez-la comme dans un article, par exemple La(CrMnFeCoNi)O3" };
   if (els.length < MIN_CATIONS)
     return { error: `${els.length} cations lus (${els.join(", ")}) : il en faut au moins ${MIN_CATIONS}` };
-  return { text: t, frac: normalizeFractions(raw), flags: FX.parse(t).flags };
+  return { text: t, frac: normalizeFractions(raw), flags: parsed.flags };
 }
 function normalizeFractions(amounts) {
   const els = Object.keys(amounts).filter(e => amounts[e] > 0).sort();
@@ -1376,6 +1380,10 @@ function compareMeasured(tt, I, frac, opt) {
       aTol: r.a ? Math.max(r.sigmaA || 0, r.aShift, (r.fitZero ? acc : XFIT.accNoisy) * r.a) : null });
   }
   out.sort((x, y) => (y.score || 0) - (x.score || 0) || x.proto.localeCompare(y.proto));
+  /* the lines of a rocksalt are a subset of those of a spinel of twice the cell (and those of
+     a fluorite of those of a pyrochlore): no second phase is claimed on them */
+  out.forEach((f, i) => { if (f.status === "mixture" && out.slice(0, i).some(b => (b.status === "main" || b.status === "mixture")
+      && [0.5, 1, 2].some(k => Math.abs(f.a * k / b.a - 1) < 0.005))) f.status = "none"; });
   return { found, fits: out };
 }
 

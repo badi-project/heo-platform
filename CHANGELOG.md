@@ -4,6 +4,24 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté — indexation jugée sur des diffractogrammes mesurés (protocole 9)
+
+- `data/reference/xrd_real/` : 35 mesures publiées par des tiers (licence MIT) ;
+  `tools/validate_xrd_real.py`, rapport contrôlé par la CI. Critères écrits avant le calcul.
+- Verdict « présent dans un mélange » dans la page et la ligne de commande.
+
+### Corrigé
+
+- **Décalage de hauteur de l'échantillon** : l'affinement ne connaissait qu'un décalage
+  constant. La loi en cos θ est maintenant essayée aussi ; écart maximal sur les phases
+  majoritaires mesurées 0,14 → 0,04 %.
+- L'incertitude affichée couvre le choix de la forme du décalage, et vaut au moins 0,25 %
+  quand aucun décalage n'a pu être ajusté : 14 → 16 cas couverts sur 17.
+- La page débordait de l'écran, même à 1 280 px de large, et n'avait pas de mise en page
+  pour téléphone.
+- Une formule sans oxygène mais avec un autre anion ((FeCoNiCrMn)₃S₄, borures, fluorures)
+  recevait une prédiction d'oxyde. Elle est refusée, avec la raison.
+
 ### Ajouté — gel et test aveugle (protocole 7)
 
 - Protocole du test aveugle sur la littérature postérieure au 9 décembre 2026

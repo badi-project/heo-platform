@@ -15,7 +15,7 @@ explain (a secondary phase leaves peaks unindexed).
     fits[0]["proto"], fits[0]["a"], fits[0]["unindexed"]
 
 This is not a Rietveld refinement: peak positions only, cubic prototypes only, one phase
-at a time. Mirrors findPeaks / refineLattice / compareMeasured of app/heo_engine.js, which
+at a time. Accuracy on measured patterns: QC/xrd_real_validation.txt. Mirrors findPeaks / refineLattice / compareMeasured of app/heo_engine.js, which
 the page runs on a file dropped by the user; tools/parity_check.py compares the two.
 """
 import math
@@ -411,6 +411,13 @@ def compare_measured(P, tt, counts, frac, radiation="Cu", zero=True):
                                   if r["a"] else None)
             fits.append(r)
     fits.sort(key=lambda r: (-(r.get("score") or 0), r["proto"]))
+    # the lines of a rocksalt are a subset of those of a spinel of twice the cell (and those
+    # of a fluorite of those of a pyrochlore): no second phase is claimed on them
+    for i, f in enumerate(fits):
+        if f.get("status") == "mixture" and any(
+                b.get("status") in ("main", "mixture") and abs(f["a"] * k / b["a"] - 1) < 0.005
+                for b in fits[:i] for k in (0.5, 1, 2)):
+            f["status"] = "none"
     return found, fits
 
 

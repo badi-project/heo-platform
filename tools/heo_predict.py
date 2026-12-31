@@ -107,7 +107,8 @@ def measured(predictor, r, path, radiation, zero, quiet=False):
     summary = {"file": os.path.basename(path), "points": len(tt), "radiation": radiation,
                "peaks": len(found["peaks"]), "kalpha2_removed": found["stripped"],
                "signal_to_noise": found["snr"], "quality": found["quality"],
-               "fits": [{k: f.get(k) for k in ("proto", "a", "a_uncertainty", "sigma_a", "a0", "zero",
+               "fits": [{k: f.get(k) for k in ("proto", "status", "a", "a_uncertainty", "sigma_a", "a0", "zero",
+                                               "shift_mode",
                                                "rms", "n", "n_pred", "strong_found", "n_strong",
                                                "explained", "score", "density_g_cm3")}
                         | {"unindexed": [round(u["tt"], 3) for u in f.get("unindexed") or []]}
@@ -118,7 +119,13 @@ def measured(predictor, r, path, radiation, zero, quiet=False):
     print(f"  mesure {summary['file']} : {len(tt)} points de {fr(tt[0], 2)}° à {fr(tt[-1], 2)}°, "
           f"{len(found['peaks'])} pics, rayonnement {radiation}"
           + (", raie Kα2 retirée" if found["stripped"] else ""))
-    if not ok or ok[0]["score"] < 0.5:
+    mixed = [f for f in ok if f["status"] == "mixture"]
+    if mixed and ok[0]["score"] < 0.5:
+        for f in mixed:
+            print(f"  mesure à plusieurs phases : {PROTO_FR[f['proto']]} présent, ses {f['n_strong']} raies "
+                  f"fortes sont toutes retrouvées ; {fr(100 * (1 - f['explained']), 0)} % du signal vient "
+                  "d'autres phases")
+    elif not ok or ok[0]["score"] < 0.5:
         print("  ! aucun des prototypes cubiques n'explique cette mesure "
               "(rayonnement ? phase non cubique ?)")
     for f in ok:

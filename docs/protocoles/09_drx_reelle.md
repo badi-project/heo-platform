@@ -70,3 +70,15 @@ même source), choisi sur les noms de fichiers, écrit avant toute lecture :
    à moins de 0,25 % de la référence.
 7. **Témoins** : rien d'annoncé, ni principal ni présent dans un mélange, pour aucun des
    cinq prototypes.
+
+## Résultat du jeu vierge, 31 décembre 2026
+
+Critères 6 et 7 atteints au premier passage. Le critère 1 reste **non atteint** (6 / 7) : la
+mesure de 2 min de NiO + Bi2O3 a un score de 0,47 ; elle est annoncée « présente dans un
+mélange ».
+
+Une retouche a suivi cette lecture : sur ZnFe2O4, le rocksalt était aussi annoncé « présent
+dans un mélange », car ses raies sont un sous-ensemble de celles d'un spinelle de maille
+double. Il ne l'est plus. Aucun chiffre de maille n'a changé. Ce jeu n'est donc plus vierge :
+la prochaine vérification demande de nouvelles mesures, de préférence d'oxydes à haute
+entropie.

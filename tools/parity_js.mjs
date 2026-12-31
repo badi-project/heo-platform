@@ -54,6 +54,7 @@ if (process.argv[2] === "predict") {
        return { peaks: c.found.peaks, fits: c.fits.map(f => ({ proto: f.proto, a: f.a, a0: f.a0,
          sigma: f.sigmaA ?? null, zero: f.zero ?? null, rms: f.rms ?? null, n: f.n, nPred: f.nPred,
          explained: f.explained ?? null, score: f.score ?? null, rho: f.rho,
+         status: f.status ?? null, mode: f.shiftMode ?? null, aTol: f.aTol ?? null,
          unindexed: (f.unindexed || []).map(u => u.tt), hkl: (f.matches || []).map(x => x.hkl) })) }; };`,
     full);
   process.stdout.write(JSON.stringify({

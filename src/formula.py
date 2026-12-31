@@ -100,12 +100,14 @@ def _al(c):
 
 
 class Parsed:
-    """Result of :func:`parse`. ``amounts`` maps cation -> amount as written."""
+    """Result of :func:`parse`. ``amounts`` maps cation -> amount as written;
+    ``non_oxide`` lists the anions of a compound written without oxygen."""
 
-    def __init__(self, amounts, flags, oxygen=None):
+    def __init__(self, amounts, flags, oxygen=None, non_oxide=()):
         self.amounts = amounts
         self.flags = flags
         self.oxygen = oxygen
+        self.non_oxide = list(non_oxide)
 
     def fractions(self):
         tot = _nsum(self.amounts.values())
@@ -525,7 +527,8 @@ def parse(text, elements=None):
         cat, an, f = _parse_string(s, elements)
         n = sum(1 for v in cat.values() if v > 0)
         if best is None or (best[0] < 5 and n > best[0]):
-            best = (n, Parsed(cat, f | f0, an.get("O")))
+            other = [] if an.get("O") else sorted(a for a, v in an.items() if a != "H" and v > 0)
+            best = (n, Parsed(cat, f | f0, an.get("O"), other))
     return best[1]
 
 

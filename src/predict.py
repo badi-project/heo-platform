@@ -397,7 +397,12 @@ class Predictor:
         else:
             text = str(composition).strip()
             raw = formula.cation_fractions(text, self.elements)
-            flags = sorted(formula.parse(text, self.elements).flags)
+            parsed = formula.parse(text, self.elements)
+            flags = sorted(parsed.flags)
+            if raw and parsed.non_oxide:
+                raise PredictionError("pas un oxyde : " + ", ".join(parsed.non_oxide)
+                                      + " sans oxygène dans la formule ; le modèle ne connaît "
+                                      "que des oxydes")
         unknown = sorted(e for e in raw if e not in self.elements)
         if unknown:
             raise PredictionError("cation sans propriétés tabulées : " + ", ".join(unknown))

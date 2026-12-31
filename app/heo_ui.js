@@ -384,9 +384,15 @@ function renderMeasured(){
   const radiation = $("m-rad").value;
   MFIT = compareMeasured(MEAS.tt, MEAS.I, CURRENT.frac, {radiation, zero: $("m-zero").checked});
   const fits = MFIT.fits.filter(f => f.a), best = fits[0], second = fits[1];
+  const mixed = fits.filter(f => f.status === "mixture");
   if (!fitOf(MSEL) || !fitOf(MSEL).a) MSEL = best ? best.proto : null;
   const verdict = $("m-verdict");
-  if (!best || best.score < 0.5){
+  if (mixed.length && best.score < 0.5){
+    verdict.innerHTML = "Mesure à plusieurs phases. " + mixed.map(f =>
+      `<b style="color:${PROTO_COL[f.proto]}">${PROTO_FR[f.proto]}</b> présent dans le mélange : ses ${f.nStrong} raies fortes sont toutes retrouvées, a = ${fmt(f.a, 4)} Å`).join(" ; ")
+      + `. Le reste du signal (${(100 * (1 - mixed[0].explained)).toFixed(0)} %) vient d'autres phases, que cet outil n'identifie pas.`;
+    MSEL = MSEL && fitOf(MSEL).status === "mixture" ? MSEL : mixed[0].proto;
+  } else if (!best || best.score < 0.5){
     verdict.innerHTML = `<b class="fxnote-warn">Aucun des prototypes cubiques n'explique cette mesure.</b> `
       + `${MFIT.found.peaks.length} pic${MFIT.found.peaks.length > 1 ? "s" : ""} détecté${MFIT.found.peaks.length > 1 ? "s" : ""}. `
       + "Vérifiez le rayonnement choisi ; la phase peut aussi ne pas être cubique.";
@@ -421,7 +427,7 @@ function renderMeasured(){
   const un = f.unindexed.slice().sort((x, y) => y.h - x.h);
   $("m-detail").innerHTML = `<b>${esc(MEAS.name)}</b> en ${PROTO_FR[f.proto]} : ${f.n} réflexion${f.n > 1 ? "s" : ""} indexée${f.n > 1 ? "s" : ""} sur ${f.nPred} attendues, `
     + `écart quadratique moyen ${fmt(f.rms, 3)}° en 2θ`
-    + (f.fitZero ? `, décalage de zéro ${f.zero >= 0 ? "+" : ""}${fmt(f.zero, 3)}°` : "") + ". "
+    + (f.fitZero ? `, ${f.shiftMode === "displacement" ? "échantillon hors de l'axe, décalage aux petits angles" : "décalage de zéro"} ${f.zero >= 0 ? "+" : ""}${fmt(f.zero, 3)}°` : "") + ". "
     + (un.length ? `<span class="fxnote-warn">${un.length} pic${un.length > 1 ? "s" : ""} que ce prototype n'explique pas : `
         + un.slice(0, 8).map(u => `${fmt(u.tt, 2)}° (${fmt(u.h, 0)} %)`).join(", ") + (un.length > 8 ? "…" : "")
         + " — phase secondaire possible, ou distorsion de la maille cubique.</span> "
@@ -430,7 +436,7 @@ function renderMeasured(){
     + (MFIT.found.stripped ? "La raie Kα₂ a été détectée et retirée avant la recherche des pics. " : "")
     + ({clean: "", noisy: "Rapport signal sur bruit modéré : l'incertitude affichée est celle établie sur les motifs bruités de validation (0,25 %). ",
         below: `<span class="fxnote-warn">Mesure plus bruitée que tous les motifs de validation : résultat indicatif.</span> `})[MFIT.found.quality]
-    + "L'incertitude de <i>a</i> n'est jamais inférieure à l'exactitude vérifiée sur des motifs synthétiques ; elle ne l'a pas encore été sur une mesure réelle.";
+    + "L'incertitude de <i>a</i> n'est jamais inférieure à l'exactitude vérifiée sur des motifs synthétiques. Sur des mesures réelles d'oxydes simples, elle couvre l'écart à la maille connue dans presque tous les cas ; aucun oxyde à haute entropie n'a encore servi à la vérifier.";
   $("m-legend").textContent = "Trait gris : mesure après retrait du fond" + (MFIT.found.stripped ? " et de Kα₂" : "")
     + `. Bâtons : réflexions du prototype ${PROTO_FR[f.proto]} à la maille affinée. Triangles rouges : pics non indexés. Cliquez une ligne du tableau pour changer de prototype.`;
   drawMeasured(f, radiation);
@@ -460,7 +466,7 @@ function drawMeasured(f, radiation){
     ctx.font = "10px -apple-system,Segoe UI,Arial"; ctx.textAlign = "center";
     const labelled = new Set([...sticks].sort((a, b) => b.I - a.I).slice(0, 6).map(p => p.hkl));
     for (const p of sticks){
-      const x = px(p.tt + f.zero);
+      const x = px(p.tt + shiftAt(p.tt, f.zero, f.shiftMode));
       if (x < L || x > W - R) continue;
       ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(x, py(0)); ctx.lineTo(x, py(p.I)); ctx.stroke(); ctx.globalAlpha = 1;
       if (labelled.has(p.hkl)) ctx.fillText("(" + p.hkl + ")", x, py(Math.min(p.I, 96)) - 4);
@@ -499,14 +505,14 @@ function loadMeasured(name, text){
 function exportIndexing(){
   const f = fitOf(MSEL);
   const rows = f.matches.map(m => ({hkl: m.hkl, two_theta_obs_deg: m.ttObs.toFixed(4), two_theta_calc_deg: m.ttCalc.toFixed(4),
-      delta_deg: m.delta.toFixed(4), d_obs_A: (RADIATION[$("m-rad").value][0] / (2 * Math.sin((m.ttObs - f.zero) * Math.PI / 360))).toFixed(4),
+      delta_deg: m.delta.toFixed(4), d_obs_A: (RADIATION[$("m-rad").value][0] / (2 * Math.sin((m.ttObs - shiftAt(m.ttObs, f.zero, f.shiftMode)) * Math.PI / 360))).toFixed(4),
       intensity_obs_rel: m.h.toFixed(1), status: "indexed"}))
     .concat(f.unindexed.map(u => ({hkl: "", two_theta_obs_deg: u.tt.toFixed(4), two_theta_calc_deg: "", delta_deg: "",
-      d_obs_A: (RADIATION[$("m-rad").value][0] / (2 * Math.sin((u.tt - f.zero) * Math.PI / 360))).toFixed(4),
+      d_obs_A: (RADIATION[$("m-rad").value][0] / (2 * Math.sin((u.tt - shiftAt(u.tt, f.zero, f.shiftMode)) * Math.PI / 360))).toFixed(4),
       intensity_obs_rel: u.h.toFixed(1), status: "unindexed"})))
     .sort((x, y) => parseFloat(x.two_theta_obs_deg) - parseFloat(y.two_theta_obs_deg));
   download(fileStem() + "_indexation_" + f.proto + ".csv",
-    `# ${currentName()} — ${MEAS.name} — ${f.proto}, a = ${f.a.toFixed(4)} +/- ${f.aTol.toFixed(4)} A, zero ${f.zero.toFixed(3)} deg\n`
+    `# ${currentName()} — ${MEAS.name} — ${f.proto}, a = ${f.a.toFixed(4)} +/- ${f.aTol.toFixed(4)} A, ${f.shiftMode === "displacement" ? "displacement (cos theta)" : "zero"} ${f.zero.toFixed(3)} deg\n`
     + toCSV(["hkl", "two_theta_obs_deg", "two_theta_calc_deg", "delta_deg", "d_obs_A", "intensity_obs_rel", "status"], rows).replace(/^﻿/, ""));
 }
 function exportLabLine(){

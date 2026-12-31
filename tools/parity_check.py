@@ -202,10 +202,12 @@ def prediction_parity():
                 ok = ok and (f["a"] is None) == (g["a"] is None) and f["n"] == g["n"]
                 if ok and f["a"] is not None:
                     for u, v in ((f["a"], g["a"]), (f["zero"], g["zero"]), (f["rms"], g["rms"]),
-                                 (f["score"], g["score"]), (f["density_g_cm3"], g["rho"])):
+                                 (f["score"], g["score"]), (f["density_g_cm3"], g["rho"]),
+                                 (f["a_uncertainty"], g["aTol"])):
                         worst("fit", u, v)
                     ok = ([m["hkl"] for m in f["matches"]] == g["hkl"]
-                          and len(f["unindexed"]) == len(g["unindexed"]))
+                          and len(f["unindexed"]) == len(g["unindexed"])
+                          and f["status"] == g["status"] and f["shift_mode"] == g["mode"])
         if not ok:
             bad.append(name)
     for case, js in zip(lat_cases, result["lattice"]):
@@ -264,6 +266,12 @@ def measured_cases(P):
         tt, counts = xrdfit.synthetic_pattern(P, proto, frac, a, **kw)
         out.append({"name": name, "tt": tt, "I": counts, "frac": frac,
                     "radiation": kw.get("radiation", "Cu"), "zero": True})
+    # measured patterns of simple oxides and mixtures (docs/protocoles/09_drx_reelle.md)
+    import validate_xrd_real as real
+    for _group, name, _cation, frac in real.cases():
+        tt, counts = xrdfit.read_pattern(os.path.join(real.DATA, name))
+        out.append({"name": name, "tt": tt, "I": counts, "frac": frac, "radiation": "Cu",
+                    "zero": True})
     return out
 
 
@@ -316,7 +324,7 @@ def main(check=False):
         f"  profil continu du diffractogramme, {n_prof} compositions : ecart maximal "
         f"{gap['profile']:.1e} (tolerance {TOL_PRED:.0e})",
         f"  diffractogramme mesure (pics, indexation, maille affinee), {n_meas} motifs "
-        f"synthetiques : ecart maximal {gap['fit']:.1e} (tolerance {TOL_PRED:.0e})",
+        f"synthetiques et mesures : ecart maximal {gap['fit']:.1e} (tolerance {TOL_PRED:.0e})",
         f"  modele de maille (src/lattice.py vs latticeModel), {n_lat} cas (mailles mesurees de "
         f"reference, et chaque composition sous chacun des cinq prototypes) : ecart maximal "
         f"{gap['lattice']:.1e} A (tolerance {TOL_PRED:.0e}), notes comparees au caractere pres",

@@ -118,12 +118,16 @@ observée.</p>
 <p>Le fichier chargé (deux colonnes 2θ et intensité, ou .xrdml) est lissé, son fond
 retiré, la raie Kα₂ retirée quand elle est présente ; ses pics sont indexés sur chacun
 des cinq prototypes cubiques en partant de la maille prédite, et la maille est affinée
-par moindres carrés, avec un décalage de zéro. Les pics qu'aucune réflexion n'explique
+par moindres carrés, avec un décalage constant ou en cos θ (échantillon hors de l'axe). Les pics qu'aucune réflexion n'explique
 sont signalés : phase secondaire possible, ou distorsion de la maille. Sur des motifs
 synthétiques de maille connue jamais vus pendant la mise au point, l'écart maximal est
 de {{fit_clean_max}} % (motifs propres) et {{fit_noisy_max}} % (motifs bruités). <b>Ce n'est pas
-un affinement de Rietveld</b>, et aucun diffractogramme réel n'a encore servi à le
-vérifier.</p>
+un affinement de Rietveld</b>.</p>
+<p>L'outil a aussi été jugé sur 35 diffractogrammes mesurés, publiés par des tiers
+(<code>QC/xrd_real_validation.txt</code>) : quand NiO ou MnO est majoritaire, la maille
+affinée est à moins de 0,04 % de la référence ; elle reste à moins de 0,21 % quand il ne pèse
+que 10 à 40 % du mélange. Aucune structure cubique n'est annoncée sur les 16 témoins qui n'en
+contiennent pas. Aucun de ces échantillons n'est un oxyde à haute entropie.</p>
 
 <h3>Thermodynamique calculée (potentiel interatomique CHGNet)</h3>
 <p>Pour les cations des systèmes rocksalt et spinelle ({{th_elements}}), la carte « Thermodynamique

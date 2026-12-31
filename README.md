@@ -296,10 +296,10 @@ r = Predictor().predict("(FeCoNiCrMn)3O4")
 r["family"], r["probability"], r["in_domain"], r["lattice"]["a"], r["lattice"]["density_g_cm3"]
 ```
 
-Les deux moteurs sont comparés à chaque commit sur les 1 241 compositions de la base et
+Les deux moteurs sont comparés à chaque commit sur les 1 238 compositions de la base et
 du jeu de contrôle, sur les lignes de tableau des 1 055 formules (caractère pour
-caractère), sur l'indexation de sept motifs mesurés synthétiques, et sur le modèle de
-maille seul dans 6 492 cas — chaque composition sous chacun des cinq prototypes, plus les
+caractère), sur l'indexation de sept motifs synthétiques et de 25 diffractogrammes mesurés, et sur le modèle de
+maille seul dans 6 322 cas — chaque composition sous chacun des cinq prototypes, plus les
 oxydes de référence : écart nul, remarques identiques au caractère près
 (`QC/parity_check.txt`).
 
@@ -314,6 +314,10 @@ oxydes de référence : écart nul, remarques identiques au caractère près
 | Dispersion entre laboratoires sur une même composition | 0,02 à 0,14 % en moyenne ; jusqu'à 1,5 % d'étendue pour (CoCrFeMnNi)₃O₄ | `QC/lattice_dataset.txt` |
 | Maille affinée sur motifs synthétiques propres (jeu vierge, 6 cas) | écart maximal 0,017 % (critère 0,05 %) | `QC/xrd_fit_validation.txt` |
 | Idem, motifs bruités | écart maximal 0,14 % (critère 0,25 %) | idem |
+| Maille affinée sur diffractogrammes **mesurés**, NiO ou MnO majoritaire (7 mesures) | écart maximal 0,04 % (critère 0,10 %) | `QC/xrd_real_validation.txt` |
+| Idem, NiO à 10 à 40 % ou MnO en proportion inconnue (10 mesures) | écart maximal 0,21 % (critère 0,25 %) | idem |
+| Idem, jeu vierge : deux spinelles, huit témoins sans phase cubique | 2 / 2 reconnus, 0,02 et 0,09 % ; aucune fausse annonce | idem |
+| Phase majoritaire annoncée comme structure principale | 6 / 7 : **critère non atteint** (NiO masqué par Bi₂O₃, annoncé « présent dans un mélange ») | idem |
 | Raies d'une phase étrangère signalées | 4 / 4, aucune fausse alerte | idem |
 
 L'onglet « Candidats criblés » montre les **4 030 candidats exportés** — un
@@ -371,6 +375,7 @@ python tools/validate_lattice.py        # modèle de maille (QC/lattice_validati
 python tools/learn_lattice_correction.py  # correction apprise de la maille (QC/lattice_correction.txt)
 python tools/validate_density.py        # densité théorique (QC/density_validation.txt)
 python tools/validate_xrd_fit.py        # affinement de maille (QC/xrd_fit_validation.txt)
+python tools/validate_xrd_real.py       # idem, diffractogrammes mesurés (QC/xrd_real_validation.txt)
 python tools/parity_check.py            # parité Python / JavaScript (nécessite node >= 20)
 python -m pytest tests -q
 ```
@@ -435,9 +440,11 @@ Le détail complet, les contrôles physiques et les pièges de portage sont dans
   sous cet écart.
 - La densité théorique suppose le sous-réseau d'oxygène complet ; une fluorine riche en
   cations trivalents est plus légère (jusqu'à environ 4 %).
-- L'indexation d'un diffractogramme mesuré n'est validée que sur des **motifs
-  synthétiques** — le dépôt ne contient aucun fichier de diffraction réel. Elle ne lit
-  que la position des pics, sur des prototypes cubiques, une phase à la fois.
+- L'indexation d'un diffractogramme est validée sur des motifs synthétiques et sur 35
+  mesures publiées d'oxydes simples et de mélanges (`docs/protocoles/09_drx_reelle.md`),
+  **pas encore sur un oxyde à haute entropie**. Elle ne lit que la position des pics, sur
+  des prototypes cubiques. Dans un mélange, une phase cubique à 30 % en masse
+  ou moins n'a pas été annoncée (elle l'est à 40 %).
 - Les grandeurs calculées (`thermo/`) viennent d'un potentiel appris, pas de la DFT ;
   ses erreurs redox brutes atteignent 0,7 eV/O et ne sont corrigées que pour Co, Fe et
   Mn (rapport, §11.2).

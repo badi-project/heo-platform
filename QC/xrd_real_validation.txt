@@ -38,6 +38,23 @@ Criteres
   4 melanges : phase etrangere signalee      16 / 16 -> atteint
   5 N : aucune structure annoncee             8 / 8  -> atteint
 
+Verdict de la page (principal ou present dans un melange), amendement A1 :
+  phase cubique annoncee 11 / 17 ; autre structure annoncee a tort 0
+
+Jeu vierge (A1)
+  temoin   CaCO3-NH4H2PO4_200C_60min.xrdml      perovskite  0.13  annonce : rien
+  temoin   CoO-WO3_900C_60min.xrdml             spinel      0.05  annonce : rien
+  ZnCr2O4  Cr2O3-2ZnO_1100C_60min.xrdml         spinel      0.68  annonce : spinel (main)  a = 8.3278 (-0.016 %)
+  temoin   Cr2O3-V2O5_400C_60min.xrdml          perovskite  0.05  annonce : rien
+  temoin   Fe2O3-2TiO2_1000C_60min.xrdml        spinel      0.09  annonce : rien
+  temoin   Fe2O3-Nb2O5_900C_60min.xrdml         pyrochlore  0.18  annonce : rien
+  ZnFe2O4  Fe3O4-3ZnO_1000C_60min.xrdml         spinel      0.76  annonce : spinel (main)  a = 8.4392 (-0.087 %)
+  temoin   GeO2-ZnO_700C_60min.xrdml            spinel      0.10  annonce : rien
+  temoin   NH4H2PO4-Na2CO3_200C_60min.xrdml     pyrochlore  0.14  annonce : rien
+  temoin   V2O5-2ZnO_400C_60min.xrdml           pyrochlore  0.07  annonce : rien
+  6 spinelles : premier, annonce, maille a 0,25 %   2 / 2  -> atteint
+  7 temoins : rien d'annonce                        8 / 8  -> atteint
+
 Incertitude affichee >= ecart reel : 16 cas sur 17
 
 genere par tools/validate_xrd_real.py
