@@ -1214,12 +1214,20 @@ function findPeaks(tt, I, rad) {
 const ttOf = (a, q2, lam) => { const st = lam * Math.sqrt(q2) / (2 * a);
   return st < 1 ? 2 * Math.asin(st) * DEG : NaN; };
 
+/* verdict on a fit: "main" explains the pattern, "mixture" is present among other phases
+   (every strong reflection there, on a common cell and a plausible shift) */
+const CLAIM = { score: 0.5, minStrong: 4, rms: 0.02, shift: 0.5 };
+/* shift in degrees at a calculated 2-theta: constant ("zero", goniometer offset) or in
+   cos(theta) ("displacement", sample surface off the axis) */
+const shiftAt = (tc, zero, mode) => mode === "displacement" ? zero * Math.cos(tc / (2 * DEG)) : zero;
+
 /* nearest measured peak to each reflection within tol, each measured peak used once */
-function assignPeaks(peaks, refl, a, lam, zero, tol) {
+function assignPeaks(peaks, refl, a, lam, zero, tol, mode) {
   const pairs = [];
   refl.forEach((r, ri) => {
-    const tc = ttOf(a, r.q2, lam) + zero;
+    let tc = ttOf(a, r.q2, lam);
     if (Number.isNaN(tc)) return;
+    tc += shiftAt(tc, zero, mode);
     let best = -1, bd = tol;
     for (let j = 0; j < peaks.length; j++) {
       const d = Math.abs(peaks[j].tt - tc);
@@ -1233,8 +1241,8 @@ function assignPeaks(peaks, refl, a, lam, zero, tol) {
   return out.sort((x, y) => x.ri - y.ri);
 }
 
-/* least squares on 2-theta: lattice parameter and, if asked, a zero shift */
-function fitLattice(peaks, refl, pairs, a, lam, withZero) {
+/* least squares on 2-theta: lattice parameter and, if asked, a shift (see shiftAt) */
+function fitLattice(peaks, refl, pairs, a, lam, withZero, mode) {
   let zero = 0, cov = 0;
   const fitZero = withZero && pairs.length >= 4;
   for (let it = 0; it < 6; it++) {
@@ -1242,8 +1250,8 @@ function fitLattice(peaks, refl, pairs, a, lam, withZero) {
     for (const p of pairs) {
       const tc = ttOf(a, refl[p.ri].q2, lam);
       const d = -2 * DEG * Math.tan(tc / (2 * DEG)) / a;       /* d(2theta)/da */
-      const res = peaks[p.j].tt - zero - tc;
-      saa += d * d; saz += d; szz += 1; ra += d * res; rz += res;
+      const g = shiftAt(tc, 1, mode), res = peaks[p.j].tt - zero * g - tc;
+      saa += d * d; saz += d * g; szz += g * g; ra += d * res; rz += g * res;
     }
     if (fitZero) {
       const det = saa * szz - saz * saz;
@@ -1252,10 +1260,13 @@ function fitLattice(peaks, refl, pairs, a, lam, withZero) {
     } else { a += ra / saa; cov = 1 / saa; }
   }
   let ss = 0;
-  for (const p of pairs) ss += (peaks[p.j].tt - zero - ttOf(a, refl[p.ri].q2, lam)) ** 2;
+  for (const p of pairs) {
+    const tc = ttOf(a, refl[p.ri].q2, lam);
+    ss += (peaks[p.j].tt - shiftAt(tc, zero, mode) - tc) ** 2;
+  }
   const dof = pairs.length - (fitZero ? 2 : 1);
   return { a, zero, rms: Math.sqrt(ss / pairs.length),
-    sigmaA: dof > 0 ? Math.sqrt(ss / dof * cov) : null, fitZero };
+    sigmaA: dof > 0 ? Math.sqrt(ss / dof * cov) : null, fitZero, mode };
 }
 
 /* index the measured peaks on one prototype and refine its lattice parameter.
@@ -1268,8 +1279,8 @@ function refineLattice(found, proto, frac, a0, opt) {
   /* reflections that can fall in the measured range for any lattice parameter explored */
   const every = simulatePattern(proto, frac, a0 * (1 - XFIT.window), 180, lam);
   const all = every.filter(r => r.I >= XFIT.minPred);
-  const inRange = (a, zero) => all.filter(r => { const t = ttOf(a, r.q2, lam) + zero;
-    return t >= lo && t <= hi; });
+  const inRange = (a, zero, mode) => all.filter(r => { let t = ttOf(a, r.q2, lam);
+    t += shiftAt(t, zero, mode); return t >= lo && t <= hi; });
   const hmax = Math.max(...peaks.map(p => p.h));
   let best = null;
   const nGrid = Math.round(XFIT.window / XFIT.gridStep);
@@ -1287,14 +1298,28 @@ function refineLattice(found, proto, frac, a0, opt) {
   let refl = inRange(best.a, 0);
   let pairs = assignPeaks(peaks, refl, best.a, lam, 0, XFIT.tolAssign);
   if (pairs.length < 2) return { proto, a: null, n: pairs.length, nPred: refl.length };
-  let fit = fitLattice(peaks, refl, pairs, best.a, lam, o.zero !== false);
-  refl = inRange(fit.a, fit.zero);
-  pairs = assignPeaks(peaks, refl, fit.a, lam, fit.zero, XFIT.tolFinal);
-  if (pairs.length < 2) return { proto, a: null, n: pairs.length, nPred: refl.length };
-  fit = fitLattice(peaks, refl, pairs, fit.a, lam, o.zero !== false);
+  /* both shapes of the shift are tried; the one that indexes more peaks, then the one that
+     leaves the smaller residue, is kept, and the other says how much a depends on it */
+  const tried = [];
+  for (const mode of ["zero", "displacement"]) {
+    const f = fitLattice(peaks, refl, pairs, best.a, lam, o.zero !== false, mode);
+    const rm = inRange(f.a, f.zero, mode);
+    const pm = assignPeaks(peaks, rm, f.a, lam, f.zero, XFIT.tolFinal, mode);
+    if (pm.length >= 2)
+      tried.push({ fit: fitLattice(peaks, rm, pm, f.a, lam, o.zero !== false, mode), refl: rm, pairs: pm });
+  }
+  if (!tried.length) return { proto, a: null, n: 0, nPred: refl.length };
+  let kept = tried[0];
+  if (tried.length === 2) {
+    const n0 = tried[0].pairs.length, n1 = tried[1].pairs.length;
+    if (n1 > n0 || (n1 === n0 && tried[1].fit.rms < tried[0].fit.rms - 1e-9)) kept = tried[1];
+  }
+  const fit = kept.fit, placed = t => t + shiftAt(t, fit.zero, fit.mode);
+  refl = kept.refl; pairs = kept.pairs;
+  const aShift = tried.length === 2 ? Math.abs(tried[0].fit.a - tried[1].fit.a) : 0;
 
   const matched = new Set(pairs.map(p => p.j));
-  const matches = pairs.map(p => { const r = refl[p.ri], tc = ttOf(fit.a, r.q2, lam) + fit.zero;
+  const matches = pairs.map(p => { const r = refl[p.ri], tc = placed(ttOf(fit.a, r.q2, lam));
     return { hkl: r.hkl, q2: r.q2, I: r.I, ttObs: peaks[p.j].tt, ttCalc: tc,
              delta: peaks[p.j].tt - tc, h: 100 * peaks[p.j].h / hmax }; });
   /* a measured peak sitting where K-alpha2 or K-beta puts an indexed reflection belongs
@@ -1302,12 +1327,12 @@ function refineLattice(found, proto, frac, a0, opt) {
   const lines = [];
   for (const m of matches) for (const k of [1, 2]) {
     const t = ttOf(fit.a, m.q2, rad[k]);
-    if (!Number.isNaN(t)) lines.push(t + fit.zero);
+    if (!Number.isNaN(t)) lines.push(placed(t));
   }
   /* so does a peak sitting on a reflection too weak to take part in the fit */
   for (const r of every) if (r.I < XFIT.minPred) {
     const t = ttOf(fit.a, r.q2, lam);
-    if (!Number.isNaN(t)) lines.push(t + fit.zero);
+    if (!Number.isNaN(t)) lines.push(placed(t));
   }
   const unindexed = [];
   let explained = 0, total = 0;
@@ -1317,14 +1342,19 @@ function refineLattice(found, proto, frac, a0, opt) {
     else unindexed.push({ tt: p.tt, h: 100 * p.h / hmax });
   });
   /* a strong reflection is expected only clear of the ends of the scan */
-  const strong = refl.filter(r => { const t = ttOf(fit.a, r.q2, lam) + fit.zero;
+  const strong = refl.filter(r => { const t = placed(ttOf(fit.a, r.q2, lam));
     return r.I >= XFIT.strong && t >= lo + XFIT.edge && t <= hi - XFIT.edge; });
   const strongFound = strong.filter(r => matches.some(m => m.q2 === r.q2)).length;
+  const score = (strong.length ? strongFound / strong.length : 0) * (total > 0 ? explained / total : 0);
+  const status = score >= CLAIM.score ? "main"
+    : strong.length >= CLAIM.minStrong && strongFound === strong.length && fit.fitZero
+      && fit.rms <= CLAIM.rms && Math.abs(fit.zero) <= CLAIM.shift ? "mixture" : "none";
   return { proto, a: fit.a, sigmaA: fit.sigmaA, zero: fit.zero, fitZero: fit.fitZero,
+    shiftMode: fit.mode, aShift, status,
     rms: fit.rms, n: pairs.length, nPred: refl.length, nStrong: strong.length, strongFound,
     stripped: found.stripped,
     explained: total > 0 ? explained / total : 0, matches, unindexed,
-    score: (strong.length ? strongFound / strong.length : 0) * (total > 0 ? explained / total : 0) };
+    score };
 }
 
 /* the same measured pattern indexed on every cubic prototype, best explanation first:
@@ -1342,7 +1372,8 @@ function compareMeasured(tt, I, frac, opt) {
     const a0 = aTh !== null ? aTh : predictA(proto, frac);
     const r = refineLattice(found, proto, frac, a0, o);
     if (r) out.push({ ...r, a0, rho: r.a ? xrayDensity(proto, frac, r.a) : null,
-      aTol: r.a ? Math.max(r.sigmaA || 0, acc * r.a) : null });
+      /* without a fitted shift the sample height is not corrected: wider accuracy class */
+      aTol: r.a ? Math.max(r.sigmaA || 0, r.aShift, (r.fitZero ? acc : XFIT.accNoisy) * r.a) : null });
   }
   out.sort((x, y) => (y.score || 0) - (x.score || 0) || x.proto.localeCompare(y.proto));
   return { found, fits: out };

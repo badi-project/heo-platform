@@ -23,6 +23,9 @@ A_REF = {"Ni": 4.178, "Mn": 4.446}          # data/reference/lattice_measured.cs
 CLAIM = 0.5                                  # threshold of the page and the command line
 TOL_MAJOR, TOL_MINOR = 0.10, 0.25            # percent
 MAJOR = 0.60
+BLIND = {"Fe3O4-3ZnO": ("ZnFe2O4", {"Fe": 2 / 3, "Zn": 1 / 3}, 8.4465),      # RF27
+         "Cr2O3-2ZnO": ("ZnCr2O4", {"Cr": 2 / 3, "Zn": 1 / 3}, 8.3291)}      # RF23
+BLIND_CATIONS = ("Ca", "Na", "Zn", "V", "Cr", "Ge", "Co", "W", "Fe", "Ti", "Nb")
 CATIONS = ("Li", "Zr", "Ti", "Zn", "V", "Mn", "La", "Ni", "Bi")
 
 
@@ -51,7 +54,9 @@ def evaluate(P):
         tt, counts = xrdfit.read_pattern(os.path.join(DATA, name))
         found, fits = xrdfit.compare_measured(P, tt, counts, frac)
         row = {"group": group, "name": name, "snr": found["snr"], "best": fits[0]["proto"],
-               "score": fits[0].get("score") or 0.0, "n_peaks": len(found["peaks"])}
+               "score": fits[0].get("score") or 0.0,
+               "claims": [f["proto"] for f in fits if f.get("status") in ("main", "mixture")],
+               "n_peaks": len(found["peaks"])}
         if cation:
             f = next(x for x in fits if x["proto"] == "rocksalt")
             row.update(a=f["a"], score=f.get("score") or 0.0, zero=f.get("zero"), n=f["n"],
@@ -60,6 +65,31 @@ def evaluate(P):
                        covered=bool(f["a"]) and abs(f["a"] - A_REF[cation]) <= f["a_uncertainty"])
         rows.append(row)
     return rows
+
+
+def evaluate_blind(P):
+    rows, folder = [], os.path.join(DATA, "vierge")
+    for name in sorted(os.listdir(folder)):
+        phase, frac, a_ref = BLIND.get(name.split("_")[0], (None, None, None))
+        if phase is None:
+            els = sorted(set(re.findall(r"[A-Z][a-z]?", name.split("_")[0])) & set(BLIND_CATIONS))
+            frac = {e: 1 / len(els) for e in els}
+        tt, counts = xrdfit.read_pattern(os.path.join(folder, name))
+        _found, fits = xrdfit.compare_measured(P, tt, counts, frac)
+        b = fits[0]
+        rows.append({"name": name, "phase": phase, "best": b["proto"], "score": b.get("score") or 0.0,
+                     "claims": [f"{f['proto']} ({f['status']})" for f in fits
+                                if f.get("status") in ("main", "mixture")],
+                     "status": b.get("status"), "a": b["a"],
+                     "err": 100 * (b["a"] / a_ref - 1) if phase and b["a"] else None})
+    return rows
+
+
+def criteria_blind(rows):
+    return [("6 spinelles : premier, annonce, maille a 0,25 %",
+             [r["best"] == "spinel" and r["status"] in ("main", "mixture")
+              and r["err"] is not None and abs(r["err"]) <= TOL_MINOR for r in rows if r["phase"]]),
+            ("7 temoins : rien d'annonce", [not r["claims"] for r in rows if not r["phase"]])]
 
 
 def criteria(rows):
@@ -78,7 +108,8 @@ def criteria(rows):
 
 
 def build():
-    rows = evaluate(predict.Predictor())
+    P = predict.Predictor()
+    rows, blind = evaluate(P), evaluate_blind(P)
     L = ["Indexation et affinement de maille sur des diffractogrammes MESURES",
          "protocole et criteres : docs/protocoles/09_drx_reelle.md ; donnees : data/reference/xrd_real/",
          "", "Phase cubique connue (P majoritaire, M minoritaire), indexee en rocksalt",
@@ -97,6 +128,17 @@ def build():
     for label, res in criteria(rows):
         L.append(f"  {label:<42s} {sum(res):2d} / {len(res):<2d} -> {'atteint' if all(res) else 'NON ATTEINT'}")
     fitted = [r for r in rows if r.get("a")]
+    seen = [r for r in rows if r["group"] != "N"]
+    L += ["", "Verdict de la page (principal ou present dans un melange), amendement A1 :",
+          f"  phase cubique annoncee {sum('rocksalt' in r['claims'] for r in seen)} / {len(seen)}"
+          f" ; autre structure annoncee a tort {sum(c != 'rocksalt' for r in rows for c in r['claims'])}",
+          "", "Jeu vierge (A1)"]
+    for r in blind:
+        ref = f"  a = {r['a']:.4f} ({r['err']:+.3f} %)" if r["err"] is not None else ""
+        L.append(f"  {r['phase'] or 'temoin':<8s} {r['name']:<36s} {r['best']:<11s} {r['score']:.2f}"
+                 f"  annonce : {', '.join(r['claims']) or 'rien'}{ref}")
+    for label, res in criteria_blind(blind):
+        L.append(f"  {label:<48s} {sum(res):2d} / {len(res):<2d} -> {'atteint' if all(res) else 'NON ATTEINT'}")
     L += ["", f"Incertitude affichee >= ecart reel : {sum(r['covered'] for r in fitted)} cas sur {len(fitted)}",
           "", "genere par tools/validate_xrd_real.py"]
     return "\n".join(L) + "\n"

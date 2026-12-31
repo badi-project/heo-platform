@@ -39,6 +39,10 @@ XFIT = {"smooth": 0.04, "background": 1.2, "isolate": 0.08, "n_sigma": 6, "min_r
 # uncertainty is never below it, whatever the statistical error of the fit. Under SNR_MIN
 # the data are noisier than anything validated.
 SNR_CLEAN, ACCURACY_CLEAN, ACCURACY_NOISY, SNR_MIN = 500, 5e-4, 2.5e-3, 70
+# Verdict on a fit. "main": it explains the pattern (score). "mixture": other phases carry
+# most of the signal, but every strong reflection of the prototype is there, on a common
+# cell and a plausible shift (degrees) — protocol 9, amendment A1.
+CLAIM = {"score": 0.5, "min_strong": 4, "rms": 0.02, "shift": 0.5}
 DEG = 180 / math.pi
 
 
@@ -196,13 +200,21 @@ def tt_of(a, q2, lam):
     return 2 * math.asin(st) * DEG if st < 1 else float("nan")
 
 
-def _assign(peaks, refl, a, lam, zero, tol):
+def shift_at(tc, zero, mode):
+    """Shift in degrees of a reflection calculated at 2-theta tc: constant ("zero", the
+    goniometer is offset) or proportional to cos(theta) ("displacement", the surface of the
+    sample is not at the height of the axis: the usual error of a Bragg-Brentano mount)."""
+    return zero * math.cos(tc / (2 * DEG)) if mode == "displacement" else zero
+
+
+def _assign(peaks, refl, a, lam, zero, tol, mode="zero"):
     """Nearest measured peak to each reflection within tol, each measured peak used once."""
     pairs = []
     for ri, r in enumerate(refl):
-        tc = tt_of(a, r["q2"], lam) + zero
+        tc = tt_of(a, r["q2"], lam)
         if math.isnan(tc):
             continue
+        tc += shift_at(tc, zero, mode)
         best, bd = -1, tol
         for j, p in enumerate(peaks):
             d = abs(p["tt"] - tc)
@@ -219,8 +231,8 @@ def _assign(peaks, refl, a, lam, zero, tol):
     return sorted(out, key=lambda p: p[0])
 
 
-def _fit(peaks, refl, pairs, a, lam, with_zero):
-    """Least squares on 2-theta: lattice parameter and, if asked, a zero shift."""
+def _fit(peaks, refl, pairs, a, lam, with_zero, mode="zero"):
+    """Least squares on 2-theta: lattice parameter and, if asked, a shift (see shift_at)."""
     zero, cov = 0.0, 0.0
     fit_zero = bool(with_zero and len(pairs) >= 4)
     for _ in range(6):
@@ -228,12 +240,13 @@ def _fit(peaks, refl, pairs, a, lam, with_zero):
         for ri, j, _d in pairs:
             tc = tt_of(a, refl[ri]["q2"], lam)
             d = -2 * DEG * math.tan(tc / (2 * DEG)) / a        # d(2theta)/da
-            res = peaks[j]["tt"] - zero - tc
+            g = shift_at(tc, 1.0, mode)
+            res = peaks[j]["tt"] - zero * g - tc
             saa += d * d
-            saz += d
-            szz += 1
+            saz += d * g
+            szz += g * g
             ra += d * res
-            rz += res
+            rz += g * res
         if fit_zero:
             det = saa * szz - saz * saz
             a, zero = a + (ra * szz - rz * saz) / det, zero + (saa * rz - saz * ra) / det
@@ -243,10 +256,12 @@ def _fit(peaks, refl, pairs, a, lam, with_zero):
             cov = 1 / saa
     ss = 0.0
     for ri, j, _d in pairs:
-        ss += (peaks[j]["tt"] - zero - tt_of(a, refl[ri]["q2"], lam)) ** 2
+        tc = tt_of(a, refl[ri]["q2"], lam)
+        ss += (peaks[j]["tt"] - shift_at(tc, zero, mode) - tc) ** 2
     dof = len(pairs) - (2 if fit_zero else 1)
     return {"a": a, "zero": zero, "rms": math.sqrt(ss / len(pairs)),
-            "sigma_a": math.sqrt(ss / dof * cov) if dof > 0 else None, "fit_zero": fit_zero}
+            "sigma_a": math.sqrt(ss / dof * cov) if dof > 0 else None, "fit_zero": fit_zero,
+            "shift_mode": mode}
 
 
 def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", zero=True):
@@ -263,10 +278,11 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
     every = P.simulate_pattern(proto, frac, a0 * (1 - XFIT["window"]), 180, lam)
     fitted = [r for r in every if r["intensity"] >= XFIT["min_pred"]]
 
-    def in_range(a, z):
+    def in_range(a, z, mode="zero"):
         out = []
         for r in fitted:
-            t = tt_of(a, r["q2"], lam) + z
+            t = tt_of(a, r["q2"], lam)
+            t += shift_at(t, z, mode)
             if tt_min <= t <= tt_max:
                 out.append(r)
         return out
@@ -292,18 +308,34 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
     pairs = _assign(peaks, refl, best[0], lam, 0, XFIT["tol_assign"])
     if len(pairs) < 2:
         return {"proto": proto, "a": None, "n": len(pairs), "n_pred": len(refl)}
-    fit = _fit(peaks, refl, pairs, best[0], lam, zero)
-    refl = in_range(fit["a"], fit["zero"])
-    pairs = _assign(peaks, refl, fit["a"], lam, fit["zero"], XFIT["tol_final"])
-    if len(pairs) < 2:
-        return {"proto": proto, "a": None, "n": len(pairs), "n_pred": len(refl)}
-    fit = _fit(peaks, refl, pairs, fit["a"], lam, zero)
+    # both shapes of the shift are tried; the one that indexes more peaks, then the one that
+    # leaves the smaller residue, is kept, and the other says how much ``a`` depends on it
+    first, tried = pairs, []
+    for mode in ("zero", "displacement"):
+        fit = _fit(peaks, refl, first, best[0], lam, zero, mode)
+        refl_m = in_range(fit["a"], fit["zero"], mode)
+        pairs_m = _assign(peaks, refl_m, fit["a"], lam, fit["zero"], XFIT["tol_final"], mode)
+        if len(pairs_m) >= 2:
+            tried.append((_fit(peaks, refl_m, pairs_m, fit["a"], lam, zero, mode), refl_m, pairs_m))
+    if not tried:
+        return {"proto": proto, "a": None, "n": 0, "n_pred": len(refl)}
+    k = 0
+    if len(tried) == 2:
+        n0, n1 = len(tried[0][2]), len(tried[1][2])
+        if n1 > n0 or (n1 == n0 and tried[1][0]["rms"] < tried[0][0]["rms"] - 1e-9):
+            k = 1
+    fit, refl, pairs = tried[k]
+    a_shift = abs(tried[0][0]["a"] - tried[1][0]["a"]) if len(tried) == 2 else 0.0
+    mode = fit["shift_mode"]
+
+    def placed(t):
+        return t + shift_at(t, fit["zero"], mode)
 
     matched = {j for _ri, j, _d in pairs}
     matches = []
     for ri, j, _d in pairs:
         r = refl[ri]
-        tc = tt_of(fit["a"], r["q2"], lam) + fit["zero"]
+        tc = placed(tt_of(fit["a"], r["q2"], lam))
         matches.append({"hkl": r["hkl"], "q2": r["q2"], "intensity": r["intensity"],
                         "tt_obs": peaks[j]["tt"], "tt_calc": tc,
                         "delta": peaks[j]["tt"] - tc, "h": 100 * peaks[j]["h"] / hmax})
@@ -314,13 +346,13 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
         for k in (1, 2):
             t = tt_of(fit["a"], m["q2"], rad[k])
             if not math.isnan(t):
-                lines.append(t + fit["zero"])
+                lines.append(placed(t))
     # so does a peak sitting on a reflection too weak to take part in the fit
     for r in every:
         if r["intensity"] < XFIT["min_pred"]:
             t = tt_of(fit["a"], r["q2"], lam)
             if not math.isnan(t):
-                lines.append(t + fit["zero"])
+                lines.append(placed(t))
     unindexed, explained, total = [], 0.0, 0.0
     for j, p in enumerate(peaks):
         total += p["h"]
@@ -330,16 +362,23 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
             unindexed.append({"tt": p["tt"], "h": 100 * p["h"] / hmax})
     # a strong reflection is expected only clear of the ends of the scan
     strong = [r for r in refl if r["intensity"] >= XFIT["strong"]
-              and tt_min + XFIT["edge"] <= tt_of(fit["a"], r["q2"], lam) + fit["zero"]
+              and tt_min + XFIT["edge"] <= placed(tt_of(fit["a"], r["q2"], lam))
               <= tt_max - XFIT["edge"]]
     strong_found = sum(1 for r in strong if any(m["q2"] == r["q2"] for m in matches))
     share = explained / total if total > 0 else 0
+    score = (strong_found / len(strong) if strong else 0) * share
+    status = "none"
+    if score >= CLAIM["score"]:
+        status = "main"
+    elif (len(strong) >= CLAIM["min_strong"] and strong_found == len(strong) and fit["fit_zero"]
+          and fit["rms"] <= CLAIM["rms"] and abs(fit["zero"]) <= CLAIM["shift"]):
+        status = "mixture"
     return {"proto": proto, "a": fit["a"], "sigma_a": fit["sigma_a"], "zero": fit["zero"],
-            "fit_zero": fit["fit_zero"], "rms": fit["rms"], "n": len(pairs),
+            "fit_zero": fit["fit_zero"], "shift_mode": mode, "a_shift": a_shift, "rms": fit["rms"], "n": len(pairs),
             "n_pred": len(refl), "n_strong": len(strong), "strong_found": strong_found,
             "stripped": found["stripped"],
             "explained": share, "matches": matches, "unindexed": unindexed,
-            "score": (strong_found / len(strong) if strong else 0) * share}
+            "score": score, "status": status}
 
 
 def compare_measured(P, tt, counts, frac, radiation="Cu", zero=True):
@@ -365,7 +404,11 @@ def compare_measured(P, tt, counts, frac, radiation="Cu", zero=True):
         if r:
             r["a0"] = a0
             r["density_g_cm3"] = P.xray_density(proto, frac, r["a"]) if r["a"] else None
-            r["a_uncertainty"] = max(r["sigma_a"] or 0.0, acc * r["a"]) if r["a"] else None
+            # without a fitted shift, the sample height is not corrected at all: the wider
+            # accuracy class applies whatever the noise
+            r["a_uncertainty"] = (max(r["sigma_a"] or 0.0, r["a_shift"],
+                                      (acc if r["fit_zero"] else ACCURACY_NOISY) * r["a"])
+                                  if r["a"] else None)
             fits.append(r)
     fits.sort(key=lambda r: (-(r.get("score") or 0), r["proto"]))
     return found, fits
