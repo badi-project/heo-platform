@@ -118,6 +118,29 @@ def calibrate_wavelength(S, X):
     return lam, math.sqrt(fine(lam) / (5 * len(CALIBRATION) - 2 - 1))
 
 
+def summary(pred, meas, ep, ex, first, covered):
+    mae = sum(map(abs, ep)) / len(ep)
+    mean = sum(meas) / len(meas)
+    const = sum(100 * abs(mean / m - 1) for m in meas) / len(meas)
+    rho = pearson(ranks(pred), ranks(meas))
+    bias = sum(ep) / len(ep)
+    debiased = sum(abs(e - bias) for e in ep) / len(ep)
+    ax = [abs(e) for e in ex]
+    fitted = [e for e in ex if math.isfinite(e)]
+    m = sum(fitted) / len(fitted)
+    sd = math.sqrt(sum((e - m) ** 2 for e in fitted) / (len(fitted) - 1))
+    crit = [("1 maille predite, ecart absolu moyen <= 1 %", f"{mae:.2f} %", mae <= 1),
+            ("2 correlation de rang >= 0,70", f"{rho:.2f}", rho >= 0.70),
+            ("3 fluorine premiere et annoncee >= 95 %", f"{sum(first)} / {len(first)}", sum(first) >= 0.95 * len(first)),
+            ("4a maille affinee, ecart median <= 0,10 %", f"{pct(ax, .5):.3f} %", pct(ax, .5) <= 0.10),
+            ("4b maille affinee, 95e centile <= 0,25 %", f"{pct(ax, .95):.3f} %", pct(ax, .95) <= 0.25),
+            ("5 incertitude couvrant l'ecart >= 90 %", f"{sum(covered)} / {len(covered)}", sum(covered) >= 0.9 * len(covered))]
+    return [f"maille predite : biais {bias:+.2f} %, ecart absolu moyen {mae:.2f} % ({debiased:.2f} % une fois le biais retire) ;",
+            f"  prediction constante egale a la moyenne de la serie : {const:.2f} % ; correlation lineaire {pearson(pred, meas):.2f}",
+            f"maille affinee : biais {m:+.3f} %, dispersion {sd:.3f} %"] + [
+            f"  {name:<44s} {val:>9s} -> {'atteint' if ok else 'NON ATTEINT'}" for name, val, ok in crit]
+
+
 def build():
     P, S, X = predict.Predictor(), samples(), patterns()
     kept = [n for n in sorted(S) if n >= 31 and n not in EXCLUDED and len(S[n][0]) == 5
@@ -146,23 +169,14 @@ def build():
                  + f"  {sg:<6s}  {ref:8.4f}  {ap:8.4f}  {ep[-1]:+6.2f} %"
                  + (f"  {f['a']:8.4f}  {ex[-1]:+6.3f} %  {f['a_uncertainty']:.4f}" if f["a"] else "  non affinee")
                  + f"  {fits[0]['proto']:<10s} {f.get('status', 'none')}")
-    mae = sum(map(abs, ep)) / len(ep)
-    mean = sum(meas) / len(meas)
-    const = sum(100 * abs(mean / m - 1) for m in meas) / len(meas)
-    rho = pearson(ranks(pred), ranks(meas))
-    bias = sum(ep) / len(ep)
-    debiased = sum(abs(e - bias) for e in ep) / len(ep)
-    ax = [abs(e) for e in ex]
-    crit = [("1 maille predite, ecart absolu moyen <= 1 %", f"{mae:.2f} %", mae <= 1),
-            ("2 correlation de rang >= 0,70", f"{rho:.2f}", rho >= 0.70),
-            ("3 fluorine premiere et annoncee >= 95 %", f"{sum(first)} / {len(first)}", sum(first) >= 0.95 * len(first)),
-            ("4a maille affinee, ecart median <= 0,10 %", f"{pct(ax, .5):.3f} %", pct(ax, .5) <= 0.10),
-            ("4b maille affinee, 95e centile <= 0,25 %", f"{pct(ax, .95):.3f} %", pct(ax, .95) <= 0.25),
-            ("5 incertitude couvrant l'ecart >= 90 %", f"{sum(covered)} / {len(covered)}", sum(covered) >= 0.9 * len(covered))]
-    L += ["", f"maille predite : biais {bias:+.2f} %, ecart absolu moyen {mae:.2f} % ({debiased:.2f} % une fois le biais retire) ;",
-          f"  prediction constante egale a la moyenne de la serie : {const:.2f} % ; correlation lineaire {pearson(pred, meas):.2f}",
-          "", "Criteres"]
-    L += [f"  {name:<44s} {val:>9s} -> {'atteint' if ok else 'NON ATTEINT'}" for name, val, ok in crit]
+    for label, keep in (("les 72 echantillons", lambda n: True),
+                        ("echantillons pairs, hors mise au point (amendement A2)", lambda n: n % 2 == 0)):
+        idx = [i for i, n in enumerate(kept) if keep(n)]
+        L += ["", f"===== {label} ({len(idx)}) ====="] + summary(
+            *([v[i] for i in idx] for v in (pred, meas, ep, ex, first, covered)))
+    L += ["", "echelle de la bibliotheque, contre d'autres mesures du depot :",
+          f"  CeO2 {S[4][2]:.4f} A contre 5.4135 A (RF08) : {100 * (S[4][2] / 5.4135 - 1):+.2f} % ;"
+          f" (CeLaPrSmY)O2 {S[106][2]:.4f} A contre 5.5071 A (FL11) : {100 * (S[106][2] / 5.5071 - 1):+.2f} %"]
     return "\n".join(L + ["", "genere par tools/validate_kit2021.py"]) + "\n"
 
 

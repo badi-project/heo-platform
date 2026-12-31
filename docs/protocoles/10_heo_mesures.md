@@ -44,3 +44,23 @@ un rayonnement synchrotron, que l'outil ne savait pas traiter.
 **Correction.** La longueur d'onde peut maintenant être donnée librement, sans raie Kα2. Ici elle
 est ajustée, avec un décalage de zéro par échantillon, sur les seuls nos 4 et 5 et leurs mailles
 publiées. Critères et seuils inchangés, écrits avant ce second passage.
+
+## Amendement A2 — 31 décembre 2026
+
+Second passage : fluorine reconnue dans 67 cas sur 72 (critère 3 manqué), écart médian de maille
+0,27 % (critère 4 manqué), incertitude trop étroite (critère 5 manqué).
+
+**Diagnostic, fait sur les seuls échantillons impairs.**
+
+- Les pics sont larges. La position était lue sur trois points au sommet, qui suivent le bruit ;
+  et les fenêtres de recherche, faites pour des pics fins, en perdaient.
+- Il reste un écart systématique : l'échelle de la bibliothèque. Elle donne CeO2 à 5,3883 Å contre
+  5,4135 Å (`RF08`), et la composition équimolaire à 5,4683 Å contre 5,5071 Å (`FL11`), d'autres
+  mesures déjà dans le dépôt : -0,47 % et -0,70 %.
+
+**Correction de l'outil.** Parabole ajustée sur tous les points au-dessus de 80 % du sommet ;
+lissage, fond et fenêtres élargis quand le pic le plus fort dépasse 0,4° de largeur. Rien n'est
+corrigé pour l'échelle : les critères 4 et 5 restent jugés contre les valeurs publiées.
+
+**Jugement.** Les cinq critères, seuils inchangés, sont donnés à part pour les échantillons
+**pairs**, qui n'ont pas servi à la mise au point.

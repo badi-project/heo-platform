@@ -46,7 +46,7 @@ def radiation_lines(radiation):
 XFIT = {"smooth": 0.04, "background": 1.2, "isolate": 0.08, "n_sigma": 6, "min_rel": 0.02,
         "window": 0.06, "grid_step": 0.0005, "tol_search": 0.25, "tol_assign": 0.20,
         "tol_final": 0.10, "min_pred": 2, "strong": 10, "tol_line": 0.12, "edge": 0.3,
-        "asymmetry": 0.12, "valley": 0.5, "prominence": 0.3}
+        "asymmetry": 0.12, "valley": 0.5, "prominence": 0.3, "broad": 0.4, "crest": 0.8}
 # Accuracy of the refined lattice parameter established on synthetic patterns
 # (QC/xrd_fit_validation.txt), by signal-to-noise ratio of the strongest peak: the quoted
 # uncertainty is never below it, whatever the statistical error of the fit. Under SNR_MIN
@@ -125,9 +125,43 @@ def strip_kalpha2(tt, y, rad):
     return out
 
 
-def _pick_peaks(tt, net, noise, level):
+def _crest(net, i, h):
+    """Offset, in steps, of the top of a peak: least-squares parabola through every point
+    above XFIT["crest"] of its height. Three points at the summit of a broad or noisy peak
+    follow the noise (protocol 10, amendment A2). None when it has fewer than five points."""
+    n, lo, hi, limit = len(net), i, i, XFIT["crest"] * h
+    while lo > 0 and net[lo - 1] >= limit:
+        lo -= 1
+    while hi < n - 1 and net[hi + 1] >= limit:
+        hi += 1
+    if hi - lo < 4:
+        return None
+    s0 = s1 = s2 = s3 = s4 = b0 = b1 = b2 = 0.0
+    for k in range(lo, hi + 1):
+        x, y = k - i, net[k]
+        s0 += 1
+        s1 += x
+        s2 += x * x
+        s3 += x * x * x
+        s4 += x * x * x * x
+        b0 += y
+        b1 += x * y
+        b2 += x * x * y
+    det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s2 * s3) + s2 * (s1 * s3 - s2 * s2)
+    if det == 0:
+        return None
+    c1 = (s0 * (b1 * s4 - b2 * s3) - b0 * (s1 * s4 - s2 * s3) + s2 * (s1 * b2 - s2 * b1)) / det
+    c2 = (s0 * (s2 * b2 - s3 * b1) - s1 * (s1 * b2 - s2 * b1) + b0 * (s1 * s3 - s2 * s2)) / det
+    if c2 >= 0:
+        return None
+    dx = -c1 / (2 * c2)
+    return dx if lo - i <= dx <= hi - i else None
+
+
+def _pick_peaks(tt, net, noise, level, width=0.0):
     """Local maxima of the net signal above the noise; position from the parabola through
-    the three points at the top. ``level`` is the smoothed raw signal, background
+    the crest (see _crest), or through the three points at the top of a sharp peak.
+    ``width`` is the width of the strongest peak when it is broad, else 0. ``level`` is the smoothed raw signal, background
     included."""
     n = len(tt)
     step = (tt[n - 1] - tt[0]) / (n - 1)
@@ -136,8 +170,8 @@ def _pick_peaks(tt, net, noise, level):
     # leaves after smoothing and background removal, better than the raw scatter does
     base = _median(net)
     spread = 1.4826 * _median(abs(v - base) for v in net)
-    wp = max(1, _round(XFIT["isolate"] / step))
-    wv = max(1, _round(XFIT["valley"] / step))
+    wp = max(1, _round(max(XFIT["isolate"], width / 4) / step))
+    wv = max(1, _round(max(XFIT["valley"], width) / step))
     floor = max(base + XFIT["n_sigma"] * max(spread, noise), XFIT["min_rel"] * mx)
     level_med = max(_median(level), 1e-300)
     peaks = []
@@ -170,18 +204,17 @@ def _pick_peaks(tt, net, noise, level):
         y0, y1, y2 = net[i - 1], net[i], net[i + 1]
         den = y0 - 2 * y1 + y2
         dx = 0.5 * (y0 - y2) / den if den < 0 else 0
-        peaks.append({"tt": tt[i] + dx * step, "h": y1 - 0.25 * (y0 - y2) * dx})
+        crest = _crest(net, i, net[i])
+        peaks.append({"tt": tt[i] + (dx if crest is None else crest) * step,
+                      "h": y1 - 0.25 * (y0 - y2) * dx})
     return peaks, mx
 
 
-def find_peaks(tt, counts, radiation="Cu"):
-    """Peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed
-    when the data carry it, then the peak search.
-    Returns {"peaks": [{"tt", "h"}], "net", "noise", "max", "asym", "stripped"}."""
-    rad = radiation_lines(radiation)
+def _net_signal(tt, counts, smooth, background):
+    """Moving average, noise it leaves, and signal above the SNIP background."""
     n = len(tt)
     step = (tt[n - 1] - tt[0]) / (n - 1)
-    ws = max(1, _round(XFIT["smooth"] / step))
+    ws = max(1, _round(smooth / step))
     sm = [0.0] * n
     for i in range(n):
         acc, k = 0.0, 0
@@ -191,18 +224,45 @@ def find_peaks(tt, counts, radiation="Cu"):
         sm[i] = acc / k
     noise = 1.4826 * _median(abs(counts[i] - sm[i]) for i in range(n)) / math.sqrt(2 * ws + 1)
     bg = list(sm)
-    for p in range(max(1, _round(XFIT["background"] / step)), 0, -1):
+    for p in range(max(1, _round(background / step)), 0, -1):
         nb = list(bg)
         for i in range(p, n - p):
             nb[i] = min(bg[i], (bg[i - p] + bg[i + p]) / 2)
         bg = nb
-    net = [sm[i] - bg[i] for i in range(n)]
-    peaks, mx = _pick_peaks(tt, net, noise, sm)
+    return sm, noise, [sm[i] - bg[i] for i in range(n)]
+
+
+def _strongest_width(tt, net):
+    """Width at half height, in degrees, of the strongest peak."""
+    n = len(tt)
+    top = max(range(n), key=lambda i: (net[i], -i))
+    lo = hi = top
+    while lo > 0 and net[lo - 1] >= net[top] / 2:
+        lo -= 1
+    while hi < n - 1 and net[hi + 1] >= net[top] / 2:
+        hi += 1
+    return (hi - lo) * (tt[n - 1] - tt[0]) / (n - 1)
+
+
+def find_peaks(tt, counts, radiation="Cu"):
+    """Peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed
+    when the data carry it, then the peak search.
+    Returns {"peaks": [{"tt", "h"}], "net", "noise", "max", "asym", "stripped"}."""
+    rad = radiation_lines(radiation)
+    sm, noise, net = _net_signal(tt, counts, XFIT["smooth"], XFIT["background"])
+    width = _strongest_width(tt, net)
+    if width > XFIT["broad"]:
+        # broad peaks (fine crystallites): windows made for sharp ones see only their noise
+        sm, noise, net = _net_signal(tt, counts, max(XFIT["smooth"], width / 8),
+                                     max(XFIT["background"], 3 * width))
+    else:
+        width = 0.0
+    peaks, mx = _pick_peaks(tt, net, noise, sm, width)
     asym = kalpha2_asymmetry(tt, net, peaks, rad)
     stripped = asym > XFIT["asymmetry"]
     if stripped:
         net = strip_kalpha2(tt, net, rad)
-        peaks, mx = _pick_peaks(tt, net, noise, sm)
+        peaks, mx = _pick_peaks(tt, net, noise, sm, width)
     return {"peaks": peaks, "net": net, "noise": noise, "max": mx, "asym": asym,
             "stripped": stripped}
 

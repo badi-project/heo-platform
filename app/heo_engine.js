@@ -1089,7 +1089,7 @@ const RADIATION = {            /* K-alpha1, K-alpha2, K-beta wavelengths in angs
 const XFIT = { smooth: 0.04, background: 1.2, isolate: 0.08, nSigma: 6, minRel: 0.02,
   window: 0.06, gridStep: 0.0005, tolSearch: 0.25, tolAssign: 0.20, tolFinal: 0.10,
   minPred: 2, strong: 10, tolLine: 0.12, edge: 0.3, asymmetry: 0.12,
-  valley: 0.5, prominence: 0.3,
+  valley: 0.5, prominence: 0.3, broad: 0.4, crest: 0.8,
   /* accuracy of the refined lattice parameter established on synthetic patterns
      (QC/xrd_fit_validation.txt), by signal-to-noise ratio of the strongest peak: the
      quoted uncertainty is never below it, whatever the statistical error of the fit */
@@ -1146,7 +1146,31 @@ function stripKalpha2(tt, y, rad) {
 
 /* local maxima of the net signal above the noise; position from the parabola through
    the three points at the top. level is the smoothed raw signal, background included. */
-function pickPeaks(tt, net, noise, level) {
+/* offset, in steps, of the top of a peak: least-squares parabola through every point above
+   XFIT.crest of its height (three points at the summit of a broad or noisy peak follow the
+   noise); null when it has fewer than five points */
+function crestOffset(net, i, h) {
+  const n = net.length, limit = XFIT.crest * h;
+  let lo = i, hi = i;
+  while (lo > 0 && net[lo - 1] >= limit) lo--;
+  while (hi < n - 1 && net[hi + 1] >= limit) hi++;
+  if (hi - lo < 4) return null;
+  let s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, b0 = 0, b1 = 0, b2 = 0;
+  for (let k = lo; k <= hi; k++) {
+    const x = k - i, y = net[k];
+    s0 += 1; s1 += x; s2 += x * x; s3 += x * x * x; s4 += x * x * x * x;
+    b0 += y; b1 += x * y; b2 += x * x * y;
+  }
+  const det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s2 * s3) + s2 * (s1 * s3 - s2 * s2);
+  if (det === 0) return null;
+  const c1 = (s0 * (b1 * s4 - b2 * s3) - b0 * (s1 * s4 - s2 * s3) + s2 * (s1 * b2 - s2 * b1)) / det;
+  const c2 = (s0 * (s2 * b2 - s3 * b1) - s1 * (s1 * b2 - s2 * b1) + b0 * (s1 * s3 - s2 * s2)) / det;
+  if (c2 >= 0) return null;
+  const dx = -c1 / (2 * c2);
+  return lo - i <= dx && dx <= hi - i ? dx : null;
+}
+/* width: width of the strongest peak when it is broad, else 0 */
+function pickPeaks(tt, net, noise, level, width) {
   const n = tt.length, step = (tt[n - 1] - tt[0]) / (n - 1);
   let mx = 0;
   for (let i = 0; i < n; i++) if (net[i] > mx) mx = net[i];
@@ -1155,8 +1179,8 @@ function pickPeaks(tt, net, noise, level) {
   const base = median(net), dev = new Array(n);
   for (let i = 0; i < n; i++) dev[i] = Math.abs(net[i] - base);
   const spread = 1.4826 * median(dev);
-  const wp = Math.max(1, Math.round(XFIT.isolate / step));
-  const wv = Math.max(1, Math.round(XFIT.valley / step));
+  const wp = Math.max(1, Math.round(Math.max(XFIT.isolate, width / 4) / step));
+  const wv = Math.max(1, Math.round(Math.max(XFIT.valley, width) / step));
   const floor = Math.max(base + XFIT.nSigma * Math.max(spread, noise), XFIT.minRel * mx);
   const levelMed = Math.max(median(level), 1e-300);
   const peaks = [];
@@ -1181,17 +1205,16 @@ function pickPeaks(tt, net, noise, level) {
     if (net[i] - valley < Math.max(XFIT.prominence * net[i], XFIT.nSigma * local)) continue;
     const y0 = net[i - 1], y1 = net[i], y2 = net[i + 1], den = y0 - 2 * y1 + y2;
     const dx = den < 0 ? 0.5 * (y0 - y2) / den : 0;
-    peaks.push({ tt: tt[i] + dx * step, h: y1 - 0.25 * (y0 - y2) * dx });
+    const crest = crestOffset(net, i, net[i]);
+    peaks.push({ tt: tt[i] + (crest === null ? dx : crest) * step, h: y1 - 0.25 * (y0 - y2) * dx });
   }
   return { peaks, max: mx };
 }
 
-/* peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed when
-   the data carry it, then the peak search. rad = [K-alpha1, K-alpha2, K-beta]. */
-function findPeaks(tt, I, rad) {
-  rad = rad || RADIATION.Cu;
+/* moving average, noise it leaves, and signal above the SNIP background */
+function netSignal(tt, I, smooth, background) {
   const n = tt.length, step = (tt[n - 1] - tt[0]) / (n - 1);
-  const ws = Math.max(1, Math.round(XFIT.smooth / step));
+  const ws = Math.max(1, Math.round(smooth / step));
   const sm = new Array(n);
   for (let i = 0; i < n; i++) {
     let acc = 0, k = 0;
@@ -1202,16 +1225,40 @@ function findPeaks(tt, I, rad) {
   for (let i = 0; i < n; i++) resid[i] = Math.abs(I[i] - sm[i]);
   const noise = 1.4826 * median(resid) / Math.sqrt(2 * ws + 1);
   let bg = sm.slice();
-  for (let p = Math.max(1, Math.round(XFIT.background / step)); p >= 1; p--) {
+  for (let p = Math.max(1, Math.round(background / step)); p >= 1; p--) {
     const nb = bg.slice();
     for (let i = p; i < n - p; i++) nb[i] = Math.min(bg[i], (bg[i - p] + bg[i + p]) / 2);
     bg = nb;
   }
-  let net = new Array(n);
+  const net = new Array(n);
   for (let i = 0; i < n; i++) net[i] = sm[i] - bg[i];
-  let found = pickPeaks(tt, net, noise, sm);
+  return { sm, noise, net };
+}
+/* width at half height, in degrees, of the strongest peak */
+function strongestWidth(tt, net) {
+  const n = tt.length;
+  let top = 0;
+  for (let i = 1; i < n; i++) if (net[i] > net[top]) top = i;
+  let lo = top, hi = top;
+  while (lo > 0 && net[lo - 1] >= net[top] / 2) lo--;
+  while (hi < n - 1 && net[hi + 1] >= net[top] / 2) hi++;
+  return (hi - lo) * (tt[n - 1] - tt[0]) / (n - 1);
+}
+
+/* peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed when
+   the data carry it, then the peak search. rad = [K-alpha1, K-alpha2, K-beta]. */
+function findPeaks(tt, I, rad) {
+  rad = rad || RADIATION.Cu;
+  let { sm, noise, net } = netSignal(tt, I, XFIT.smooth, XFIT.background);
+  let width = strongestWidth(tt, net);
+  /* broad peaks (fine crystallites): windows made for sharp ones see only their noise */
+  if (width > XFIT.broad)
+    ({ sm, noise, net } = netSignal(tt, I, Math.max(XFIT.smooth, width / 8),
+      Math.max(XFIT.background, 3 * width)));
+  else width = 0;
+  let found = pickPeaks(tt, net, noise, sm, width);
   const asym = kalpha2Asymmetry(tt, net, found.peaks, rad), stripped = asym > XFIT.asymmetry;
-  if (stripped) { net = stripKalpha2(tt, net, rad); found = pickPeaks(tt, net, noise, sm); }
+  if (stripped) { net = stripKalpha2(tt, net, rad); found = pickPeaks(tt, net, noise, sm, width); }
   return { peaks: found.peaks, net, noise, max: found.max, asym, stripped };
 }
 
