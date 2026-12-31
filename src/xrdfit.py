@@ -47,11 +47,12 @@ XFIT = {"smooth": 0.04, "background": 1.2, "isolate": 0.08, "n_sigma": 6, "min_r
         "window": 0.06, "grid_step": 0.0005, "tol_search": 0.25, "tol_assign": 0.20,
         "tol_final": 0.10, "min_pred": 2, "strong": 10, "tol_line": 0.12, "edge": 0.3,
         "asymmetry": 0.12, "valley": 0.5, "prominence": 0.3, "broad": 0.4, "crest": 0.8}
-# Accuracy of the refined lattice parameter established on synthetic patterns
-# (QC/xrd_fit_validation.txt), by signal-to-noise ratio of the strongest peak: the quoted
+# Accuracy of the refined lattice parameter, by signal-to-noise ratio of the strongest peak:
+# 0.05 % on clean synthetic patterns (QC/xrd_fit_validation.txt), but up to 0.09 % on clean
+# measured ones (QC/xrd_real_validation.txt), hence 0.10 %; 0.25 % on noisy ones. The quoted
 # uncertainty is never below it, whatever the statistical error of the fit. Under SNR_MIN
 # the data are noisier than anything validated.
-SNR_CLEAN, ACCURACY_CLEAN, ACCURACY_NOISY, SNR_MIN = 500, 5e-4, 2.5e-3, 70
+SNR_CLEAN, ACCURACY_CLEAN, ACCURACY_NOISY, SNR_MIN = 500, 1e-3, 2.5e-3, 70
 # Verdict on a fit. "main": it explains the pattern (score). "mixture": other phases carry
 # most of the signal, but every strong reflection of the prototype is there, on a common
 # cell and a plausible shift (degrees) — protocol 9, amendment A1.
@@ -168,8 +169,10 @@ def _pick_peaks(tt, net, noise, level, width=0.0):
     mx = max([0.0] + net)
     # the net signal is mostly background: its median and spread measure what the noise
     # leaves after smoothing and background removal, better than the raw scatter does
-    base = _median(net)
-    spread = 1.4826 * _median(abs(v - base) for v in net)
+    # broad peaks cover much of the scan: only the lower half of the net signal is background
+    quiet = sorted(net)[:(n + 1) // 2] if width else net
+    base = _median(quiet)
+    spread = 1.4826 * _median(abs(v - base) for v in quiet)
     wp = max(1, _round(max(XFIT["isolate"], width / 4) / step))
     wv = max(1, _round(max(XFIT["valley"], width) / step))
     floor = max(base + XFIT["n_sigma"] * max(spread, noise), XFIT["min_rel"] * mx)

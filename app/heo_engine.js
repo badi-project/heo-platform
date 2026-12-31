@@ -1093,7 +1093,7 @@ const XFIT = { smooth: 0.04, background: 1.2, isolate: 0.08, nSigma: 6, minRel: 
   /* accuracy of the refined lattice parameter established on synthetic patterns
      (QC/xrd_fit_validation.txt), by signal-to-noise ratio of the strongest peak: the
      quoted uncertainty is never below it, whatever the statistical error of the fit */
-  snrClean: 500, accClean: 5e-4, accNoisy: 2.5e-3, snrMin: 70 };
+  snrClean: 500, accClean: 1e-3, accNoisy: 2.5e-3, snrMin: 70 };
 const DEG = 180 / Math.PI;
 const median = arr => { const v = Array.from(arr).sort((a, b) => a - b), m = v.length >> 1;
   return v.length ? (v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2) : 0; };
@@ -1176,8 +1176,9 @@ function pickPeaks(tt, net, noise, level, width) {
   for (let i = 0; i < n; i++) if (net[i] > mx) mx = net[i];
   /* the net signal is mostly background: its median and spread measure what the noise
      leaves after smoothing and background removal, better than the raw scatter does */
-  const base = median(net), dev = new Array(n);
-  for (let i = 0; i < n; i++) dev[i] = Math.abs(net[i] - base);
+  /* broad peaks cover much of the scan: only the lower half of the net signal is background */
+  const quiet = width ? net.slice().sort((a, b) => a - b).slice(0, (n + 1) >> 1) : net;
+  const base = median(quiet), dev = quiet.map(v => Math.abs(v - base));
   const spread = 1.4826 * median(dev);
   const wp = Math.max(1, Math.round(Math.max(XFIT.isolate, width / 4) / step));
   const wv = Math.max(1, Math.round(Math.max(XFIT.valley, width) / step));

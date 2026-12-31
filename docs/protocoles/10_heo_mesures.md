@@ -64,3 +64,15 @@ corrigé pour l'échelle : les critères 4 et 5 restent jugés contre les valeur
 
 **Jugement.** Les cinq critères, seuils inchangés, sont donnés à part pour les échantillons
 **pairs**, qui n'ont pas servi à la mise au point.
+
+## Amendement A3 — 31 décembre 2026
+
+Troisième passage, après A2 : la dispersion des mailles affinées passe de 0,25 à 0,14 %, mais la
+reconnaissance recule à 60 sur 72 (29 sur 36 pour les pairs). Cause, trouvée sur les impairs : le
+seuil de détection supposait un signal fait surtout de fond. Avec des pics de 0,8 à 1° de large,
+des raies à 32 % du maximum étaient rejetées. Le fond est maintenant estimé sur la moitié basse du
+signal quand les pics sont larges. L'incertitude minimale affichée sur une mesure propre passe de
+0,05 à 0,10 %, d'après les écarts constatés sur les mesures du protocole 9.
+
+Les échantillons pairs n'ont servi à aucun de ces choix, mais leurs totaux ont été lus au passage
+précédent : le jugement ci-dessous n'est donc plus tout à fait aveugle.
