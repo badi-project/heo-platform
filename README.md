@@ -2,13 +2,61 @@
 
 [![CI](https://github.com/badi-project/heo-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/badi-project/heo-platform/actions/workflows/ci.yml)
 
-Chaîne complète allant de la récolte de littérature à une application de design
-autonome : extraction d'une base de données d'oxydes à haute entropie (HEO) à partir
-de 2 189 notices bibliographiques, stœchiométrie relue dans les formules écrites,
-134 descripteurs compositionnels, classifieur de famille structurale validé par groupes
-chimiques et dans le temps, paramètre de maille calculé à partir des rayons de Shannon
-et validé sur 132 mailles mesurées sourcées, simulation de diffractogramme de poudre, et
-criblage de 740 853 compositions.
+Un **oxyde à haute entropie** (HEO) mélange au moins cinq métaux dans un même cristal. Les
+combinaisons se comptent par centaines de milliers, et la structure obtenue décide en grande partie
+des usages possibles. Ce projet aide à choisir **lesquelles valent la peine d'être synthétisées**.
+
+On saisit une formule, par exemple `(FeCoNiCrMn)3O4`. La page répond avec :
+
+- la **famille structurale** probable (spinelle, pérovskite, rocksalt, fluorine, pyrochlore,
+  lamellaire), sa probabilité, et un avertissement si la composition sort du domaine connu ;
+- la **maille** et la **densité** attendues, avec leur incertitude ;
+- le **diffractogramme** simulé, à comparer directement à une mesure de laboratoire ;
+- les compositions publiées les plus proches.
+
+Tout tient dans un fichier, [`app/heo_designer.html`](app/heo_designer.html), qui fonctionne sans
+installation ni connexion.
+
+## Comment ça marche
+
+1. **Une base de données** : 1 043 échantillons de 859 publications, dont la composition est relue dans
+   la formule écrite par les auteurs.
+2. **Un modèle** : 134 descripteurs de la composition (rayons, charges, électronégativités...)
+   entraînent des arbres de décision à reconnaître la famille.
+3. **De la physique** : la maille vient des rayons de Shannon ou d'un potentiel atomique (CHGNet), et
+   une règle publiée sur les rayons donne un second avis entre fluorine et pyrochlore.
+4. **Un criblage** : 740 853 compositions examinées, pour proposer des essais.
+5. **Des contrôles** : les critères de réussite sont écrits avant chaque calcul, dans
+   [`docs/protocoles/`](docs/protocoles), et les échecs sont publiés comme les succès.
+
+## Ce que ça vaut vraiment
+
+| Question | Réponse mesurée |
+|---|---|
+| Quelle famille, pour une composition jamais vue ? | juste **78,6 %** du temps sur 98 compositions publiées [68,2-88,7] ; 92,4 % en validation interne |
+| Où se trompe-t-il ? | surtout entre fluorine et pyrochlore ; 54 réponses justes sur 55 pour les autres familles |
+| La maille prédite est-elle bonne ? | écart moyen de 0,54 % sur 72 oxydes (Y,Sm,La,Ce,Pr)Oₓ mesurés |
+| Sait-il lire une vraie mesure de DRX ? | fluorine reconnue sur ces 72 oxydes ; maille affinée à 0,16 % près (0,10 % visé, non atteint) |
+| Prédit-il une activité catalytique ? | **non**, et il ne prétend pas le faire |
+
+## Nouveautés (décembre 2026)
+
+- **Premier test sur des compositions jamais vues.** Il ramène le score de 92,4 à 78,6 %, et montre où
+  le modèle se trompe ([protocole 11](docs/protocoles/11_test_externe.md)).
+- **Pyrochlores relus à la source.** Sept des 22 étiquettes douteuses étaient des fluorines. Corrigées,
+  elles portent le score à **87,8 %** dans un modèle réentraîné, pas encore publié : la version en ligne
+  reste gelée pour un [test aveugle en 2028](docs/protocoles/07_test_aveugle.md)
+  ([protocole 13](docs/protocoles/13_relecture_pyrochlores.md)).
+- **Règle des rayons** affichée en second avis entre fluorine et pyrochlore
+  ([protocole 12](docs/protocoles/12_regle_rayons.md)).
+- **Vrais diffractogrammes** : 35 mesures d'oxydes simples et 72 d'oxydes à haute entropie. Les pics
+  larges, le décalage de hauteur et les longueurs d'onde de synchrotron sont maintenant pris en charge
+  ([protocole 9](docs/protocoles/09_drx_reelle.md), [protocole 10](docs/protocoles/10_heo_mesures.md)).
+- **Page lisible sur téléphone.**
+
+À savoir : les étiquettes ajoutées ou relues l'ont été par un modèle de langue, souvent sur le seul
+résumé des articles. Elles attendent la validation d'un chimiste. Le détail est dans le
+[journal des modifications](CHANGELOG.md) et les [limites](#limites-à-lire-avant-usage).
 
 ## Choisir les prochains essais
 
@@ -30,7 +78,7 @@ python tools/discover.py --check
 python tools/discover.py --target 2.1 --out essai_01
 ```
 
-## Résultats principaux (v1.2)
+## Résultats détaillés (v1.2)
 
 | Sortie | Statut | Performance mesurée |
 |---|---|---|

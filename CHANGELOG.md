@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié — présentation du projet
+
+- `README.md` : ouverture réécrite pour un lecteur qui découvre le projet (à quoi il sert, comment il
+  marche, ce qu'il vaut, nouveautés). Texte « Méthode » de la page complété.
+
 ### Ajouté — pyrochlores relus à la source (protocole 13)
 
 - `QC/relecture_pyrochlores.csv` : 38 pyrochlores et 9 fluorines relus dans les articles, une source
