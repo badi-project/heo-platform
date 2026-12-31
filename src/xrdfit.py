@@ -29,6 +29,19 @@ RADIATION = {
     "Mo": (0.70930, 0.71359, 0.63229), "Cr": (2.28970, 2.29361, 2.08487),
     "Fe": (1.93604, 1.93998, 1.75661),
 }
+
+
+def radiation_lines(radiation):
+    """(K-alpha1, K-alpha2, K-beta) of a tube named in RADIATION; a number is the wavelength
+    in angstrom of a monochromatic beam (synchrotron), without satellite lines."""
+    if radiation in RADIATION:
+        return RADIATION[radiation]
+    lam = float(radiation)
+    if not 0.1 <= lam <= 5:
+        raise ValueError(f"longueur d'onde hors de 0,1 à 5 Å : {radiation}")
+    return (lam, lam, lam)
+
+
 # widths and tolerances in degrees 2-theta; window and grid_step relative to a
 XFIT = {"smooth": 0.04, "background": 1.2, "isolate": 0.08, "n_sigma": 6, "min_rel": 0.02,
         "window": 0.06, "grid_step": 0.0005, "tol_search": 0.25, "tol_assign": 0.20,
@@ -165,7 +178,7 @@ def find_peaks(tt, counts, radiation="Cu"):
     """Peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed
     when the data carry it, then the peak search.
     Returns {"peaks": [{"tt", "h"}], "net", "noise", "max", "asym", "stripped"}."""
-    rad = RADIATION[radiation]
+    rad = radiation_lines(radiation)
     n = len(tt)
     step = (tt[n - 1] - tt[0]) / (n - 1)
     ws = max(1, _round(XFIT["smooth"] / step))
@@ -269,7 +282,7 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
     ``a0`` is the starting value (the prediction); the search explores a0 x (1 +/- window).
     Returns None when the prototype has no cubic model, a dictionary otherwise — with
     ``a`` None when fewer than two reflections could be matched."""
-    rad = RADIATION[radiation]
+    rad = radiation_lines(radiation)
     lam = rad[0]
     peaks = found["peaks"]
     if not peaks or not a0 or proto not in P.xrd["prototypes"]:
@@ -470,7 +483,7 @@ def synthetic_pattern(P, proto, frac, a, radiation="Cu", zero=0.0, fwhm=0.15, st
     K-alpha2 lines, pseudo-Voigt width, zero shift, decaying background, counting noise
     from a fixed-seed generator, and optional foreign lines ``extra`` = [(2-theta, I)].
     The refinement is judged on how well it gives ``a`` back."""
-    rad = RADIATION[radiation]
+    rad = radiation_lines(radiation)
     sticks = []
     for p in P.simulate_pattern(proto, frac, a, 100, rad[0]):
         sticks.append({"two_theta": p["two_theta"] + zero, "intensity": p["intensity"]})

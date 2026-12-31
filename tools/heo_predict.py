@@ -206,7 +206,7 @@ def main(argv=None):
     ap.add_argument("--measured", metavar="FICHIER",
                     help="diffractogramme mesuré (2θ, intensité) à indexer sur les prototypes "
                          "cubiques ; affine la maille")
-    ap.add_argument("--radiation", default="Cu", choices=sorted(xrdfit.RADIATION),
+    ap.add_argument("--radiation", default="Cu", metavar="{" + ",".join(sorted(xrdfit.RADIATION)) + ",longueur d'onde en Å}",
                     help="rayonnement de la mesure (défaut : Cu)")
     ap.add_argument("--no-zero", action="store_true",
                     help="ne pas ajuster le décalage de zéro de la mesure")

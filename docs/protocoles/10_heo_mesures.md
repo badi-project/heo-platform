@@ -34,3 +34,13 @@ maille publiée. Ces deux échantillons ne servent à rien d'autre.
 4. **Maille affinée** par `src/xrdfit.py` : écart absolu médian d'au plus 0,10 % à la maille
    publiée, et au plus 0,25 % dans 95 % des cas.
 5. **Incertitude affichée** supérieure à l'écart réel dans au moins 90 % des cas.
+
+## Amendement A1 — 31 décembre 2026, après le premier passage
+
+Critères 1 et 2 atteints. Critères 3 à 5 : aucun diffractogramme indexé, car aucune des cinq
+longueurs d'onde de laboratoire ne convient. Les raies de CeO2 et PrOx donnent environ 1,21 Å :
+un rayonnement synchrotron, que l'outil ne savait pas traiter.
+
+**Correction.** La longueur d'onde peut maintenant être donnée librement, sans raie Kα2. Ici elle
+est ajustée, avec un décalage de zéro par échantillon, sur les seuls nos 4 et 5 et leurs mailles
+publiées. Critères et seuils inchangés, écrits avant ce second passage.

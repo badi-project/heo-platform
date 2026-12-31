@@ -1218,6 +1218,15 @@ function findPeaks(tt, I, rad) {
 const ttOf = (a, q2, lam) => { const st = lam * Math.sqrt(q2) / (2 * a);
   return st < 1 ? 2 * Math.asin(st) * DEG : NaN; };
 
+/* lines of a tube named in RADIATION; a number is the wavelength in angstrom of a
+   monochromatic beam (synchrotron), without satellite lines */
+function radiationLines(radiation) {
+  if (Object.prototype.hasOwnProperty.call(RADIATION, radiation)) return RADIATION[radiation];
+  const lam = Number(radiation);
+  if (!(lam >= 0.1 && lam <= 5)) throw new Error("longueur d'onde hors de 0,1 à 5 Å : " + radiation);
+  return [lam, lam, lam];
+}
+
 /* verdict on a fit: "main" explains the pattern, "mixture" is present among other phases
    (every strong reflection there, on a common cell and a plausible shift) */
 const CLAIM = { score: 0.5, minStrong: 4, rms: 0.02, shift: 0.5 };
@@ -1276,7 +1285,7 @@ function fitLattice(peaks, refl, pairs, a, lam, withZero, mode) {
 /* index the measured peaks on one prototype and refine its lattice parameter.
    a0 is the starting value (the prediction); the search explores a0 x (1 +/- window). */
 function refineLattice(found, proto, frac, a0, opt) {
-  const o = opt || {}, rad = RADIATION[o.radiation || "Cu"], lam = rad[0];
+  const o = opt || {}, rad = radiationLines(o.radiation || "Cu"), lam = rad[0];
   const peaks = found.peaks;
   if (!peaks.length || !a0 || !XRD.prototypes[proto]) return null;
   const lo = o.ttMin, hi = o.ttMax;
@@ -1364,7 +1373,7 @@ function refineLattice(found, proto, frac, a0, opt) {
 /* the same measured pattern indexed on every cubic prototype, best explanation first:
    each one starts from the lattice parameter the platform predicts for it */
 function compareMeasured(tt, I, frac, opt) {
-  const found = findPeaks(tt, I, RADIATION[(opt || {}).radiation || "Cu"]);
+  const found = findPeaks(tt, I, radiationLines((opt || {}).radiation || "Cu"));
   found.snr = found.noise > 0 ? found.max / found.noise : Infinity;
   found.quality = found.snr >= XFIT.snrClean ? "clean" : found.snr >= XFIT.snrMin ? "noisy" : "below";
   const acc = found.quality === "clean" ? XFIT.accClean : XFIT.accNoisy;

@@ -87,29 +87,46 @@ def pct(v, q):
     return s[i] + (pos - i) * (s[min(i + 1, len(s) - 1)] - s[i])
 
 
-def find_radiation(P, S, X):
-    best = {}
-    for rad in xrdfit.RADIATION:
-        errs = []
+def calibrate_wavelength(S, X):
+    """Wavelength that puts the first five fluorite lines of CeO2 and PrOx, at their published
+    cells, on the measured peaks, with one zero shift per sample (amendment A1)."""
+    peaks = {n: [p["tt"] for p in xrdfit.find_peaks(*X[n], 1.0)["peaks"]] for n in CALIBRATION}
+
+    def residues(lam, n):
+        out = []
+        for q2 in (3, 4, 8, 11, 12):
+            t = xrdfit.tt_of(S[n][2], q2, lam)
+            if not math.isnan(t):
+                out.append(min((p - t for p in peaks[n]), key=abs))
+        return out
+
+    def coarse(lam):
+        return sum(min(abs(d), 1.0) for n in CALIBRATION for d in residues(lam, n)
+                   ) + sum(5 - len(residues(lam, n)) for n in CALIBRATION)
+
+    def fine(lam):
+        total = 0.0
         for n in CALIBRATION:
-            frac, _sg, a = S[n]
-            _f, fits = xrdfit.compare_measured(P, *X[n], frac, rad)
-            f = next((x for x in fits if x["proto"] == "fluorite"), None)
-            errs.append(abs(f["a"] / a - 1) if f and f["a"] else 1.0)
-        best[rad] = max(errs)
-    return min(best, key=best.get), best
+            r = residues(lam, n)
+            m = sum(r) / len(r)
+            total += sum((d - m) ** 2 for d in r)
+        return total
+    lam = min((0.4 + 0.002 * i for i in range(1051)), key=coarse)
+    for step in (1e-3, 1e-4, 1e-5):
+        lam = min((lam + step * i for i in range(-12, 13)), key=fine)
+    lam = round(lam, 5)
+    return lam, math.sqrt(fine(lam) / (5 * len(CALIBRATION) - 2 - 1))
 
 
 def build():
     P, S, X = predict.Predictor(), samples(), patterns()
     kept = [n for n in sorted(S) if n >= 31 and n not in EXCLUDED and len(S[n][0]) == 5
             and S[n][1] and S[n][2]]
-    rad, cal = find_radiation(P, S, X)
+    rad, rms = calibrate_wavelength(S, X)
     L = ["Vrais oxydes a haute entropie (Y,Sm,La,Ce,Pr)Ox : maille predite et diffractogrammes mesures",
          "protocole et criteres : docs/protocoles/10_heo_mesures.md ; donnees : data/reference/kit2021/",
          "", f"echantillons retenus : {len(kept)} ({sum(S[n][1] == 'Ia-3' for n in kept)} en Ia-3, maille divisee par deux)",
-         "longueur d'onde, ecart maximal sur CeO2 et PrOx : "
-         + ", ".join(f"{k} {100 * v:.2f} %" for k, v in cal.items()) + f" -> {rad}", "",
+         f"longueur d'onde ajustee sur CeO2 et PrOx : {rad:.5f} A (residu {rms:.3f} deg en 2 theta)", "",
          "   no  Ce    La    Pr    Sm    Y     groupe  a publiee  a predite  ecart    a affinee  ecart    +/-aff.  1er        annonce"]
     pred, meas, ep, ex, first, covered = [], [], [], [], [], []
     for n in kept:
