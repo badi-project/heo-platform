@@ -1003,6 +1003,27 @@ function normalizeFractions(amounts) {
   for (const e of els) frac[e] = amounts[e] / tot;
   return frac;
 }
+/* fluorite or pyrochlore, second opinion: mirror of src/radius_rule.py. An ordered
+   pyrochlore is an A2B2O7 (mean charges of the two sites adding up to 7) whose A cations are
+   large enough, r(A, VIII) / r(B, VI) >= 1.46; anything else is a fluorite. */
+const RRULE = { threshold: 1.46, charge: 7.0, tol: 0.1, valence: {"Li": 1, "Na": 1, "K": 1, "Ag": 1, "Mg": 2, "Ca": 2, "Sr": 2, "Ba": 2, "Pb": 2, "Zn": 2, "Co": 2, "Ni": 2, "Cu": 2, "Mn": 3, "Fe": 3, "Cr": 3, "Al": 3, "Ga": 3, "In": 3, "Ti": 4, "Zr": 4, "Hf": 4, "Sn": 4, "Ge": 4, "Si": 4, "Te": 4, "Nb": 5, "Ta": 5, "Sb": 5, "V": 5, "Mo": 6, "W": 6, "U": 4, "Th": 4, "Ru": 4, "Ir": 4} };
+function ruleValence(e, site) {
+  if (e === "Ce") return site === "A" ? 3 : 4;
+  return Object.prototype.hasOwnProperty.call(RRULE.valence, e) ? RRULE.valence[e] : 3;
+}
+function radiusRule(family, frac) {
+  if (family !== "fluorite" && family !== "pyrochlore") return null;
+  const [A, B] = abSplit(frac), mean = (site, name, value) => nsum(Object.keys(site).sort()
+    .map(e => site[e] * value(e, ruleValence(e, name))));
+  for (const [site, name, cn] of [[A, "A", 8], [B, "B", 6]])
+    for (const e of Object.keys(site)) if (ionicRadius(e, ruleValence(e, name), cn)[0] === null) return null;
+  const rb = mean(B, "B", (e, z) => ionicRadius(e, z, 6)[0]);
+  if (!(rb > 0)) return null;
+  const ratio = mean(A, "A", (e, z) => ionicRadius(e, z, 8)[0]) / rb;
+  const charge = mean(A, "A", (e, z) => z) + mean(B, "B", (e, z) => z);
+  return { ratio, family: ratio >= RRULE.threshold && Math.abs(charge - RRULE.charge) <= RRULE.tol
+    ? "pyrochlore" : "fluorite" };
+}
 function predictionWarnings(r) {
   const w = (r.aNotes || []).filter(t => t.startsWith("cation volumineux")),
     n = Object.keys(r.frac).length;
@@ -1012,6 +1033,10 @@ function predictionWarnings(r) {
     w.push(`${n} cations : le modèle est entraîné sur ${TRAINED_MIN_CATIONS} cations ou plus`);
   if (r.order[0].p - r.order[1].p < 0.25)
     w.push(`prédiction peu tranchée entre ${r.top} et ${r.order[1].c}`);
+  const rule = radiusRule(r.top, r.frac);
+  if (rule && rule.family !== r.top)
+    w.push(`règle des rayons : plutôt ${rule.family} (rA/rB = ${pyFixed(rule.ratio, 3)}) ; entre ces `
+      + "deux familles, elle est plus fiable que le modèle");
   return w;
 }
 

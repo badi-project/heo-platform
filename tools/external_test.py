@@ -13,6 +13,7 @@ Requires numpy and scikit-learn (requirements-train.txt).
 import csv
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -191,11 +192,19 @@ def build():
     return "\n".join(L) + "\n", json.dumps(out, indent=1, ensure_ascii=False) + "\n"
 
 
+def same(a, b, tol=0.005):
+    """Same report, numbers within tol: the logistic solver moves the third decimal of a loss
+    with the number of threads."""
+    number = r"[-+]?\d+\.\d+"
+    x, y = (list(map(float, re.findall(number, t))) for t in (a, b))
+    return (re.sub(r"\s+", " ", re.sub(number, "#", a)) == re.sub(r"\s+", " ", re.sub(number, "#", b))
+            and all(abs(u - v) <= tol + 1e-9 for u, v in zip(x, y)))
+
+
 def main(check=False):
     report, summary = build()
     if check:
-        ok = all(os.path.exists(p) and open(p, encoding="utf-8").read() == t
-                 for p, t in ((REPORT, report),))
+        ok = os.path.exists(REPORT) and same(open(REPORT, encoding="utf-8").read(), report)
         print("QC/external_test.txt is up to date" if ok else "not up to date: run tools/external_test.py")
         return 0 if ok else 1
     for p, t in ((REPORT, report), (SUMMARY, summary)):

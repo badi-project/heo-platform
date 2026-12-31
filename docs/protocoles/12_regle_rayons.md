@@ -56,3 +56,11 @@ base, de X et de Z. L'effet sur la base **B** n'a pas été calculé avec cette 
 3. **X + Z + W** réunis : amélioration, intervalle apparié à 95 % excluant zéro.
 
 La règle est intégrée si les trois sont atteints.
+
+## Résultat de l'amendement A1, 31 décembre 2026
+
+Critères 2 et 3 atteints, critère 1 manqué : sur W, 0,24 → 0,43, loin des 0,80 demandés. **La règle
+n'est donc pas intégrée à la décision.** Les douze erreurs sur W viennent toutes du classifieur, qui
+choisit une troisième famille (pyrochlores au bismuth ou au plomb, presque absents de la base) ;
+la règle ne s'y applique pas. Là où elle s'applique (84 compositions des trois jeux), elle a raison
+77 fois, le modèle seul 47 fois. Elle est affichée comme second avis, à côté de la prédiction.

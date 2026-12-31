@@ -4,6 +4,23 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté — test sur des compositions jamais vues (protocoles 10 à 12)
+
+- `data/external/` : 161 compositions publiées, absentes de la base, en trois jeux étiquetés avant
+  toute prédiction. Exactitude externe du modèle publié : 78,6 % [68,2-88,7], contre 92,4 % en
+  validation croisée.
+- `src/radius_rule.py` : règle des rayons fluorine / pyrochlore, affichée en second avis dans la page,
+  la ligne de commande et les exports. Le modèle n'est pas modifié.
+- `data/reference/kit2021/` : 106 échantillons (Y,Sm,La,Ce,Pr)Ox mesurés (licence MIT), première
+  validation de la maille prédite et de l'indexation sur de vrais oxydes à haute entropie.
+- Longueur d'onde libre (synchrotron) dans la page et la ligne de commande (`--radiation 1.2068`).
+
+### Corrigé — pics larges
+
+- Le sommet d'un pic était lu sur trois points et le fond supposé majoritaire : les motifs à pics
+  larges étaient mal positionnés, ou leurs raies perdues. Fluorine reconnue sur 72 vrais oxydes :
+  0 → 72. Incertitude minimale affichée sur une mesure propre : 0,05 → 0,10 %.
+
 ### Ajouté — indexation jugée sur des diffractogrammes mesurés (protocole 9)
 
 - `data/reference/xrd_real/` : 35 mesures publiées par des tiers (licence MIT) ;

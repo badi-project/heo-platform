@@ -183,6 +183,14 @@ function render(){
     `<div class="warnbox">Cette composition est à ${fmt(r.adDistance,2)} unités du jeu d'entraînement
      (seuil ${fmt(AD.threshold,2)}). Aucun système comparable n'a été publié : le modèle extrapole et
      la probabilité affichée n'a pas de valeur. Traitez-la comme une absence de prédiction.</div>`;
+  /* fluorite or pyrochlore: the classifier often confuses them, the radius rule seldom does */
+  const rule = radiusRule(r.top, r.frac);
+  if (rule) $("dombox").innerHTML += rule.family !== r.top
+    ? `<div class="warnbox">Fluorine ou pyrochlore ? Le modèle dit ${PROTO_FR[r.top]}, mais la règle des rayons
+       (r<sub>A</sub>/r<sub>B</sub> = ${fmt(rule.ratio,2)}, seuil 1,46 pour un A₂B₂O₇) dit <b>${PROTO_FR[rule.family]}</b>.
+       Sur 84 compositions jamais vues, la règle avait raison 77 fois, le modèle 47 : fiez-vous plutôt à elle.</div>`
+    : `<div class="note" style="margin:0 0 10px">Fluorine ou pyrochlore : la règle des rayons
+       (r<sub>A</sub>/r<sub>B</sub> = ${fmt(rule.ratio,2)}, seuil 1,46 pour un A₂B₂O₇) confirme ${PROTO_FR[r.top]}.</div>`;
 
   const key=els.slice().sort().join("-");
   const known=DBSET[key];

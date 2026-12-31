@@ -48,3 +48,11 @@ B, C, D qui a la plus faible log-vraisemblance négative en validation croisée 
 
 Les résultats sont donnés par famille. Tout critère manqué est publié tel quel. Le modèle gelé
 du protocole 7 (test aveugle de 2028) n'est pas modifié.
+
+## Résultat, 31 décembre 2026
+
+Critères 1, 3a et 4 manqués ; 2 et 3b atteints. Le modèle publié donne 78,6 % [68,2-88,7] : les
+92,4 % de la validation croisée ne se retrouvent pas sur ces compositions. Le modèle D (moyenne)
+n'est pas proposé, faute de gain démontré en validation croisée. Les ensembles à 90 % se réduisent
+presque toujours à une seule famille et n'ont pas la couverture promise : la base et les nouvelles
+publications ne sont pas échangeables. Ils ne sont pas affichés.

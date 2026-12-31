@@ -76,3 +76,6 @@ signal quand les pics sont larges. L'incertitude minimale affichée sur une mesu
 
 Les échantillons pairs n'ont servi à aucun de ces choix, mais leurs totaux ont été lus au passage
 précédent : le jugement ci-dessous n'est donc plus tout à fait aveugle.
+
+**Résultat après A3.** Pairs : fluorine 36 / 36, écart médian 0,16 %, 95e centile 0,57 %, incertitude
+couvrante 25 / 36. Critères 1, 2 et 3 atteints ; 4 et 5 manqués.
