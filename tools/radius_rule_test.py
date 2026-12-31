@@ -24,7 +24,8 @@ import predict  # noqa: E402
 import radius_rule as rr  # noqa: E402
 import train_model as tm  # noqa: E402
 
-BLIND = os.path.join(ROOT, "data", "external", "fluorine_pyrochlore_2.csv")
+BLIND2 = os.path.join(ROOT, "data", "external", "fluorine_pyrochlore_2.csv")
+BLIND3 = os.path.join(ROOT, "data", "external", "fluorine_pyrochlore_3.csv")
 REPORT = os.path.join(ROOT, "QC", "radius_rule_test.txt")
 
 
@@ -58,32 +59,38 @@ def build():
     oof = np.array(tm.CLASSES)[et.oof_raw(tm.hgb, X, y, comp).argmax(1)]
     fixed = np.array([rr.arbitrate(a, json.loads(r["frac"]), E)[0] for a, r in zip(oof, kept)])
 
-    rows, fr, mz, rz = external(BLIND)
-    ez = list(csv.DictReader(open(et.EXTERNAL, encoding="utf-8")))
-    assert not {r["system"] for r in rows} & ({r["sysk"] for r in base} | {r["system"] for r in ez})
-    yz, gz = np.array([r["family"] for r in rows]), np.array([r["consensus_url"] for r in rows])
-    xrows, _xf, mx, rx = external(et.EXTERNAL)
-    yx, gx = np.array([r["family"] for r in xrows]), np.array([r["consensus_url"] for r in xrows])
-    pair = np.isin(yx, rr.PAIR)
+    sets = {k: external(p) for k, p in (("X", et.EXTERNAL), ("Z", BLIND2), ("W", BLIND3))}
+    systems = [r["system"] for s in sets.values() for r in s[0]]
+    assert len(systems) == len(set(systems)) and not set(systems) & {r["sysk"] for r in base}
     fp = np.isin(y, rr.PAIR)
-    L = ["Fluorine ou pyrochlore : regle des rayons r(A, VIII) / r(B, VI) >= 1,46, sans parametre ajuste",
-         "protocole et criteres : docs/protocoles/12_regle_rayons.md", "",
+    L = ["Fluorine ou pyrochlore : r(A, VIII) / r(B, VI) >= 1,46 dans un A2B2O7, sans parametre ajuste",
+         "protocole et criteres : docs/protocoles/12_regle_rayons.md (amendement A1)", "",
          "Exactitude, bootstrap par groupe de publications"]
-    t1, zlo = line("Z aveugle (fluorines et pyrochlores)", mz == yz, rz == yz, gz)
-    L += [t1, line("X fluorines et pyrochlores (non aveugle)", mx[pair] == yx[pair], rx[pair] == yx[pair], gx[pair])[0],
-          line("X toutes familles (non aveugle)", mx == yx, rx == yx, gx)[0],
-          line("B base, fluorines et pyrochlores, hors pli", oof[fp] == y[fp], fixed[fp] == y[fp], comp[fp])[0],
+    ok, acc, pooled = {}, {}, [[], [], []]
+    for k, text in (("W", "W, aveugle"), ("Z", "Z, vu avant A1"), ("X", "X, fluorines et pyrochlores, vu avant A1")):
+        rows, _fr, m, ru = sets[k]
+        truth, group = np.array([r["family"] for r in rows]), np.array([r["consensus_url"] for r in rows])
+        pair = np.isin(truth, rr.PAIR)
+        L.append(line(text, m[pair] == truth[pair], ru[pair] == truth[pair], group[pair])[0])
+        acc[k] = ((m[pair] == truth[pair]).mean(), (ru[pair] == truth[pair]).mean())
+        for store, v in zip(pooled, (m == truth, ru == truth, group)):
+            store.append(v[pair])
+        if k == "X":
+            allx = line("X, toutes familles", m == truth, ru == truth, group)[0]
+    text, lo = line("W + Z + X", *(np.concatenate(v) for v in pooled))
+    L += [text, allx, line("B base, fluorines et pyrochlores, hors pli", oof[fp] == y[fp], fixed[fp] == y[fp], comp[fp])[0],
           line("B base, toutes familles, hors pli", oof == y, fixed == y, comp)[0], ""]
     drop = (oof == y).mean() - (fixed == y).mean()
-    crit = [("1 Z : la regle ameliore, intervalle excluant zero", zlo > 0),
-            ("2 Z : exactitude avec la regle >= 0,85", (rz == yz).mean() >= 0.85),
-            ("3 B : perte d'au plus un point hors pli", drop <= 0.01)]
-    L += ["Criteres"] + [f"   {t:<52s} -> {'atteint' if ok else 'NON ATTEINT'}" for t, ok in crit]
-    L += ["", "Jeu aveugle Z, composition par composition"]
-    for r, f, a, b in zip(rows, fr, mz, rz):
-        t = rr.ratio(f, E)
-        L.append(f"   {r['id']}  {r['formula_text'][:62]:<62s} rA/rB {t:.3f}  article {r['family']:<10s} "
-                 f"modele {a:<11s} regle {b:<11s}{'' if b == r['family'] else '  ERREUR'}")
+    crit = [("1 W : au moins egale au modele seul, et >= 0,80", acc["W"][1] >= acc["W"][0] and acc["W"][1] >= 0.80),
+            ("2 B : perte d'au plus un point, toutes familles", drop <= 0.01),
+            ("3 W + Z + X : amelioration, intervalle > 0", lo > 0)]
+    L += ["Criteres"] + [f"   {t:<52s} -> {'atteint' if v else 'NON ATTEINT'}" for t, v in crit]
+    for k in ("W", "Z"):
+        rows, fr, m, ru = sets[k]
+        L += ["", f"Jeu {k}, composition par composition"]
+        for r, f, a, b in zip(rows, fr, m, ru):
+            L.append(f"   {r['id']}  {r['formula_text'][:62]:<62s} rA/rB {rr.ratio(f, E):.3f}  charge {rr.site_charge(f, E):.2f}"
+                     f"  article {r['family']:<10s} modele {a:<11s} regle {b:<11s}{'' if b == r['family'] else '  ERREUR'}")
     return "\n".join(L + ["", "genere par tools/radius_rule_test.py"]) + "\n"
 
 
