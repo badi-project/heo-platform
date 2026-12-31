@@ -1,0 +1,66 @@
+Test externe : compositions publiees dont le systeme cationique est absent de la base
+protocole et criteres : docs/protocoles/11_test_externe.md ; donnees : data/external/heo_externe.csv
+
+98 compositions de 62 articles : spinel 12, perovskite 38, rocksalt 1, fluorite 27, pyrochlore 16, layered 4
+dans le domaine d'applicabilite : 79
+
+                                    validation croisee (20 plis, systeme + publication)      jeu externe
+   modele                           exactitude  log-perte                                   exactitude [IC 95 %]     log-perte
+   A modele publie (arbres boostes)    0.924       0.279                                       0.786 [0.682-0.887]      0.537
+   B regression logistique             0.901       0.377                                       0.796 [0.680-0.899]      0.678
+   C extra-trees                       0.927       0.274                                       0.827 [0.728-0.920]      0.344
+   D moyenne A + B + C                 0.925       0.264                                       0.837 [0.738-0.927]      0.404
+     systeme publie le plus proche                                                                 0.684
+     arbres, presence des cations seule                                                            0.776
+
+Par famille (exactitude de A, B, C, D sur le jeu externe)
+   spinel      n = 12   1.00   0.92   1.00   1.00
+   perovskite  n = 38   0.97   0.89   0.97   0.97
+   rocksalt    n =  1   1.00   1.00   1.00   1.00
+   fluorite    n = 27   0.56   0.78   0.67   0.70
+   pyrochlore  n = 16   0.50   0.44   0.56   0.56
+   layered     n =  4   1.00   1.00   1.00   1.00
+
+Confusions du modele publie (vrai -> predit)
+   fluorite -> pyrochlore : 12
+   pyrochlore -> fluorite : 5
+   pyrochlore -> perovskite : 3
+   perovskite -> fluorite : 1
+   exactitude dans le domaine 0.810 (n = 79), hors du domaine 0.684 (n = 19)
+
+Ensembles garantis a 90% (prediction conforme, seuil lu sur les plis de la base)
+   modele   couverture externe   taille moyenne   ensembles d'une seule famille (exactitude)
+   A        0.786                1.00             98 / 98 (0.786)
+   D        0.837                1.00             98 / 98 (0.837)
+
+Criteres
+   1 le chiffre annonce (92.4 %) est dans l'intervalle externe                                        -> NON ATTEINT
+   2 A bat le systeme le plus proche : +0.102 [+0.009 ; +0.209]                                       -> atteint
+   3a candidat D, log-perte en validation croisee : gain +0.015 [-0.015 ; +0.072]                     -> NON ATTEINT
+   3b candidat D, log-perte externe : gain +0.133 [+0.009 ; +0.265]                                   -> atteint
+   4 ensembles garantis de A, couverture externe >= 90%                                               -> NON ATTEINT
+
+Erreurs du modele publie
+   X005  (La0.2Nd0.2Sm0.2Eu0.2Gd0.2)2Ce2O7                          fluorite    predit pyrochlore  p = 0.61
+   X011  (La0.28Y0.28Ce0.18Zr0.18W0.08)O2                           fluorite    predit pyrochlore  p = 0.53  hors domaine
+   X012  (La0.3Y0.3Ce0.2Nb0.1Ta0.1)O2                               fluorite    predit pyrochlore  p = 0.61
+   X013  (Yb0.52Ce0.12Zr0.12Sn0.12Nb0.12)O2                         fluorite    predit pyrochlore  p = 0.65  hors domaine
+   X020  (Sc0.2Er0.2Tm0.2Yb0.2Lu0.2)2Zr2O7                          fluorite    predit pyrochlore  p = 0.55
+   X021  (Sc0.2Y0.2La0.2Ho0.2Yb0.2)2Zr2O7                           fluorite    predit pyrochlore  p = 0.97
+   X022  (Sc0.2Y0.2Tm0.2Yb0.2Lu0.2)2Zr2O7                           fluorite    predit pyrochlore  p = 0.57
+   X024  (Y0.2Sm0.2Eu0.2Er0.2Yb0.2)2Zr2O7                           fluorite    predit pyrochlore  p = 0.95
+   X026  (Ce0.2Nd0.2Sm0.2Eu0.2Yb0.2)2Zr2O7                          pyrochlore  predit fluorite    p = 0.92
+   X029  Bi1.5Zn0.75Mg0.25Nb0.75Ta0.75O7                            pyrochlore  predit perovskite  p = 0.33  hors domaine
+   X030  (La1/7Nd1/7Sm1/7Eu1/7Gd1/7Dy1/7Ho1/7)2Zr2O7                pyrochlore  predit fluorite    p = 0.68
+   X031  (Y0.2Gd0.2Er0.2Yb0.2Lu0.2)2Zr2O7                           pyrochlore  predit fluorite    p = 0.76
+   X034  La0.1Y0.1Yb0.1Gd0.1Ta0.1Hf0.25Zr0.25O1.85                  fluorite    predit pyrochlore  p = 0.76
+   X035  La0.1Y0.1Yb0.1Gd0.1Ta0.1Zr0.5O1.85                         fluorite    predit pyrochlore  p = 0.98
+   X037  Y0.125Yb0.125Gd0.125Ta0.125Zr0.5O1.875                     fluorite    predit pyrochlore  p = 0.55
+   X038  (Dy0.2Nd0.2Sm0.2Eu0.2Yb0.2)2Zr2O7                          pyrochlore  predit fluorite    p = 0.89
+   X045  Li0.66La1.12(Ti0.2Zr0.2Hf0.2Sn0.2Nb0.2)2O7                 pyrochlore  predit perovskite  p = 0.37  hors domaine
+   X046  Li0.66La1.12(Ti0.2Zr0.2Hf0.2Sn0.2Ta0.2)2O7                 pyrochlore  predit perovskite  p = 0.33  hors domaine
+   X074  Li0.25La0.25Nb0.7(Ta0.06Hf0.06Zr0.06Ti0.06W0.06)O3         perovskite  predit fluorite    p = 0.76  hors domaine
+   X081  (La0.2Nd0.2Sm0.2Eu0.2Yb0.2)2Zr2O7                          pyrochlore  predit fluorite    p = 0.78
+   X083  (La0.2Y0.2Ho0.2Er0.2Yb0.2)2Zr2O7                           fluorite    predit pyrochlore  p = 0.99
+
+genere par tools/external_test.py

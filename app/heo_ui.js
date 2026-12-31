@@ -376,12 +376,21 @@ let MEAS = null;      // {name, tt, I} — the file loaded by the user
 let MFIT = null;      // compareMeasured() of that file for the current composition
 let MSEL = null;      // prototype whose indexing is drawn and exported
 const fitOf = proto => MFIT && MFIT.fits.find(f => f.proto === proto);
+/* radiation chosen on the page: a tube, or the wavelength typed for a synchrotron */
+function measuredRadiation(){
+  const v = $("m-rad").value;
+  if (v !== "libre") return v;
+  const lam = parseFloat(String($("m-lam").value).replace(",", "."));
+  return lam >= 0.1 && lam <= 5 ? lam : null;
+}
 function renderMeasured(){
   const has = !!(MEAS && CURRENT);
   $("m-body").className = has ? "" : "hide";
   $("m-clear").disabled = !MEAS;
   if (!has){ MFIT = null; return; }
-  const radiation = $("m-rad").value;
+  const radiation = measuredRadiation();
+  $("m-lam-l").className = $("m-rad").value === "libre" ? "" : "hide";
+  if (radiation === null){ MFIT = null; $("m-verdict").textContent = "Donnez une longueur d'onde entre 0,1 et 5 Å."; return; }
   MFIT = compareMeasured(MEAS.tt, MEAS.I, CURRENT.frac, {radiation, zero: $("m-zero").checked});
   const fits = MFIT.fits.filter(f => f.a), best = fits[0], second = fits[1];
   const mixed = fits.filter(f => f.status === "mixture");
@@ -460,7 +469,7 @@ function drawMeasured(f, radiation){
   for (const v of [0, 50, 100]) ctx.fillText(v, L - 6, py(v) + 4);
   ctx.textAlign = "center"; ctx.fillText("2θ (degrés)", (L + W - R) / 2, H - 6);
   if (f){
-    const col = PROTO_COL[f.proto], lam = RADIATION[radiation][0];
+    const col = PROTO_COL[f.proto], lam = radiationLines(radiation)[0];
     const sticks = simulatePattern(f.proto, CURRENT.frac, f.a, Math.min(x1, 179), lam);
     ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.fillStyle = "#1d2228";
     ctx.font = "10px -apple-system,Segoe UI,Arial"; ctx.textAlign = "center";
@@ -505,10 +514,10 @@ function loadMeasured(name, text){
 function exportIndexing(){
   const f = fitOf(MSEL);
   const rows = f.matches.map(m => ({hkl: m.hkl, two_theta_obs_deg: m.ttObs.toFixed(4), two_theta_calc_deg: m.ttCalc.toFixed(4),
-      delta_deg: m.delta.toFixed(4), d_obs_A: (RADIATION[$("m-rad").value][0] / (2 * Math.sin((m.ttObs - shiftAt(m.ttObs, f.zero, f.shiftMode)) * Math.PI / 360))).toFixed(4),
+      delta_deg: m.delta.toFixed(4), d_obs_A: (radiationLines(measuredRadiation())[0] / (2 * Math.sin((m.ttObs - shiftAt(m.ttObs, f.zero, f.shiftMode)) * Math.PI / 360))).toFixed(4),
       intensity_obs_rel: m.h.toFixed(1), status: "indexed"}))
     .concat(f.unindexed.map(u => ({hkl: "", two_theta_obs_deg: u.tt.toFixed(4), two_theta_calc_deg: "", delta_deg: "",
-      d_obs_A: (RADIATION[$("m-rad").value][0] / (2 * Math.sin((u.tt - shiftAt(u.tt, f.zero, f.shiftMode)) * Math.PI / 360))).toFixed(4),
+      d_obs_A: (radiationLines(measuredRadiation())[0] / (2 * Math.sin((u.tt - shiftAt(u.tt, f.zero, f.shiftMode)) * Math.PI / 360))).toFixed(4),
       intensity_obs_rel: u.h.toFixed(1), status: "unindexed"})))
     .sort((x, y) => parseFloat(x.two_theta_obs_deg) - parseFloat(y.two_theta_obs_deg));
   download(fileStem() + "_indexation_" + f.proto + ".csv",
@@ -625,6 +634,7 @@ $("m-file").onchange=e=>{
 };
 $("m-rad").onchange=renderMeasured;
 $("m-zero").onchange=renderMeasured;
+$("m-lam").oninput=renderMeasured;
 $("m-clear").onclick=()=>{ MEAS = null; renderMeasured(); };
 $("m-csv").onclick=exportIndexing;
 $("m-lab").onclick=exportLabLine;

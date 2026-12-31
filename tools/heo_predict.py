@@ -215,6 +215,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if not args.formulas and not args.csv:
         ap.error("donnez une formule ou --csv FICHIER")
+    try:
+        xrdfit.radiation_lines(args.radiation)
+    except ValueError:
+        ap.error("--radiation : un tube (" + ", ".join(sorted(xrdfit.RADIATION))
+                 + ") ou une longueur d'onde entre 0.1 et 5 (Å)")
     predictor = Predictor()
     if args.csv:
         return batch(predictor, args.csv, args.out, args.column)

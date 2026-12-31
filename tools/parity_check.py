@@ -272,6 +272,12 @@ def measured_cases(P):
         tt, counts = xrdfit.read_pattern(os.path.join(real.DATA, name))
         out.append({"name": name, "tt": tt, "I": counts, "frac": frac, "radiation": "Cu",
                     "zero": True})
+    # broad peaks and a synchrotron wavelength (docs/protocoles/10_heo_mesures.md)
+    import validate_kit2021 as kit
+    samples, patterns = kit.samples(), kit.patterns()
+    for n in range(31, 107, 5):
+        out.append({"name": f"KIT {n}", "tt": patterns[n][0], "I": patterns[n][1],
+                    "frac": samples[n][0], "radiation": 1.2068, "zero": True})
     return out
 
 
