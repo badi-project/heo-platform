@@ -1,0 +1,36 @@
+# Protocole 10 — vrais oxydes à haute entropie : maille prédite et diffractogrammes mesurés
+
+Écrit le 31 décembre 2026. À cette date, la table des compositions a été lue ; aucune
+prédiction n'a été calculée sur ces échantillons et aucun diffractogramme n'a été ouvert
+au-delà de ses premières lignes.
+
+## Données
+
+`data/reference/kit2021/` : 106 échantillons (Y,Sm,La,Ce,Pr)Ox, composition mesurée,
+structure, maille affinée publiée, diffractogramme.
+
+**Échantillons retenus** : les cinq cations présents (nos 31 à 106), une seule phase à 100 %,
+Fm-3m ou Ia-3. Écarté : le no 89, dont la maille et la taille de cristallite sont, au dernier
+chiffre, celles du no 24 (probable erreur de recopie de la source). Pour Ia-3 (bixbyite, une
+surstructure de la fluorine), la maille est divisée par deux.
+
+**Antériorité.** La composition équimolaire de ce système figure déjà dans la validation du
+modèle de maille (`FL11`, autre laboratoire), et la famille fluorine de ce modèle avait été
+corrigée après lecture de résidus. Le test porte donc sur la généralisation à 70 autres
+compositions du même système, pas sur une chimie nouvelle.
+
+**Longueur d'onde.** Non donnée par le dépôt. Elle est choisie parmi Cu, Co, Mo, Cr et Fe
+(`RADIATION`) sur les seuls oxydes simples CeO2 et PrOx (nos 4 et 5) : celle qui retrouve leur
+maille publiée. Ces deux échantillons ne servent à rien d'autre.
+
+## Critères
+
+1. **Maille prédite par la composition seule** : écart absolu moyen à la mesure d'au plus 1 %.
+2. **Sensibilité à la composition** : corrélation de rang entre mailles prédites et mesurées
+   d'au moins 0,70. Référence donnée à côté : l'erreur d'une prédiction constante, égale à la
+   moyenne de la série (elle connaît donc la réponse moyenne ; le modèle, non).
+3. **Diffractogramme** : fluorine classée première et annoncée (principale ou présente dans un
+   mélange) dans au moins 95 % des cas.
+4. **Maille affinée** par `src/xrdfit.py` : écart absolu médian d'au plus 0,10 % à la maille
+   publiée, et au plus 0,25 % dans 95 % des cas.
+5. **Incertitude affichée** supérieure à l'écart réel dans au moins 90 % des cas.
