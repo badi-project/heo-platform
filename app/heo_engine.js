@@ -881,10 +881,11 @@ const FX = (() => {
     if (text === null || text === undefined) return { amounts: {}, flags: ["empty"] };
     let best = null;
     for (const [s, f0] of placeholderVariants(normalize(text))) {
-      const [cat, , f] = parseString(s);
+      const [cat, an, f] = parseString(s);
       const n = Object.values(cat).filter(v => v > 0).length;
       if (best === null || (best[0] < 5 && n > best[0]))
-        best = [n, { amounts: cat, flags: [...new Set([...f, ...f0])].sort() }];
+        best = [n, { amounts: cat, flags: [...new Set([...f, ...f0])].sort(),
+          nonOxide: an.O ? [] : Object.keys(an).filter(a => a !== "H" && an[a] > 0).sort() }];
     }
     return best[1];
   }
@@ -982,15 +983,18 @@ const MIN_CATIONS = 4, TRAINED_MIN_CATIONS = 5;
    across a tree threshold for a few dozen database formulas. */
 function readComposition(text) {
   const t = String(text === null || text === undefined ? "" : text).trim();
-  const raw = FX.cationFractions(t);
+  const raw = FX.cationFractions(t), parsed = FX.parse(t);
   const els = Object.keys(raw).sort();
+  if (els.length && (parsed.nonOxide || []).length)
+    return { error: "pas un oxyde : " + parsed.nonOxide.join(", ")
+      + " sans oxygène dans la formule ; le modèle ne connaît que des oxydes" };
   const unknown = els.filter(e => !Object.prototype.hasOwnProperty.call(ELEM, e));
   if (unknown.length) return { error: "cation sans propriétés tabulées : " + unknown.join(", ") };
   if (els.length < 2)
     return { error: "formule non lue : écrivez-la comme dans un article, par exemple La(CrMnFeCoNi)O3" };
   if (els.length < MIN_CATIONS)
     return { error: `${els.length} cations lus (${els.join(", ")}) : il en faut au moins ${MIN_CATIONS}` };
-  return { text: t, frac: normalizeFractions(raw), flags: FX.parse(t).flags };
+  return { text: t, frac: normalizeFractions(raw), flags: parsed.flags };
 }
 function normalizeFractions(amounts) {
   const els = Object.keys(amounts).filter(e => amounts[e] > 0).sort();
@@ -998,6 +1002,27 @@ function normalizeFractions(amounts) {
   const frac = {};
   for (const e of els) frac[e] = amounts[e] / tot;
   return frac;
+}
+/* fluorite or pyrochlore, second opinion: mirror of src/radius_rule.py. An ordered
+   pyrochlore is an A2B2O7 (mean charges of the two sites adding up to 7) whose A cations are
+   large enough, r(A, VIII) / r(B, VI) >= 1.46; anything else is a fluorite. */
+const RRULE = { threshold: 1.46, charge: 7.0, tol: 0.1, valence: {"Li": 1, "Na": 1, "K": 1, "Ag": 1, "Mg": 2, "Ca": 2, "Sr": 2, "Ba": 2, "Pb": 2, "Zn": 2, "Co": 2, "Ni": 2, "Cu": 2, "Mn": 3, "Fe": 3, "Cr": 3, "Al": 3, "Ga": 3, "In": 3, "Ti": 4, "Zr": 4, "Hf": 4, "Sn": 4, "Ge": 4, "Si": 4, "Te": 4, "Nb": 5, "Ta": 5, "Sb": 5, "V": 5, "Mo": 6, "W": 6, "U": 4, "Th": 4, "Ru": 4, "Ir": 4} };
+function ruleValence(e, site) {
+  if (e === "Ce") return site === "A" ? 3 : 4;
+  return Object.prototype.hasOwnProperty.call(RRULE.valence, e) ? RRULE.valence[e] : 3;
+}
+function radiusRule(family, frac) {
+  if (family !== "fluorite" && family !== "pyrochlore") return null;
+  const [A, B] = abSplit(frac), mean = (site, name, value) => nsum(Object.keys(site).sort()
+    .map(e => site[e] * value(e, ruleValence(e, name))));
+  for (const [site, name, cn] of [[A, "A", 8], [B, "B", 6]])
+    for (const e of Object.keys(site)) if (ionicRadius(e, ruleValence(e, name), cn)[0] === null) return null;
+  const rb = mean(B, "B", (e, z) => ionicRadius(e, z, 6)[0]);
+  if (!(rb > 0)) return null;
+  const ratio = mean(A, "A", (e, z) => ionicRadius(e, z, 8)[0]) / rb;
+  const charge = mean(A, "A", (e, z) => z) + mean(B, "B", (e, z) => z);
+  return { ratio, family: ratio >= RRULE.threshold && Math.abs(charge - RRULE.charge) <= RRULE.tol
+    ? "pyrochlore" : "fluorite" };
 }
 function predictionWarnings(r) {
   const w = (r.aNotes || []).filter(t => t.startsWith("cation volumineux")),
@@ -1008,6 +1033,10 @@ function predictionWarnings(r) {
     w.push(`${n} cations : le modèle est entraîné sur ${TRAINED_MIN_CATIONS} cations ou plus`);
   if (r.order[0].p - r.order[1].p < 0.25)
     w.push(`prédiction peu tranchée entre ${r.top} et ${r.order[1].c}`);
+  const rule = radiusRule(r.top, r.frac);
+  if (rule && rule.family !== r.top)
+    w.push(`règle des rayons : plutôt ${rule.family} (rA/rB = ${pyFixed(rule.ratio, 3)}) ; entre ces `
+      + "deux familles, elle est plus fiable que le modèle");
   return w;
 }
 
@@ -1085,11 +1114,11 @@ const RADIATION = {            /* K-alpha1, K-alpha2, K-beta wavelengths in angs
 const XFIT = { smooth: 0.04, background: 1.2, isolate: 0.08, nSigma: 6, minRel: 0.02,
   window: 0.06, gridStep: 0.0005, tolSearch: 0.25, tolAssign: 0.20, tolFinal: 0.10,
   minPred: 2, strong: 10, tolLine: 0.12, edge: 0.3, asymmetry: 0.12,
-  valley: 0.5, prominence: 0.3,
+  valley: 0.5, prominence: 0.3, broad: 0.4, crest: 0.8,
   /* accuracy of the refined lattice parameter established on synthetic patterns
      (QC/xrd_fit_validation.txt), by signal-to-noise ratio of the strongest peak: the
      quoted uncertainty is never below it, whatever the statistical error of the fit */
-  snrClean: 500, accClean: 5e-4, accNoisy: 2.5e-3, snrMin: 70 };
+  snrClean: 500, accClean: 1e-3, accNoisy: 2.5e-3, snrMin: 70 };
 const DEG = 180 / Math.PI;
 const median = arr => { const v = Array.from(arr).sort((a, b) => a - b), m = v.length >> 1;
   return v.length ? (v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2) : 0; };
@@ -1142,17 +1171,42 @@ function stripKalpha2(tt, y, rad) {
 
 /* local maxima of the net signal above the noise; position from the parabola through
    the three points at the top. level is the smoothed raw signal, background included. */
-function pickPeaks(tt, net, noise, level) {
+/* offset, in steps, of the top of a peak: least-squares parabola through every point above
+   XFIT.crest of its height (three points at the summit of a broad or noisy peak follow the
+   noise); null when it has fewer than five points */
+function crestOffset(net, i, h) {
+  const n = net.length, limit = XFIT.crest * h;
+  let lo = i, hi = i;
+  while (lo > 0 && net[lo - 1] >= limit) lo--;
+  while (hi < n - 1 && net[hi + 1] >= limit) hi++;
+  if (hi - lo < 4) return null;
+  let s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, b0 = 0, b1 = 0, b2 = 0;
+  for (let k = lo; k <= hi; k++) {
+    const x = k - i, y = net[k];
+    s0 += 1; s1 += x; s2 += x * x; s3 += x * x * x; s4 += x * x * x * x;
+    b0 += y; b1 += x * y; b2 += x * x * y;
+  }
+  const det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s2 * s3) + s2 * (s1 * s3 - s2 * s2);
+  if (det === 0) return null;
+  const c1 = (s0 * (b1 * s4 - b2 * s3) - b0 * (s1 * s4 - s2 * s3) + s2 * (s1 * b2 - s2 * b1)) / det;
+  const c2 = (s0 * (s2 * b2 - s3 * b1) - s1 * (s1 * b2 - s2 * b1) + b0 * (s1 * s3 - s2 * s2)) / det;
+  if (c2 >= 0) return null;
+  const dx = -c1 / (2 * c2);
+  return lo - i <= dx && dx <= hi - i ? dx : null;
+}
+/* width: width of the strongest peak when it is broad, else 0 */
+function pickPeaks(tt, net, noise, level, width) {
   const n = tt.length, step = (tt[n - 1] - tt[0]) / (n - 1);
   let mx = 0;
   for (let i = 0; i < n; i++) if (net[i] > mx) mx = net[i];
   /* the net signal is mostly background: its median and spread measure what the noise
      leaves after smoothing and background removal, better than the raw scatter does */
-  const base = median(net), dev = new Array(n);
-  for (let i = 0; i < n; i++) dev[i] = Math.abs(net[i] - base);
+  /* broad peaks cover much of the scan: only the lower half of the net signal is background */
+  const quiet = width ? net.slice().sort((a, b) => a - b).slice(0, (n + 1) >> 1) : net;
+  const base = median(quiet), dev = quiet.map(v => Math.abs(v - base));
   const spread = 1.4826 * median(dev);
-  const wp = Math.max(1, Math.round(XFIT.isolate / step));
-  const wv = Math.max(1, Math.round(XFIT.valley / step));
+  const wp = Math.max(1, Math.round(Math.max(XFIT.isolate, width / 4) / step));
+  const wv = Math.max(1, Math.round(Math.max(XFIT.valley, width) / step));
   const floor = Math.max(base + XFIT.nSigma * Math.max(spread, noise), XFIT.minRel * mx);
   const levelMed = Math.max(median(level), 1e-300);
   const peaks = [];
@@ -1177,17 +1231,16 @@ function pickPeaks(tt, net, noise, level) {
     if (net[i] - valley < Math.max(XFIT.prominence * net[i], XFIT.nSigma * local)) continue;
     const y0 = net[i - 1], y1 = net[i], y2 = net[i + 1], den = y0 - 2 * y1 + y2;
     const dx = den < 0 ? 0.5 * (y0 - y2) / den : 0;
-    peaks.push({ tt: tt[i] + dx * step, h: y1 - 0.25 * (y0 - y2) * dx });
+    const crest = crestOffset(net, i, net[i]);
+    peaks.push({ tt: tt[i] + (crest === null ? dx : crest) * step, h: y1 - 0.25 * (y0 - y2) * dx });
   }
   return { peaks, max: mx };
 }
 
-/* peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed when
-   the data carry it, then the peak search. rad = [K-alpha1, K-alpha2, K-beta]. */
-function findPeaks(tt, I, rad) {
-  rad = rad || RADIATION.Cu;
+/* moving average, noise it leaves, and signal above the SNIP background */
+function netSignal(tt, I, smooth, background) {
   const n = tt.length, step = (tt[n - 1] - tt[0]) / (n - 1);
-  const ws = Math.max(1, Math.round(XFIT.smooth / step));
+  const ws = Math.max(1, Math.round(smooth / step));
   const sm = new Array(n);
   for (let i = 0; i < n; i++) {
     let acc = 0, k = 0;
@@ -1198,28 +1251,69 @@ function findPeaks(tt, I, rad) {
   for (let i = 0; i < n; i++) resid[i] = Math.abs(I[i] - sm[i]);
   const noise = 1.4826 * median(resid) / Math.sqrt(2 * ws + 1);
   let bg = sm.slice();
-  for (let p = Math.max(1, Math.round(XFIT.background / step)); p >= 1; p--) {
+  for (let p = Math.max(1, Math.round(background / step)); p >= 1; p--) {
     const nb = bg.slice();
     for (let i = p; i < n - p; i++) nb[i] = Math.min(bg[i], (bg[i - p] + bg[i + p]) / 2);
     bg = nb;
   }
-  let net = new Array(n);
+  const net = new Array(n);
   for (let i = 0; i < n; i++) net[i] = sm[i] - bg[i];
-  let found = pickPeaks(tt, net, noise, sm);
+  return { sm, noise, net };
+}
+/* width at half height, in degrees, of the strongest peak */
+function strongestWidth(tt, net) {
+  const n = tt.length;
+  let top = 0;
+  for (let i = 1; i < n; i++) if (net[i] > net[top]) top = i;
+  let lo = top, hi = top;
+  while (lo > 0 && net[lo - 1] >= net[top] / 2) lo--;
+  while (hi < n - 1 && net[hi + 1] >= net[top] / 2) hi++;
+  return (hi - lo) * (tt[n - 1] - tt[0]) / (n - 1);
+}
+
+/* peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed when
+   the data carry it, then the peak search. rad = [K-alpha1, K-alpha2, K-beta]. */
+function findPeaks(tt, I, rad) {
+  rad = rad || RADIATION.Cu;
+  let { sm, noise, net } = netSignal(tt, I, XFIT.smooth, XFIT.background);
+  let width = strongestWidth(tt, net);
+  /* broad peaks (fine crystallites): windows made for sharp ones see only their noise */
+  if (width > XFIT.broad)
+    ({ sm, noise, net } = netSignal(tt, I, Math.max(XFIT.smooth, width / 8),
+      Math.max(XFIT.background, 3 * width)));
+  else width = 0;
+  let found = pickPeaks(tt, net, noise, sm, width);
   const asym = kalpha2Asymmetry(tt, net, found.peaks, rad), stripped = asym > XFIT.asymmetry;
-  if (stripped) { net = stripKalpha2(tt, net, rad); found = pickPeaks(tt, net, noise, sm); }
+  if (stripped) { net = stripKalpha2(tt, net, rad); found = pickPeaks(tt, net, noise, sm, width); }
   return { peaks: found.peaks, net, noise, max: found.max, asym, stripped };
 }
 
 const ttOf = (a, q2, lam) => { const st = lam * Math.sqrt(q2) / (2 * a);
   return st < 1 ? 2 * Math.asin(st) * DEG : NaN; };
 
+/* lines of a tube named in RADIATION; a number is the wavelength in angstrom of a
+   monochromatic beam (synchrotron), without satellite lines */
+function radiationLines(radiation) {
+  if (Object.prototype.hasOwnProperty.call(RADIATION, radiation)) return RADIATION[radiation];
+  const lam = Number(radiation);
+  if (!(lam >= 0.1 && lam <= 5)) throw new Error("longueur d'onde hors de 0,1 à 5 Å : " + radiation);
+  return [lam, lam, lam];
+}
+
+/* verdict on a fit: "main" explains the pattern, "mixture" is present among other phases
+   (every strong reflection there, on a common cell and a plausible shift) */
+const CLAIM = { score: 0.5, minStrong: 4, rms: 0.02, shift: 0.5 };
+/* shift in degrees at a calculated 2-theta: constant ("zero", goniometer offset) or in
+   cos(theta) ("displacement", sample surface off the axis) */
+const shiftAt = (tc, zero, mode) => mode === "displacement" ? zero * Math.cos(tc / (2 * DEG)) : zero;
+
 /* nearest measured peak to each reflection within tol, each measured peak used once */
-function assignPeaks(peaks, refl, a, lam, zero, tol) {
+function assignPeaks(peaks, refl, a, lam, zero, tol, mode) {
   const pairs = [];
   refl.forEach((r, ri) => {
-    const tc = ttOf(a, r.q2, lam) + zero;
+    let tc = ttOf(a, r.q2, lam);
     if (Number.isNaN(tc)) return;
+    tc += shiftAt(tc, zero, mode);
     let best = -1, bd = tol;
     for (let j = 0; j < peaks.length; j++) {
       const d = Math.abs(peaks[j].tt - tc);
@@ -1233,8 +1327,8 @@ function assignPeaks(peaks, refl, a, lam, zero, tol) {
   return out.sort((x, y) => x.ri - y.ri);
 }
 
-/* least squares on 2-theta: lattice parameter and, if asked, a zero shift */
-function fitLattice(peaks, refl, pairs, a, lam, withZero) {
+/* least squares on 2-theta: lattice parameter and, if asked, a shift (see shiftAt) */
+function fitLattice(peaks, refl, pairs, a, lam, withZero, mode) {
   let zero = 0, cov = 0;
   const fitZero = withZero && pairs.length >= 4;
   for (let it = 0; it < 6; it++) {
@@ -1242,8 +1336,8 @@ function fitLattice(peaks, refl, pairs, a, lam, withZero) {
     for (const p of pairs) {
       const tc = ttOf(a, refl[p.ri].q2, lam);
       const d = -2 * DEG * Math.tan(tc / (2 * DEG)) / a;       /* d(2theta)/da */
-      const res = peaks[p.j].tt - zero - tc;
-      saa += d * d; saz += d; szz += 1; ra += d * res; rz += res;
+      const g = shiftAt(tc, 1, mode), res = peaks[p.j].tt - zero * g - tc;
+      saa += d * d; saz += d * g; szz += g * g; ra += d * res; rz += g * res;
     }
     if (fitZero) {
       const det = saa * szz - saz * saz;
@@ -1252,24 +1346,27 @@ function fitLattice(peaks, refl, pairs, a, lam, withZero) {
     } else { a += ra / saa; cov = 1 / saa; }
   }
   let ss = 0;
-  for (const p of pairs) ss += (peaks[p.j].tt - zero - ttOf(a, refl[p.ri].q2, lam)) ** 2;
+  for (const p of pairs) {
+    const tc = ttOf(a, refl[p.ri].q2, lam);
+    ss += (peaks[p.j].tt - shiftAt(tc, zero, mode) - tc) ** 2;
+  }
   const dof = pairs.length - (fitZero ? 2 : 1);
   return { a, zero, rms: Math.sqrt(ss / pairs.length),
-    sigmaA: dof > 0 ? Math.sqrt(ss / dof * cov) : null, fitZero };
+    sigmaA: dof > 0 ? Math.sqrt(ss / dof * cov) : null, fitZero, mode };
 }
 
 /* index the measured peaks on one prototype and refine its lattice parameter.
    a0 is the starting value (the prediction); the search explores a0 x (1 +/- window). */
 function refineLattice(found, proto, frac, a0, opt) {
-  const o = opt || {}, rad = RADIATION[o.radiation || "Cu"], lam = rad[0];
+  const o = opt || {}, rad = radiationLines(o.radiation || "Cu"), lam = rad[0];
   const peaks = found.peaks;
   if (!peaks.length || !a0 || !XRD.prototypes[proto]) return null;
   const lo = o.ttMin, hi = o.ttMax;
   /* reflections that can fall in the measured range for any lattice parameter explored */
   const every = simulatePattern(proto, frac, a0 * (1 - XFIT.window), 180, lam);
   const all = every.filter(r => r.I >= XFIT.minPred);
-  const inRange = (a, zero) => all.filter(r => { const t = ttOf(a, r.q2, lam) + zero;
-    return t >= lo && t <= hi; });
+  const inRange = (a, zero, mode) => all.filter(r => { let t = ttOf(a, r.q2, lam);
+    t += shiftAt(t, zero, mode); return t >= lo && t <= hi; });
   const hmax = Math.max(...peaks.map(p => p.h));
   let best = null;
   const nGrid = Math.round(XFIT.window / XFIT.gridStep);
@@ -1287,14 +1384,28 @@ function refineLattice(found, proto, frac, a0, opt) {
   let refl = inRange(best.a, 0);
   let pairs = assignPeaks(peaks, refl, best.a, lam, 0, XFIT.tolAssign);
   if (pairs.length < 2) return { proto, a: null, n: pairs.length, nPred: refl.length };
-  let fit = fitLattice(peaks, refl, pairs, best.a, lam, o.zero !== false);
-  refl = inRange(fit.a, fit.zero);
-  pairs = assignPeaks(peaks, refl, fit.a, lam, fit.zero, XFIT.tolFinal);
-  if (pairs.length < 2) return { proto, a: null, n: pairs.length, nPred: refl.length };
-  fit = fitLattice(peaks, refl, pairs, fit.a, lam, o.zero !== false);
+  /* both shapes of the shift are tried; the one that indexes more peaks, then the one that
+     leaves the smaller residue, is kept, and the other says how much a depends on it */
+  const tried = [];
+  for (const mode of ["zero", "displacement"]) {
+    const f = fitLattice(peaks, refl, pairs, best.a, lam, o.zero !== false, mode);
+    const rm = inRange(f.a, f.zero, mode);
+    const pm = assignPeaks(peaks, rm, f.a, lam, f.zero, XFIT.tolFinal, mode);
+    if (pm.length >= 2)
+      tried.push({ fit: fitLattice(peaks, rm, pm, f.a, lam, o.zero !== false, mode), refl: rm, pairs: pm });
+  }
+  if (!tried.length) return { proto, a: null, n: 0, nPred: refl.length };
+  let kept = tried[0];
+  if (tried.length === 2) {
+    const n0 = tried[0].pairs.length, n1 = tried[1].pairs.length;
+    if (n1 > n0 || (n1 === n0 && tried[1].fit.rms < tried[0].fit.rms - 1e-9)) kept = tried[1];
+  }
+  const fit = kept.fit, placed = t => t + shiftAt(t, fit.zero, fit.mode);
+  refl = kept.refl; pairs = kept.pairs;
+  const aShift = tried.length === 2 ? Math.abs(tried[0].fit.a - tried[1].fit.a) : 0;
 
   const matched = new Set(pairs.map(p => p.j));
-  const matches = pairs.map(p => { const r = refl[p.ri], tc = ttOf(fit.a, r.q2, lam) + fit.zero;
+  const matches = pairs.map(p => { const r = refl[p.ri], tc = placed(ttOf(fit.a, r.q2, lam));
     return { hkl: r.hkl, q2: r.q2, I: r.I, ttObs: peaks[p.j].tt, ttCalc: tc,
              delta: peaks[p.j].tt - tc, h: 100 * peaks[p.j].h / hmax }; });
   /* a measured peak sitting where K-alpha2 or K-beta puts an indexed reflection belongs
@@ -1302,12 +1413,12 @@ function refineLattice(found, proto, frac, a0, opt) {
   const lines = [];
   for (const m of matches) for (const k of [1, 2]) {
     const t = ttOf(fit.a, m.q2, rad[k]);
-    if (!Number.isNaN(t)) lines.push(t + fit.zero);
+    if (!Number.isNaN(t)) lines.push(placed(t));
   }
   /* so does a peak sitting on a reflection too weak to take part in the fit */
   for (const r of every) if (r.I < XFIT.minPred) {
     const t = ttOf(fit.a, r.q2, lam);
-    if (!Number.isNaN(t)) lines.push(t + fit.zero);
+    if (!Number.isNaN(t)) lines.push(placed(t));
   }
   const unindexed = [];
   let explained = 0, total = 0;
@@ -1317,20 +1428,25 @@ function refineLattice(found, proto, frac, a0, opt) {
     else unindexed.push({ tt: p.tt, h: 100 * p.h / hmax });
   });
   /* a strong reflection is expected only clear of the ends of the scan */
-  const strong = refl.filter(r => { const t = ttOf(fit.a, r.q2, lam) + fit.zero;
+  const strong = refl.filter(r => { const t = placed(ttOf(fit.a, r.q2, lam));
     return r.I >= XFIT.strong && t >= lo + XFIT.edge && t <= hi - XFIT.edge; });
   const strongFound = strong.filter(r => matches.some(m => m.q2 === r.q2)).length;
+  const score = (strong.length ? strongFound / strong.length : 0) * (total > 0 ? explained / total : 0);
+  const status = score >= CLAIM.score ? "main"
+    : strong.length >= CLAIM.minStrong && strongFound === strong.length && fit.fitZero
+      && fit.rms <= CLAIM.rms && Math.abs(fit.zero) <= CLAIM.shift ? "mixture" : "none";
   return { proto, a: fit.a, sigmaA: fit.sigmaA, zero: fit.zero, fitZero: fit.fitZero,
+    shiftMode: fit.mode, aShift, status,
     rms: fit.rms, n: pairs.length, nPred: refl.length, nStrong: strong.length, strongFound,
     stripped: found.stripped,
     explained: total > 0 ? explained / total : 0, matches, unindexed,
-    score: (strong.length ? strongFound / strong.length : 0) * (total > 0 ? explained / total : 0) };
+    score };
 }
 
 /* the same measured pattern indexed on every cubic prototype, best explanation first:
    each one starts from the lattice parameter the platform predicts for it */
 function compareMeasured(tt, I, frac, opt) {
-  const found = findPeaks(tt, I, RADIATION[(opt || {}).radiation || "Cu"]);
+  const found = findPeaks(tt, I, radiationLines((opt || {}).radiation || "Cu"));
   found.snr = found.noise > 0 ? found.max / found.noise : Infinity;
   found.quality = found.snr >= XFIT.snrClean ? "clean" : found.snr >= XFIT.snrMin ? "noisy" : "below";
   const acc = found.quality === "clean" ? XFIT.accClean : XFIT.accNoisy;
@@ -1342,9 +1458,14 @@ function compareMeasured(tt, I, frac, opt) {
     const a0 = aTh !== null ? aTh : predictA(proto, frac);
     const r = refineLattice(found, proto, frac, a0, o);
     if (r) out.push({ ...r, a0, rho: r.a ? xrayDensity(proto, frac, r.a) : null,
-      aTol: r.a ? Math.max(r.sigmaA || 0, acc * r.a) : null });
+      /* without a fitted shift the sample height is not corrected: wider accuracy class */
+      aTol: r.a ? Math.max(r.sigmaA || 0, r.aShift, (r.fitZero ? acc : XFIT.accNoisy) * r.a) : null });
   }
   out.sort((x, y) => (y.score || 0) - (x.score || 0) || x.proto.localeCompare(y.proto));
+  /* the lines of a rocksalt are a subset of those of a spinel of twice the cell (and those of
+     a fluorite of those of a pyrochlore): no second phase is claimed on them */
+  out.forEach((f, i) => { if (f.status === "mixture" && out.slice(0, i).some(b => (b.status === "main" || b.status === "mixture")
+      && [0.5, 1, 2].some(k => Math.abs(f.a * k / b.a - 1) < 0.005))) f.status = "none"; });
   return { found, fits: out };
 }
 

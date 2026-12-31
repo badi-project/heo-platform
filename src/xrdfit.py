@@ -15,7 +15,7 @@ explain (a secondary phase leaves peaks unindexed).
     fits[0]["proto"], fits[0]["a"], fits[0]["unindexed"]
 
 This is not a Rietveld refinement: peak positions only, cubic prototypes only, one phase
-at a time. Mirrors findPeaks / refineLattice / compareMeasured of app/heo_engine.js, which
+at a time. Accuracy on measured patterns: QC/xrd_real_validation.txt. Mirrors findPeaks / refineLattice / compareMeasured of app/heo_engine.js, which
 the page runs on a file dropped by the user; tools/parity_check.py compares the two.
 """
 import math
@@ -29,16 +29,34 @@ RADIATION = {
     "Mo": (0.70930, 0.71359, 0.63229), "Cr": (2.28970, 2.29361, 2.08487),
     "Fe": (1.93604, 1.93998, 1.75661),
 }
+
+
+def radiation_lines(radiation):
+    """(K-alpha1, K-alpha2, K-beta) of a tube named in RADIATION; a number is the wavelength
+    in angstrom of a monochromatic beam (synchrotron), without satellite lines."""
+    if radiation in RADIATION:
+        return RADIATION[radiation]
+    lam = float(radiation)
+    if not 0.1 <= lam <= 5:
+        raise ValueError(f"longueur d'onde hors de 0,1 à 5 Å : {radiation}")
+    return (lam, lam, lam)
+
+
 # widths and tolerances in degrees 2-theta; window and grid_step relative to a
 XFIT = {"smooth": 0.04, "background": 1.2, "isolate": 0.08, "n_sigma": 6, "min_rel": 0.02,
         "window": 0.06, "grid_step": 0.0005, "tol_search": 0.25, "tol_assign": 0.20,
         "tol_final": 0.10, "min_pred": 2, "strong": 10, "tol_line": 0.12, "edge": 0.3,
-        "asymmetry": 0.12, "valley": 0.5, "prominence": 0.3}
-# Accuracy of the refined lattice parameter established on synthetic patterns
-# (QC/xrd_fit_validation.txt), by signal-to-noise ratio of the strongest peak: the quoted
+        "asymmetry": 0.12, "valley": 0.5, "prominence": 0.3, "broad": 0.4, "crest": 0.8}
+# Accuracy of the refined lattice parameter, by signal-to-noise ratio of the strongest peak:
+# 0.05 % on clean synthetic patterns (QC/xrd_fit_validation.txt), but up to 0.09 % on clean
+# measured ones (QC/xrd_real_validation.txt), hence 0.10 %; 0.25 % on noisy ones. The quoted
 # uncertainty is never below it, whatever the statistical error of the fit. Under SNR_MIN
 # the data are noisier than anything validated.
-SNR_CLEAN, ACCURACY_CLEAN, ACCURACY_NOISY, SNR_MIN = 500, 5e-4, 2.5e-3, 70
+SNR_CLEAN, ACCURACY_CLEAN, ACCURACY_NOISY, SNR_MIN = 500, 1e-3, 2.5e-3, 70
+# Verdict on a fit. "main": it explains the pattern (score). "mixture": other phases carry
+# most of the signal, but every strong reflection of the prototype is there, on a common
+# cell and a plausible shift (degrees) — protocol 9, amendment A1.
+CLAIM = {"score": 0.5, "min_strong": 4, "rms": 0.02, "shift": 0.5}
 DEG = 180 / math.pi
 
 
@@ -108,19 +126,55 @@ def strip_kalpha2(tt, y, rad):
     return out
 
 
-def _pick_peaks(tt, net, noise, level):
+def _crest(net, i, h):
+    """Offset, in steps, of the top of a peak: least-squares parabola through every point
+    above XFIT["crest"] of its height. Three points at the summit of a broad or noisy peak
+    follow the noise (protocol 10, amendment A2). None when it has fewer than five points."""
+    n, lo, hi, limit = len(net), i, i, XFIT["crest"] * h
+    while lo > 0 and net[lo - 1] >= limit:
+        lo -= 1
+    while hi < n - 1 and net[hi + 1] >= limit:
+        hi += 1
+    if hi - lo < 4:
+        return None
+    s0 = s1 = s2 = s3 = s4 = b0 = b1 = b2 = 0.0
+    for k in range(lo, hi + 1):
+        x, y = k - i, net[k]
+        s0 += 1
+        s1 += x
+        s2 += x * x
+        s3 += x * x * x
+        s4 += x * x * x * x
+        b0 += y
+        b1 += x * y
+        b2 += x * x * y
+    det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s2 * s3) + s2 * (s1 * s3 - s2 * s2)
+    if det == 0:
+        return None
+    c1 = (s0 * (b1 * s4 - b2 * s3) - b0 * (s1 * s4 - s2 * s3) + s2 * (s1 * b2 - s2 * b1)) / det
+    c2 = (s0 * (s2 * b2 - s3 * b1) - s1 * (s1 * b2 - s2 * b1) + b0 * (s1 * s3 - s2 * s2)) / det
+    if c2 >= 0:
+        return None
+    dx = -c1 / (2 * c2)
+    return dx if lo - i <= dx <= hi - i else None
+
+
+def _pick_peaks(tt, net, noise, level, width=0.0):
     """Local maxima of the net signal above the noise; position from the parabola through
-    the three points at the top. ``level`` is the smoothed raw signal, background
+    the crest (see _crest), or through the three points at the top of a sharp peak.
+    ``width`` is the width of the strongest peak when it is broad, else 0. ``level`` is the smoothed raw signal, background
     included."""
     n = len(tt)
     step = (tt[n - 1] - tt[0]) / (n - 1)
     mx = max([0.0] + net)
     # the net signal is mostly background: its median and spread measure what the noise
     # leaves after smoothing and background removal, better than the raw scatter does
-    base = _median(net)
-    spread = 1.4826 * _median(abs(v - base) for v in net)
-    wp = max(1, _round(XFIT["isolate"] / step))
-    wv = max(1, _round(XFIT["valley"] / step))
+    # broad peaks cover much of the scan: only the lower half of the net signal is background
+    quiet = sorted(net)[:(n + 1) // 2] if width else net
+    base = _median(quiet)
+    spread = 1.4826 * _median(abs(v - base) for v in quiet)
+    wp = max(1, _round(max(XFIT["isolate"], width / 4) / step))
+    wv = max(1, _round(max(XFIT["valley"], width) / step))
     floor = max(base + XFIT["n_sigma"] * max(spread, noise), XFIT["min_rel"] * mx)
     level_med = max(_median(level), 1e-300)
     peaks = []
@@ -153,18 +207,17 @@ def _pick_peaks(tt, net, noise, level):
         y0, y1, y2 = net[i - 1], net[i], net[i + 1]
         den = y0 - 2 * y1 + y2
         dx = 0.5 * (y0 - y2) / den if den < 0 else 0
-        peaks.append({"tt": tt[i] + dx * step, "h": y1 - 0.25 * (y0 - y2) * dx})
+        crest = _crest(net, i, net[i])
+        peaks.append({"tt": tt[i] + (dx if crest is None else crest) * step,
+                      "h": y1 - 0.25 * (y0 - y2) * dx})
     return peaks, mx
 
 
-def find_peaks(tt, counts, radiation="Cu"):
-    """Peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed
-    when the data carry it, then the peak search.
-    Returns {"peaks": [{"tt", "h"}], "net", "noise", "max", "asym", "stripped"}."""
-    rad = RADIATION[radiation]
+def _net_signal(tt, counts, smooth, background):
+    """Moving average, noise it leaves, and signal above the SNIP background."""
     n = len(tt)
     step = (tt[n - 1] - tt[0]) / (n - 1)
-    ws = max(1, _round(XFIT["smooth"] / step))
+    ws = max(1, _round(smooth / step))
     sm = [0.0] * n
     for i in range(n):
         acc, k = 0.0, 0
@@ -174,18 +227,45 @@ def find_peaks(tt, counts, radiation="Cu"):
         sm[i] = acc / k
     noise = 1.4826 * _median(abs(counts[i] - sm[i]) for i in range(n)) / math.sqrt(2 * ws + 1)
     bg = list(sm)
-    for p in range(max(1, _round(XFIT["background"] / step)), 0, -1):
+    for p in range(max(1, _round(background / step)), 0, -1):
         nb = list(bg)
         for i in range(p, n - p):
             nb[i] = min(bg[i], (bg[i - p] + bg[i + p]) / 2)
         bg = nb
-    net = [sm[i] - bg[i] for i in range(n)]
-    peaks, mx = _pick_peaks(tt, net, noise, sm)
+    return sm, noise, [sm[i] - bg[i] for i in range(n)]
+
+
+def _strongest_width(tt, net):
+    """Width at half height, in degrees, of the strongest peak."""
+    n = len(tt)
+    top = max(range(n), key=lambda i: (net[i], -i))
+    lo = hi = top
+    while lo > 0 and net[lo - 1] >= net[top] / 2:
+        lo -= 1
+    while hi < n - 1 and net[hi + 1] >= net[top] / 2:
+        hi += 1
+    return (hi - lo) * (tt[n - 1] - tt[0]) / (n - 1)
+
+
+def find_peaks(tt, counts, radiation="Cu"):
+    """Peaks of a measured pattern: moving average, SNIP background, K-alpha2 removed
+    when the data carry it, then the peak search.
+    Returns {"peaks": [{"tt", "h"}], "net", "noise", "max", "asym", "stripped"}."""
+    rad = radiation_lines(radiation)
+    sm, noise, net = _net_signal(tt, counts, XFIT["smooth"], XFIT["background"])
+    width = _strongest_width(tt, net)
+    if width > XFIT["broad"]:
+        # broad peaks (fine crystallites): windows made for sharp ones see only their noise
+        sm, noise, net = _net_signal(tt, counts, max(XFIT["smooth"], width / 8),
+                                     max(XFIT["background"], 3 * width))
+    else:
+        width = 0.0
+    peaks, mx = _pick_peaks(tt, net, noise, sm, width)
     asym = kalpha2_asymmetry(tt, net, peaks, rad)
     stripped = asym > XFIT["asymmetry"]
     if stripped:
         net = strip_kalpha2(tt, net, rad)
-        peaks, mx = _pick_peaks(tt, net, noise, sm)
+        peaks, mx = _pick_peaks(tt, net, noise, sm, width)
     return {"peaks": peaks, "net": net, "noise": noise, "max": mx, "asym": asym,
             "stripped": stripped}
 
@@ -196,13 +276,21 @@ def tt_of(a, q2, lam):
     return 2 * math.asin(st) * DEG if st < 1 else float("nan")
 
 
-def _assign(peaks, refl, a, lam, zero, tol):
+def shift_at(tc, zero, mode):
+    """Shift in degrees of a reflection calculated at 2-theta tc: constant ("zero", the
+    goniometer is offset) or proportional to cos(theta) ("displacement", the surface of the
+    sample is not at the height of the axis: the usual error of a Bragg-Brentano mount)."""
+    return zero * math.cos(tc / (2 * DEG)) if mode == "displacement" else zero
+
+
+def _assign(peaks, refl, a, lam, zero, tol, mode="zero"):
     """Nearest measured peak to each reflection within tol, each measured peak used once."""
     pairs = []
     for ri, r in enumerate(refl):
-        tc = tt_of(a, r["q2"], lam) + zero
+        tc = tt_of(a, r["q2"], lam)
         if math.isnan(tc):
             continue
+        tc += shift_at(tc, zero, mode)
         best, bd = -1, tol
         for j, p in enumerate(peaks):
             d = abs(p["tt"] - tc)
@@ -219,8 +307,8 @@ def _assign(peaks, refl, a, lam, zero, tol):
     return sorted(out, key=lambda p: p[0])
 
 
-def _fit(peaks, refl, pairs, a, lam, with_zero):
-    """Least squares on 2-theta: lattice parameter and, if asked, a zero shift."""
+def _fit(peaks, refl, pairs, a, lam, with_zero, mode="zero"):
+    """Least squares on 2-theta: lattice parameter and, if asked, a shift (see shift_at)."""
     zero, cov = 0.0, 0.0
     fit_zero = bool(with_zero and len(pairs) >= 4)
     for _ in range(6):
@@ -228,12 +316,13 @@ def _fit(peaks, refl, pairs, a, lam, with_zero):
         for ri, j, _d in pairs:
             tc = tt_of(a, refl[ri]["q2"], lam)
             d = -2 * DEG * math.tan(tc / (2 * DEG)) / a        # d(2theta)/da
-            res = peaks[j]["tt"] - zero - tc
+            g = shift_at(tc, 1.0, mode)
+            res = peaks[j]["tt"] - zero * g - tc
             saa += d * d
-            saz += d
-            szz += 1
+            saz += d * g
+            szz += g * g
             ra += d * res
-            rz += res
+            rz += g * res
         if fit_zero:
             det = saa * szz - saz * saz
             a, zero = a + (ra * szz - rz * saz) / det, zero + (saa * rz - saz * ra) / det
@@ -243,10 +332,12 @@ def _fit(peaks, refl, pairs, a, lam, with_zero):
             cov = 1 / saa
     ss = 0.0
     for ri, j, _d in pairs:
-        ss += (peaks[j]["tt"] - zero - tt_of(a, refl[ri]["q2"], lam)) ** 2
+        tc = tt_of(a, refl[ri]["q2"], lam)
+        ss += (peaks[j]["tt"] - shift_at(tc, zero, mode) - tc) ** 2
     dof = len(pairs) - (2 if fit_zero else 1)
     return {"a": a, "zero": zero, "rms": math.sqrt(ss / len(pairs)),
-            "sigma_a": math.sqrt(ss / dof * cov) if dof > 0 else None, "fit_zero": fit_zero}
+            "sigma_a": math.sqrt(ss / dof * cov) if dof > 0 else None, "fit_zero": fit_zero,
+            "shift_mode": mode}
 
 
 def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", zero=True):
@@ -254,7 +345,7 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
     ``a0`` is the starting value (the prediction); the search explores a0 x (1 +/- window).
     Returns None when the prototype has no cubic model, a dictionary otherwise — with
     ``a`` None when fewer than two reflections could be matched."""
-    rad = RADIATION[radiation]
+    rad = radiation_lines(radiation)
     lam = rad[0]
     peaks = found["peaks"]
     if not peaks or not a0 or proto not in P.xrd["prototypes"]:
@@ -263,10 +354,11 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
     every = P.simulate_pattern(proto, frac, a0 * (1 - XFIT["window"]), 180, lam)
     fitted = [r for r in every if r["intensity"] >= XFIT["min_pred"]]
 
-    def in_range(a, z):
+    def in_range(a, z, mode="zero"):
         out = []
         for r in fitted:
-            t = tt_of(a, r["q2"], lam) + z
+            t = tt_of(a, r["q2"], lam)
+            t += shift_at(t, z, mode)
             if tt_min <= t <= tt_max:
                 out.append(r)
         return out
@@ -292,18 +384,34 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
     pairs = _assign(peaks, refl, best[0], lam, 0, XFIT["tol_assign"])
     if len(pairs) < 2:
         return {"proto": proto, "a": None, "n": len(pairs), "n_pred": len(refl)}
-    fit = _fit(peaks, refl, pairs, best[0], lam, zero)
-    refl = in_range(fit["a"], fit["zero"])
-    pairs = _assign(peaks, refl, fit["a"], lam, fit["zero"], XFIT["tol_final"])
-    if len(pairs) < 2:
-        return {"proto": proto, "a": None, "n": len(pairs), "n_pred": len(refl)}
-    fit = _fit(peaks, refl, pairs, fit["a"], lam, zero)
+    # both shapes of the shift are tried; the one that indexes more peaks, then the one that
+    # leaves the smaller residue, is kept, and the other says how much ``a`` depends on it
+    first, tried = pairs, []
+    for mode in ("zero", "displacement"):
+        fit = _fit(peaks, refl, first, best[0], lam, zero, mode)
+        refl_m = in_range(fit["a"], fit["zero"], mode)
+        pairs_m = _assign(peaks, refl_m, fit["a"], lam, fit["zero"], XFIT["tol_final"], mode)
+        if len(pairs_m) >= 2:
+            tried.append((_fit(peaks, refl_m, pairs_m, fit["a"], lam, zero, mode), refl_m, pairs_m))
+    if not tried:
+        return {"proto": proto, "a": None, "n": 0, "n_pred": len(refl)}
+    k = 0
+    if len(tried) == 2:
+        n0, n1 = len(tried[0][2]), len(tried[1][2])
+        if n1 > n0 or (n1 == n0 and tried[1][0]["rms"] < tried[0][0]["rms"] - 1e-9):
+            k = 1
+    fit, refl, pairs = tried[k]
+    a_shift = abs(tried[0][0]["a"] - tried[1][0]["a"]) if len(tried) == 2 else 0.0
+    mode = fit["shift_mode"]
+
+    def placed(t):
+        return t + shift_at(t, fit["zero"], mode)
 
     matched = {j for _ri, j, _d in pairs}
     matches = []
     for ri, j, _d in pairs:
         r = refl[ri]
-        tc = tt_of(fit["a"], r["q2"], lam) + fit["zero"]
+        tc = placed(tt_of(fit["a"], r["q2"], lam))
         matches.append({"hkl": r["hkl"], "q2": r["q2"], "intensity": r["intensity"],
                         "tt_obs": peaks[j]["tt"], "tt_calc": tc,
                         "delta": peaks[j]["tt"] - tc, "h": 100 * peaks[j]["h"] / hmax})
@@ -314,13 +422,13 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
         for k in (1, 2):
             t = tt_of(fit["a"], m["q2"], rad[k])
             if not math.isnan(t):
-                lines.append(t + fit["zero"])
+                lines.append(placed(t))
     # so does a peak sitting on a reflection too weak to take part in the fit
     for r in every:
         if r["intensity"] < XFIT["min_pred"]:
             t = tt_of(fit["a"], r["q2"], lam)
             if not math.isnan(t):
-                lines.append(t + fit["zero"])
+                lines.append(placed(t))
     unindexed, explained, total = [], 0.0, 0.0
     for j, p in enumerate(peaks):
         total += p["h"]
@@ -330,16 +438,23 @@ def refine_lattice(P, found, proto, frac, a0, tt_min, tt_max, radiation="Cu", ze
             unindexed.append({"tt": p["tt"], "h": 100 * p["h"] / hmax})
     # a strong reflection is expected only clear of the ends of the scan
     strong = [r for r in refl if r["intensity"] >= XFIT["strong"]
-              and tt_min + XFIT["edge"] <= tt_of(fit["a"], r["q2"], lam) + fit["zero"]
+              and tt_min + XFIT["edge"] <= placed(tt_of(fit["a"], r["q2"], lam))
               <= tt_max - XFIT["edge"]]
     strong_found = sum(1 for r in strong if any(m["q2"] == r["q2"] for m in matches))
     share = explained / total if total > 0 else 0
+    score = (strong_found / len(strong) if strong else 0) * share
+    status = "none"
+    if score >= CLAIM["score"]:
+        status = "main"
+    elif (len(strong) >= CLAIM["min_strong"] and strong_found == len(strong) and fit["fit_zero"]
+          and fit["rms"] <= CLAIM["rms"] and abs(fit["zero"]) <= CLAIM["shift"]):
+        status = "mixture"
     return {"proto": proto, "a": fit["a"], "sigma_a": fit["sigma_a"], "zero": fit["zero"],
-            "fit_zero": fit["fit_zero"], "rms": fit["rms"], "n": len(pairs),
+            "fit_zero": fit["fit_zero"], "shift_mode": mode, "a_shift": a_shift, "rms": fit["rms"], "n": len(pairs),
             "n_pred": len(refl), "n_strong": len(strong), "strong_found": strong_found,
             "stripped": found["stripped"],
             "explained": share, "matches": matches, "unindexed": unindexed,
-            "score": (strong_found / len(strong) if strong else 0) * share}
+            "score": score, "status": status}
 
 
 def compare_measured(P, tt, counts, frac, radiation="Cu", zero=True):
@@ -365,9 +480,20 @@ def compare_measured(P, tt, counts, frac, radiation="Cu", zero=True):
         if r:
             r["a0"] = a0
             r["density_g_cm3"] = P.xray_density(proto, frac, r["a"]) if r["a"] else None
-            r["a_uncertainty"] = max(r["sigma_a"] or 0.0, acc * r["a"]) if r["a"] else None
+            # without a fitted shift, the sample height is not corrected at all: the wider
+            # accuracy class applies whatever the noise
+            r["a_uncertainty"] = (max(r["sigma_a"] or 0.0, r["a_shift"],
+                                      (acc if r["fit_zero"] else ACCURACY_NOISY) * r["a"])
+                                  if r["a"] else None)
             fits.append(r)
     fits.sort(key=lambda r: (-(r.get("score") or 0), r["proto"]))
+    # the lines of a rocksalt are a subset of those of a spinel of twice the cell (and those
+    # of a fluorite of those of a pyrochlore): no second phase is claimed on them
+    for i, f in enumerate(fits):
+        if f.get("status") == "mixture" and any(
+                b.get("status") in ("main", "mixture") and abs(f["a"] * k / b["a"] - 1) < 0.005
+                for b in fits[:i] for k in (0.5, 1, 2)):
+            f["status"] = "none"
     return found, fits
 
 
@@ -420,7 +546,7 @@ def synthetic_pattern(P, proto, frac, a, radiation="Cu", zero=0.0, fwhm=0.15, st
     K-alpha2 lines, pseudo-Voigt width, zero shift, decaying background, counting noise
     from a fixed-seed generator, and optional foreign lines ``extra`` = [(2-theta, I)].
     The refinement is judged on how well it gives ``a`` back."""
-    rad = RADIATION[radiation]
+    rad = radiation_lines(radiation)
     sticks = []
     for p in P.simulate_pattern(proto, frac, a, 100, rad[0]):
         sticks.append({"two_theta": p["two_theta"] + zero, "intensity": p["intensity"]})

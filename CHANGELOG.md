@@ -4,6 +4,53 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié — présentation du projet
+
+- `README.md` : ouverture réécrite pour un lecteur qui découvre le projet (à quoi il sert, comment il
+  marche, ce qu'il vaut, nouveautés). Texte « Méthode » de la page complété.
+
+### Ajouté — pyrochlores relus à la source (protocole 13)
+
+- `QC/relecture_pyrochlores.csv` : 38 pyrochlores et 9 fluorines relus dans les articles, une source
+  par ligne. Sept « pyrochlores » sont des fluorines.
+- `tools/pyrochlore_review.py` : effet mesuré sur 161 compositions externes. Fluorines et pyrochlores
+  44 → 71 %. Base et modèle publiés inchangés.
+
+### Ajouté — test sur des compositions jamais vues (protocoles 10 à 12)
+
+- `data/external/` : 161 compositions publiées, absentes de la base, en trois jeux étiquetés avant
+  toute prédiction. Exactitude externe du modèle publié : 78,6 % [68,2-88,7], contre 92,4 % en
+  validation croisée.
+- `src/radius_rule.py` : règle des rayons fluorine / pyrochlore, affichée en second avis dans la page,
+  la ligne de commande et les exports. Le modèle n'est pas modifié.
+- `data/reference/kit2021/` : 106 échantillons (Y,Sm,La,Ce,Pr)Ox mesurés (licence MIT), première
+  validation de la maille prédite et de l'indexation sur de vrais oxydes à haute entropie.
+- Longueur d'onde libre (synchrotron) dans la page et la ligne de commande (`--radiation 1.2068`).
+
+### Corrigé — pics larges
+
+- Le sommet d'un pic était lu sur trois points et le fond supposé majoritaire : les motifs à pics
+  larges étaient mal positionnés, ou leurs raies perdues. Fluorine reconnue sur 72 vrais oxydes :
+  0 → 72. Incertitude minimale affichée sur une mesure propre : 0,05 → 0,10 %.
+
+### Ajouté — indexation jugée sur des diffractogrammes mesurés (protocole 9)
+
+- `data/reference/xrd_real/` : 35 mesures publiées par des tiers (licence MIT) ;
+  `tools/validate_xrd_real.py`, rapport contrôlé par la CI. Critères écrits avant le calcul.
+- Verdict « présent dans un mélange » dans la page et la ligne de commande.
+
+### Corrigé
+
+- **Décalage de hauteur de l'échantillon** : l'affinement ne connaissait qu'un décalage
+  constant. La loi en cos θ est maintenant essayée aussi ; écart maximal sur les phases
+  majoritaires mesurées 0,14 → 0,04 %.
+- L'incertitude affichée couvre le choix de la forme du décalage, et vaut au moins 0,25 %
+  quand aucun décalage n'a pu être ajusté : 14 → 16 cas couverts sur 17.
+- La page débordait de l'écran, même à 1 280 px de large, et n'avait pas de mise en page
+  pour téléphone.
+- Une formule sans oxygène mais avec un autre anion ((FeCoNiCrMn)₃S₄, borures, fluorures)
+  recevait une prédiction d'oxyde. Elle est refusée, avec la raison.
+
 ### Ajouté — gel et test aveugle (protocole 7)
 
 - Protocole du test aveugle sur la littérature postérieure au 9 décembre 2026

@@ -1,0 +1,66 @@
+{
+ "n": 98,
+ "papers": 62,
+ "models": {
+  "A": {
+   "cv_accuracy": 0.924223602484472,
+   "cv_nll": 0.27897230099143294,
+   "accuracy": 0.7857142857142857,
+   "ci": [
+    0.6822429906542056,
+    0.8866069027341998
+   ],
+   "nll": 0.5372835071690326
+  },
+  "B": {
+   "cv_accuracy": 0.9006211180124224,
+   "cv_nll": 0.37679172675517286,
+   "accuracy": 0.7959183673469388,
+   "ci": [
+    0.6799811320754717,
+    0.898876404494382
+   ],
+   "nll": 0.6775422745162917
+  },
+  "C": {
+   "cv_accuracy": 0.9267080745341615,
+   "cv_nll": 0.274379833288378,
+   "accuracy": 0.826530612244898,
+   "ci": [
+    0.7281532106966445,
+    0.9195402298850575
+   ],
+   "nll": 0.344255178132039
+  },
+  "D": {
+   "cv_accuracy": 0.9254658385093167,
+   "cv_nll": 0.2638619036479795,
+   "accuracy": 0.8367346938775511,
+   "ci": [
+    0.7378518191624988,
+    0.9270833333333334
+   ],
+   "nll": 0.4038813942356105
+  }
+ },
+ "conformal": {
+  "A": {
+   "threshold": 0.582274559621643,
+   "coverage": 0.7857142857142857,
+   "size": 1.0
+  },
+  "D": {
+   "threshold": 0.5822235968017005,
+   "coverage": 0.8367346938775511,
+   "size": 1.0
+  }
+ },
+ "candidate": "D",
+ "criteria": {
+  "1 le chiffre annonce (92.4 %) est dans l'intervalle externe": false,
+  "2 A bat le systeme le plus proche : +0.102 [+0.009 ; +0.209]": true,
+  "3a candidat D, log-perte en validation croisee : gain +0.015 [-0.015 ; +0.072]": false,
+  "3b candidat D, log-perte externe : gain +0.133 [+0.009 ; +0.265]": true,
+  "4 ensembles garantis de A, couverture externe >= 90%": false
+ }
+}

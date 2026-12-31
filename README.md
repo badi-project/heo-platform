@@ -2,13 +2,61 @@
 
 [![CI](https://github.com/badi-project/heo-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/badi-project/heo-platform/actions/workflows/ci.yml)
 
-Chaîne complète allant de la récolte de littérature à une application de design
-autonome : extraction d'une base de données d'oxydes à haute entropie (HEO) à partir
-de 2 189 notices bibliographiques, stœchiométrie relue dans les formules écrites,
-134 descripteurs compositionnels, classifieur de famille structurale validé par groupes
-chimiques et dans le temps, paramètre de maille calculé à partir des rayons de Shannon
-et validé sur 132 mailles mesurées sourcées, simulation de diffractogramme de poudre, et
-criblage de 740 853 compositions.
+Un **oxyde à haute entropie** (HEO) mélange au moins cinq métaux dans un même cristal. Les
+combinaisons se comptent par centaines de milliers, et la structure obtenue décide en grande partie
+des usages possibles. Ce projet aide à choisir **lesquelles valent la peine d'être synthétisées**.
+
+On saisit une formule, par exemple `(FeCoNiCrMn)3O4`. La page répond avec :
+
+- la **famille structurale** probable (spinelle, pérovskite, rocksalt, fluorine, pyrochlore,
+  lamellaire), sa probabilité, et un avertissement si la composition sort du domaine connu ;
+- la **maille** et la **densité** attendues, avec leur incertitude ;
+- le **diffractogramme** simulé, à comparer directement à une mesure de laboratoire ;
+- les compositions publiées les plus proches.
+
+Tout tient dans un fichier, [`app/heo_designer.html`](app/heo_designer.html), qui fonctionne sans
+installation ni connexion.
+
+## Comment ça marche
+
+1. **Une base de données** : 1 043 échantillons de 859 publications, dont la composition est relue dans
+   la formule écrite par les auteurs.
+2. **Un modèle** : 134 descripteurs de la composition (rayons, charges, électronégativités...)
+   entraînent des arbres de décision à reconnaître la famille.
+3. **De la physique** : la maille vient des rayons de Shannon ou d'un potentiel atomique (CHGNet), et
+   une règle publiée sur les rayons donne un second avis entre fluorine et pyrochlore.
+4. **Un criblage** : 740 853 compositions examinées, pour proposer des essais.
+5. **Des contrôles** : les critères de réussite sont écrits avant chaque calcul, dans
+   [`docs/protocoles/`](docs/protocoles), et les échecs sont publiés comme les succès.
+
+## Ce que ça vaut vraiment
+
+| Question | Réponse mesurée |
+|---|---|
+| Quelle famille, pour une composition jamais vue ? | juste **78,6 %** du temps sur 98 compositions publiées [68,2-88,7] ; 92,4 % en validation interne |
+| Où se trompe-t-il ? | surtout entre fluorine et pyrochlore ; 54 réponses justes sur 55 pour les autres familles |
+| La maille prédite est-elle bonne ? | écart moyen de 0,54 % sur 72 oxydes (Y,Sm,La,Ce,Pr)Oₓ mesurés |
+| Sait-il lire une vraie mesure de DRX ? | fluorine reconnue sur ces 72 oxydes ; maille affinée à 0,16 % près (0,10 % visé, non atteint) |
+| Prédit-il une activité catalytique ? | **non**, et il ne prétend pas le faire |
+
+## Nouveautés (décembre 2026)
+
+- **Premier test sur des compositions jamais vues.** Il ramène le score de 92,4 à 78,6 %, et montre où
+  le modèle se trompe ([protocole 11](docs/protocoles/11_test_externe.md)).
+- **Pyrochlores relus à la source.** Sept des 22 étiquettes douteuses étaient des fluorines. Corrigées,
+  elles portent le score à **87,8 %** dans un modèle réentraîné, pas encore publié : la version en ligne
+  reste gelée pour un [test aveugle en 2028](docs/protocoles/07_test_aveugle.md)
+  ([protocole 13](docs/protocoles/13_relecture_pyrochlores.md)).
+- **Règle des rayons** affichée en second avis entre fluorine et pyrochlore
+  ([protocole 12](docs/protocoles/12_regle_rayons.md)).
+- **Vrais diffractogrammes** : 35 mesures d'oxydes simples et 72 d'oxydes à haute entropie. Les pics
+  larges, le décalage de hauteur et les longueurs d'onde de synchrotron sont maintenant pris en charge
+  ([protocole 9](docs/protocoles/09_drx_reelle.md), [protocole 10](docs/protocoles/10_heo_mesures.md)).
+- **Page lisible sur téléphone.**
+
+À savoir : les étiquettes ajoutées ou relues l'ont été par un modèle de langue, souvent sur le seul
+résumé des articles. Elles attendent la validation d'un chimiste. Le détail est dans le
+[journal des modifications](CHANGELOG.md) et les [limites](#limites-à-lire-avant-usage).
 
 ## Choisir les prochains essais
 
@@ -30,13 +78,15 @@ python tools/discover.py --check
 python tools/discover.py --target 2.1 --out essai_01
 ```
 
-## Résultats principaux (v1.2)
+## Résultats détaillés (v1.2)
 
 | Sortie | Statut | Performance mesurée |
 |---|---|---|
 | Famille structurale (6 classes) | opérationnel | exactitude 92,4 % [IC 95 % 87,2-95,1], F1 macro 0,866 [0,757-0,906] (validation groupée par système et publication, étiquettes auditées) |
 | — sur des systèmes publiés après l'entraînement | opérationnel | 88,7 % [82,8-93,8] sur 186 systèmes inédits de 2025-2027 (présence des cations seule : 72,0 %) |
 | — sur des familles chimiques entières retirées | opérationnel | 90,8 % [86,5-94,4] (système publié le plus proche : 55,9 %) |
+| — **sur 98 compositions publiées, absentes de la base** (test externe) | à lire en premier | **78,6 % [68,2-88,7]** ; 54 / 55 hors fluorine et pyrochlore, 23 / 43 pour ces deux familles |
+| Fluorine ou pyrochlore, règle des rayons | second avis affiché | 77 / 84 sur des compositions jamais vues, quand elle s'applique (modèle : 47 / 84) ; critères d'intégration non tous atteints |
 | Pérovskite ou non | opérationnel | 98,9 % (règle de Goldschmidt optimisée sur la base : 95,0 %) |
 | Calibration des probabilités | opérationnel | erreur 0,055 → 0,028 (température ajustée sur d'autres systèmes) |
 | Paramètre de maille des spinelles (CHGNet) | opérationnel, ± 0,5 % | 0,35 % sur 13 spinelles HEO de maille mesurée ; échantillon interne +0,24 % |
@@ -101,9 +151,9 @@ les critères ; 318 lignes ont été relues contre le titre, la phrase source et
 - Familles, tirage aléatoire de 150 lignes : 1,3 % d'étiquettes fausses [0,4-4,7 %],
   4,7 % inutilisables [2,3-9,3 %] en comptant non-oxydes, multiphasés, placeholders et
   doublons. Strates `layered` et `pyrochlore` relues en entier.
-- **Pyrochlore** : 22 lignes sur 38 sont invérifiables, la source ne départageant pas
-  pyrochlore et fluorine défectueuse. Les métriques de cette famille sont à lire avec
-  cette réserve.
+- **Pyrochlore** : 22 lignes sur 38 étaient invérifiables sur le titre et la phrase source. Relues
+  à la source (protocole 13), 9 sont confirmées, 7 sont des fluorines, 6 restent ouvertes. La base
+  gelée garde ses étiquettes d'origine ; les verdicts sont dans `QC/relecture_pyrochlores.csv`.
 - Domaines, tirage stratifié de 48 lignes : **12,5 % faux** [5,9-24,7 %].
 - Corrections appliquées par `tools/clean_database.py` : 4 non-oxydes (fluorures,
   oxyhalogénures) et 3 placeholders de site écartés, 13 multiphasés sans famille,
@@ -242,6 +292,31 @@ calcul (rapport, §11 à §13) :
 
 La page affiche ces résultats dans une carte « Thermodynamique calculée ».
 
+### Test externe : ce que le modèle vaut sur du nouveau (protocoles 10 à 13)
+
+Tous les critères ont été écrits et enregistrés avant les calculs.
+
+- **Familles** (`docs/protocoles/11_test_externe.md`) : 98 compositions de 62 articles, dont le
+  système cationique est absent de la base. Le modèle tombe de 92,4 % à **78,6 %** ; le chiffre de la
+  validation croisée n'est pas confirmé. 17 des 21 erreurs opposent fluorine et pyrochlore, dont les
+  étiquettes sont fragiles dans la base (22 pyrochlores sur 38 invérifiables). Une moyenne de trois
+  modèles fait mieux (83,7 %), mais son gain en validation croisée n'est pas démontré : le modèle
+  publié est gardé. Les ensembles « garantis à 90 % » n'en contiennent que 78,6 %.
+- **Règle des rayons** (`docs/protocoles/12_regle_rayons.md`) : seuil publié de 1,46, sans paramètre
+  ajusté. Sur 106 fluorines et pyrochlores inédits, l'exactitude passe de 44 à 73 %
+  (+28 points [+14 ; +43]). Un critère sur trois est manqué : la règle est un second avis.
+- **Étiquettes relues** (`docs/protocoles/13_relecture_pyrochlores.md`) : réentraîné avec six
+  pyrochlores rendus aux fluorines, le modèle passe de 44 à **71 %** sur les 106 fluorines et
+  pyrochlores inédits (+26 points [+13 ; +40]) et de 78,6 à 87,8 % sur les 98 compositions. Seules
+  les fluorines y gagnent. Ce modèle n'est pas publié : la version en ligne reste gelée (protocole 7).
+- **Maille prédite** (`docs/protocoles/10_heo_mesures.md`) : sur 72 oxydes (Y,Sm,La,Ce,Pr)Ox mesurés
+  (Velasco et al., 2021), écart moyen de 0,54 %, corrélation de rang 0,84. L'écart est presque tout
+  entier un décalage constant ; la bibliothèque donne aussi CeO₂ 0,47 % plus petit que la référence
+  du dépôt.
+
+Limites : étiquettes externes lues dans des résumés par un modèle de langue, sans relecture par un
+chimiste ; beaucoup de zirconates, un seul rocksalt.
+
 ## Application
 
 `app/heo_designer.html` est un fichier unique sans dépendance réseau : il embarque la
@@ -296,10 +371,10 @@ r = Predictor().predict("(FeCoNiCrMn)3O4")
 r["family"], r["probability"], r["in_domain"], r["lattice"]["a"], r["lattice"]["density_g_cm3"]
 ```
 
-Les deux moteurs sont comparés à chaque commit sur les 1 241 compositions de la base et
+Les deux moteurs sont comparés à chaque commit sur les 1 238 compositions de la base et
 du jeu de contrôle, sur les lignes de tableau des 1 055 formules (caractère pour
-caractère), sur l'indexation de sept motifs mesurés synthétiques, et sur le modèle de
-maille seul dans 6 492 cas — chaque composition sous chacun des cinq prototypes, plus les
+caractère), sur l'indexation de sept motifs synthétiques et de 41 diffractogrammes mesurés, et sur le modèle de
+maille seul dans 6 322 cas — chaque composition sous chacun des cinq prototypes, plus les
 oxydes de référence : écart nul, remarques identiques au caractère près
 (`QC/parity_check.txt`).
 
@@ -314,6 +389,10 @@ oxydes de référence : écart nul, remarques identiques au caractère près
 | Dispersion entre laboratoires sur une même composition | 0,02 à 0,14 % en moyenne ; jusqu'à 1,5 % d'étendue pour (CoCrFeMnNi)₃O₄ | `QC/lattice_dataset.txt` |
 | Maille affinée sur motifs synthétiques propres (jeu vierge, 6 cas) | écart maximal 0,017 % (critère 0,05 %) | `QC/xrd_fit_validation.txt` |
 | Idem, motifs bruités | écart maximal 0,14 % (critère 0,25 %) | idem |
+| Maille affinée sur diffractogrammes **mesurés**, NiO ou MnO majoritaire (7 mesures) | écart maximal 0,04 % (critère 0,10 %) | `QC/xrd_real_validation.txt` |
+| Idem, NiO à 10 à 40 % ou MnO en proportion inconnue (10 mesures) | écart maximal 0,21 % (critère 0,25 %) | idem |
+| Idem, jeu vierge : deux spinelles, huit témoins sans phase cubique | 2 / 2 reconnus, 0,02 et 0,01 % ; aucune fausse annonce | idem |
+| Phase majoritaire annoncée comme structure principale | 5 / 7 : **critère non atteint** (NiO masqué par Bi₂O₃, annoncé « présent dans un mélange ») | idem |
 | Raies d'une phase étrangère signalées | 4 / 4, aucune fausse alerte | idem |
 
 L'onglet « Candidats criblés » montre les **4 030 candidats exportés** — un
@@ -371,6 +450,11 @@ python tools/validate_lattice.py        # modèle de maille (QC/lattice_validati
 python tools/learn_lattice_correction.py  # correction apprise de la maille (QC/lattice_correction.txt)
 python tools/validate_density.py        # densité théorique (QC/density_validation.txt)
 python tools/validate_xrd_fit.py        # affinement de maille (QC/xrd_fit_validation.txt)
+python tools/validate_xrd_real.py       # idem, diffractogrammes mesurés (QC/xrd_real_validation.txt)
+python tools/validate_kit2021.py        # 72 vrais HEO : maille et diffractogrammes (QC/kit2021_validation.txt)
+python tools/external_test.py           # familles sur 98 compositions inédites (QC/external_test.txt)
+python tools/radius_rule_test.py        # fluorine ou pyrochlore (QC/radius_rule_test.txt)
+python tools/pyrochlore_review.py       # pyrochlores relus à la source (QC/relecture_pyrochlores.txt)
 python tools/parity_check.py            # parité Python / JavaScript (nécessite node >= 20)
 python -m pytest tests -q
 ```
@@ -435,9 +519,13 @@ Le détail complet, les contrôles physiques et les pièges de portage sont dans
   sous cet écart.
 - La densité théorique suppose le sous-réseau d'oxygène complet ; une fluorine riche en
   cations trivalents est plus légère (jusqu'à environ 4 %).
-- L'indexation d'un diffractogramme mesuré n'est validée que sur des **motifs
-  synthétiques** — le dépôt ne contient aucun fichier de diffraction réel. Elle ne lit
-  que la position des pics, sur des prototypes cubiques, une phase à la fois.
+- L'indexation d'un diffractogramme est validée sur des motifs synthétiques, 35 mesures d'oxydes
+  simples et de mélanges (`docs/protocoles/09_drx_reelle.md`) et 72 vrais oxydes à haute entropie,
+  **tous des fluorines d'un même système**. Sur ces derniers, la maille affinée n'atteint pas le
+  critère de 0,10 % (médiane 0,16 %) et l'incertitude affichée est trop étroite une fois sur quatre.
+  Elle ne lit que la position des pics, sur
+  des prototypes cubiques. Dans un mélange, une phase cubique à 30 % en masse
+  ou moins n'a pas été annoncée (elle l'est à 40 %).
 - Les grandeurs calculées (`thermo/`) viennent d'un potentiel appris, pas de la DFT ;
   ses erreurs redox brutes atteignent 0,7 eV/O et ne sont corrigées que pour Co, Fe et
   Mn (rapport, §11.2).

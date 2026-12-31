@@ -59,6 +59,12 @@ jobs:
       - name: Lattice-refinement validation report is up to date and its criteria met
         run: python tools/validate_xrd_fit.py --check
 
+      - name: Validation on measured diffraction patterns is up to date
+        run: python tools/validate_xrd_real.py --check
+
+      - name: Validation on 72 measured high-entropy oxides is up to date
+        run: python tools/validate_kit2021.py --check
+
       - name: Measured-lattice dataset is valid and its report up to date
         run: python tools/lattice_dataset.py --check
 
@@ -87,6 +93,15 @@ jobs:
 
       - name: Physical descriptor report is up to date
         run: python tools/physical_descriptors.py --check
+
+      - name: External test of the family classifier is up to date
+        run: python tools/external_test.py --check
+
+      - name: Fluorite / pyrochlore radius rule test is up to date
+        run: python tools/radius_rule_test.py --check
+
+      - name: Pyrochlore labels re-read at the source, effect is up to date
+        run: python tools/pyrochlore_review.py --check
 
       - name: Frozen domain candidate list is reproducible
         run: python tools/domain_candidates.py --check

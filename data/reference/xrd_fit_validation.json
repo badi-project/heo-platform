@@ -5,8 +5,8 @@
  },
  "set1_used_for_corrections": {
   "n": 10,
-  "clean_max_pct": 0.011,
-  "noisy_max_pct": 0.201,
+  "clean_max_pct": 0.019,
+  "noisy_max_pct": 0.129,
   "foreign_found": 4,
   "foreign_total": 4,
   "false_alarms": 0,
@@ -15,8 +15,8 @@
  },
  "set2_untouched": {
   "n": 6,
-  "clean_max_pct": 0.017,
-  "noisy_max_pct": 0.141,
+  "clean_max_pct": 0.025,
+  "noisy_max_pct": 0.125,
   "foreign_found": 4,
   "foreign_total": 4,
   "false_alarms": 0,

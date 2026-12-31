@@ -15,6 +15,11 @@
 - Famille : exactitude 92,4 % [87,2-95,1] ; meilleur que le système publié le plus proche
   et que la présence des cations ; pas distinguable de 9 descripteurs classiques ni d'une
   logistique (`QC/training_report.txt`, protocole 2).
+- **Famille, test externe** (98 compositions absentes de la base, `QC/external_test.txt`) : 78,6 %
+  [68,2-88,7]. Fluorine 0,56, pyrochlore 0,50 ; les quatre autres familles : 54 sur 55. Pour
+  fluorine et pyrochlore, lire aussi la règle des rayons (`QC/radius_rule_test.txt`).
+  Six étiquettes « pyrochlore » de la base sont fausses (`QC/relecture_pyrochlores.csv`) ; corrigées,
+  elles portent ce score à 87,8 % [80,6-93,9], dans un modèle non publié.
 - Domaine, validation croisée (`QC/domain_model.txt`, protocole 3) : critère atteint pour
   batteries, barrières thermiques, diélectriques, photocatalyse, SOFC/PCFC (de justesse) ;
   non atteint pour électrocatalyse de l'oxygène, magnétisme, catalyse thermique,

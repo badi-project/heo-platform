@@ -118,12 +118,33 @@ observée.</p>
 <p>Le fichier chargé (deux colonnes 2θ et intensité, ou .xrdml) est lissé, son fond
 retiré, la raie Kα₂ retirée quand elle est présente ; ses pics sont indexés sur chacun
 des cinq prototypes cubiques en partant de la maille prédite, et la maille est affinée
-par moindres carrés, avec un décalage de zéro. Les pics qu'aucune réflexion n'explique
+par moindres carrés, avec un décalage constant ou en cos θ (échantillon hors de l'axe). Les pics qu'aucune réflexion n'explique
 sont signalés : phase secondaire possible, ou distorsion de la maille. Sur des motifs
 synthétiques de maille connue jamais vus pendant la mise au point, l'écart maximal est
 de {{fit_clean_max}} % (motifs propres) et {{fit_noisy_max}} % (motifs bruités). <b>Ce n'est pas
-un affinement de Rietveld</b>, et aucun diffractogramme réel n'a encore servi à le
-vérifier.</p>
+un affinement de Rietveld</b>.</p>
+<p>L'outil a aussi été jugé sur 35 diffractogrammes mesurés, publiés par des tiers
+(<code>QC/xrd_real_validation.txt</code>) : quand NiO ou MnO est majoritaire, la maille
+affinée est à moins de 0,04 % de la référence ; elle reste à moins de 0,21 % quand il ne pèse
+que 10 à 40 % du mélange. Aucune structure cubique n'est annoncée sur les 16 témoins qui n'en
+contiennent pas.</p>
+<p>Sur 72 oxydes à haute entropie (Y,Sm,La,Ce,Pr)O<sub>x</sub> mesurés au synchrotron
+(<code>QC/kit2021_validation.txt</code>), la fluorine est reconnue 72 fois sur 72, et la maille
+affinée est à 0,16 % près (médiane) de la valeur publiée : le critère de 0,10 % n'est pas atteint.
+La maille prédite par la seule composition est à 0,54 % près et suit bien la composition
+(corrélation de rang 0,84).</p>
+<h3>Test sur des compositions jamais vues</h3>
+<p>Sur 98 compositions publiées dont le système est absent de la base
+(<code>QC/external_test.txt</code>), le modèle donne la bonne famille dans <b>78,6 %</b> des cas
+[68,2-88,7], moins que les 92,4 % de la validation croisée. Spinelles, pérovskites, rocksalt et
+lamellaires : 54 sur 55. <b>L'erreur vient presque toute de la frontière fluorine / pyrochlore.</b>
+Pour ces deux familles, la page affiche un second avis, la règle des rayons
+(<code>QC/radius_rule_test.txt</code>). Elle n'a pas passé tous les critères fixés d'avance : elle
+ne remplace donc pas la décision du modèle.</p>
+<p>Une partie de cette erreur vient des données : sept des 22 pyrochlores douteux de la base, relus dans
+les articles, sont des fluorines (<code>QC/relecture_pyrochlores.txt</code>). Corriger ces étiquettes
+porte le score à 87,8 % [80,6-93,9] sur les mêmes compositions. Le modèle de cette page ne les intègre
+pas encore : il reste gelé pour un test aveugle prévu en 2028.</p>
 
 <h3>Thermodynamique calculée (potentiel interatomique CHGNet)</h3>
 <p>Pour les cations des systèmes rocksalt et spinelle ({{th_elements}}), la carte « Thermodynamique

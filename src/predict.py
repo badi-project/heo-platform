@@ -25,6 +25,7 @@ import features
 import formula
 import lattice
 import radii
+import radius_rule
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MIN_CATIONS = 4          # the page refuses to predict below four cations; so does this
@@ -397,7 +398,12 @@ class Predictor:
         else:
             text = str(composition).strip()
             raw = formula.cation_fractions(text, self.elements)
-            flags = sorted(formula.parse(text, self.elements).flags)
+            parsed = formula.parse(text, self.elements)
+            flags = sorted(parsed.flags)
+            if raw and parsed.non_oxide:
+                raise PredictionError("pas un oxyde : " + ", ".join(parsed.non_oxide)
+                                      + " sans oxygène dans la formule ; le modèle ne connaît "
+                                      "que des oxydes")
         unknown = sorted(e for e in raw if e not in self.elements)
         if unknown:
             raise PredictionError("cation sans propriétés tabulées : " + ", ".join(unknown))
@@ -483,12 +489,18 @@ class Predictor:
                             f"{TRAINED_MIN_CATIONS} cations ou plus")
         if probs[order[0]] - probs[order[1]] < 0.25:
             warnings.append(f"prédiction peu tranchée entre {top} et {classes[order[1]]}")
+        # second opinion, shown beside the prediction and never in its place: protocol 12
+        advised, ratio = radius_rule.arbitrate(top, frac, self.elements)
+        if advised != top:
+            warnings.append(f"règle des rayons : plutôt {advised} (rA/rB = {ratio:.3f}) ; entre ces "
+                            "deux familles, elle est plus fiable que le modèle")
 
         return {
             "formula": text, "fractions": frac, "flags": flags,
             "family": top, "probability": probs[order[0]],
             "probabilities": {classes[i]: probs[i] for i in order},
             "margin": probs[order[0]] - probs[order[1]],
+            "radius_rule": {"family": advised, "ratio": ratio} if ratio is not None else None,
             "ad_distance": d, "ad_threshold": self.ad["threshold"], "in_domain": in_domain,
             "known_entries": self.known_entries(frac),
             "lattice": cell,
