@@ -1,0 +1,46 @@
+Relecture a la source des etiquettes « pyrochlore »
+protocole et criteres : docs/protocoles/13_relecture_pyrochlores.md ; verdicts : QC/relecture_pyrochlores.csv
+relecteur : Claude (modele de langue), a faire valider par un chimiste
+
+pyrochlores de la base avant audit : 38 lignes -> pyrochlore 20, fluorite 7, inverifiable 7, autre 2, multiphase 2
+  dont invérifiables au protocole 1 : 22 -> pyrochlore 9, fluorite 7, inverifiable 6
+fluorines de formule A2B2O7 ou RE3BO7, relues par symetrie : 9 -> fluorite 9
+niveaux de preuve : A 38, B 3, C 6
+
+Lignes presentes dans la base publiee dont l'etiquette change
+   CuCeZrLaCrO_x                                                  pyrochlore -> hors apprentissage
+   (La0.25Sm0.25Gd0.25Yb0.25)2Ce2+xO7+2x                          pyrochlore -> fluorite
+   (Sm0.2Gd0.2Dy0.2Er0.2Yb0.2)2Zr2O7                              pyrochlore -> fluorite
+   (Gd0.2Dy0.2Y0.2Yb0.2Lu0.2)2GdTaO7                              pyrochlore -> fluorite
+   (Gd0.2Y0.2Er0.2Tm0.2Yb0.2)2Zr2O7                               pyrochlore -> fluorite
+   (Gd0.25Sm0.25Yb0.25Y0.25)3TaO7                                 pyrochlore -> fluorite
+   (La0.2Pr0.2Nd0.2Yb0.2Lu0.2)2GdTaO7                             pyrochlore -> fluorite
+
+Regle des rayons (protocole 12) contre les verdicts relus, compositions distinctes
+   accord : 27 / 33
+   ecart : (Cr0.25Mn0.25Fe0.25Co0.25)2Ce2O7                           article pyrochlore, regle fluorite (rA/rB 1.725, charge 5.75)
+   ecart : Y₀.₄Er₀.₄Tm₀.₄Yb₀.₄Lu₀.₄Mn₂O₇                              article pyrochlore, regle fluorite (rA/rB 1.544, charge 6.00)
+   ecart : Nd₂(Ti₀.₂Nb₀.₂Sn₀.₂Hf₀.₂Zr₀.₂)₂O₇₊ₓ                        article pyrochlore, regle fluorite (rA/rB 1.648, charge 7.20)
+   ecart : La2(Zr0.2Ti0.2Y0.2Yb0.2Nb0.2)2O7                           article pyrochlore, regle fluorite (rA/rB 1.554, charge 6.80)
+   ecart : (Gd1/2Lu1/2)2(Ti1/3Zr1/3Hf1/3)2O7                          article fluorite, regle pyrochlore (rA/rB 1.496, charge 7.00)
+   ecart : (La0.2Nd0.2Sm0.2Gd0.2Yb0.2)2Zr2O7                          article fluorite, regle pyrochlore (rA/rB 1.496, charge 7.00)
+
+Effet sur le modele : 161 compositions externes, systemes absents de la base
+                                        fluorines et pyrochlores   autres familles   ensemble
+   M0 etiquettes actuelles                0.443 (n = 106)          0.982 (n = 55)    0.627
+   M1 etiquettes relues                   0.708 (n = 106)          0.982 (n = 55)    0.801
+   M2 relues, invérifiables retires       0.717 (n = 106)          0.982 (n = 55)    0.807
+   M0 puis regle des rayons               0.726 (n = 106)          0.982 (n = 55)    0.814
+   M1 puis regle des rayons               0.783 (n = 106)          0.982 (n = 55)    0.851
+
+Detail
+   98 compositions du protocole 11, toutes familles : M0 0.786, M1 0.878 [0.806-0.939]
+   fluorite    n = 57 : M0 0.404, M1 0.912 ; erreurs de M1 : pyrochlore 4, perovskite 1
+   pyrochlore  n = 49 : M0 0.490, M1 0.469 ; erreurs de M1 : perovskite 16, fluorite 10
+   M2 contre M0, fluorines et pyrochlores : +0.274 [+0.126 ; +0.411]
+
+Criteres
+   1 M1 contre M0, fluorines et pyrochlores : +0.264 [+0.132 ; +0.398]            -> atteint
+   2 autres familles : perte de 0.0 point(s), au plus 1                           -> atteint
+
+genere par tools/pyrochlore_review.py

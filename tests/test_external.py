@@ -59,3 +59,14 @@ def test_measured_high_entropy_oxide_at_a_synchrotron_wavelength():
 def test_impossible_wavelength_is_refused(bad):
     with pytest.raises(ValueError):
         xrdfit.radiation_lines(bad)
+
+
+def test_every_pyrochlore_label_was_reread_with_a_source():
+    path = os.path.join(ROOT, "QC", "%s.csv")
+    review = list(csv.DictReader(open(path % "relecture_pyrochlores", encoding="utf-8")))
+    audit = [r for r in csv.DictReader(open(path % "audit_etiquettes", encoding="utf-8")) if r["proto"] == "pyrochlore"]
+    mine = [r for r in review if r["etiquette_base"] == "pyrochlore"]
+    assert [(r["doi"], r["formula_text"]) for r in mine] == [(r["doi"], r["formula_text"]) for r in audit]
+    for r in review:
+        assert r["source"].startswith("https://") and r["constat"] and r["lecture"]
+        assert r["niveau"] in "ABC" and (r["niveau"] != "C" or r["verdict_relecture"] == "inverifiable")

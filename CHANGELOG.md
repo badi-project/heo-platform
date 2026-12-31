@@ -4,6 +4,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté — pyrochlores relus à la source (protocole 13)
+
+- `QC/relecture_pyrochlores.csv` : 38 pyrochlores et 9 fluorines relus dans les articles, une source
+  par ligne. Sept « pyrochlores » sont des fluorines.
+- `tools/pyrochlore_review.py` : effet mesuré sur 161 compositions externes. Fluorines et pyrochlores
+  44 → 71 %. Base et modèle publiés inchangés.
+
 ### Ajouté — test sur des compositions jamais vues (protocoles 10 à 12)
 
 - `data/external/` : 161 compositions publiées, absentes de la base, en trois jeux étiquetés avant

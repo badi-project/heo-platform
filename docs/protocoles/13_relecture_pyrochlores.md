@@ -53,3 +53,32 @@ erreurs ont déjà été vues, mais aucune étiquette de la base n'est choisie d
 
 M1 n'est proposé comme prochain modèle que si les deux sont atteints. Si le gain est nul,
 l'hypothèse « ces étiquettes sont la racine du problème » est fausse, et c'est écrit ainsi.
+
+## Résultat — 31 décembre 2026
+
+`QC/relecture_pyrochlores.csv` (une source par ligne), `QC/relecture_pyrochlores.txt`.
+
+- Des 22 lignes invérifiables, 16 sont tranchées : **9 pyrochlores confirmés, 7 fluorines
+  étiquetées à tort**, 6 restent ouvertes. Une ligne jugée correcte au protocole 1 est multiphasée.
+- Les 9 fluorines relues par symétrie sont toutes confirmées.
+- **Les deux critères sont atteints.** Fluorines et pyrochlores externes : 0,443 → 0,708,
+  +0,264 [+0,132 ; +0,398] ; aucune perte ailleurs. Six lignes passent à fluorine dans la base,
+  une sort de l'apprentissage.
+- **Le gain porte sur les seules fluorines** (0,404 → 0,912). Les pyrochlores ne progressent pas
+  (0,490 → 0,469) : seize sont encore pris pour des pérovskites, dont treize au bismuth ou au
+  plomb. La base ne contient qu'un pyrochlore au bismuth et aucun au plomb. Les étiquettes fausses
+  n'expliquent donc qu'une partie du problème ; le reste demande de nouveaux exemples.
+
+Contrôle ajouté **après** lecture du résultat (`--control`) : six étiquettes déplacées au hasard
+parmi les autres pyrochlores, 60 tirages, donnent 0,486 en moyenne et 0,585 au mieux. Le gain
+vient des étiquettes corrigées, pas du simple rééquilibrage.
+
+## Limites
+
+- Relecteur : Claude, pas un chimiste. Beaucoup d'auteurs concluent « fluorine » ou « pyrochlore »
+  par DRX seule, dont les raies de surstructure sont faibles ; l'étiquette vaut ce que vaut l'article.
+- Plusieurs articles payants n'ont été lus qu'en résumé ou en extraits, parfois à travers l'outil
+  de lecture automatique ; la colonne `lecture` le dit.
+- `(Cr,Mn,Fe,Co)₂Ce₂O₇` est nommé pyrochlore par ses auteurs, mais des cations 3d sur ce site sont
+  inhabituels : à vérifier en premier par un chimiste.
+- Les erreurs des jeux externes étaient connues avant ce protocole.

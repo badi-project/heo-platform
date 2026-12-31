@@ -100,5 +100,8 @@ jobs:
       - name: Fluorite / pyrochlore radius rule test is up to date
         run: python tools/radius_rule_test.py --check
 
+      - name: Pyrochlore labels re-read at the source, effect is up to date
+        run: python tools/pyrochlore_review.py --check
+
       - name: Frozen domain candidate list is reproducible
         run: python tools/domain_candidates.py --check

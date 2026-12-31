@@ -103,9 +103,9 @@ les critères ; 318 lignes ont été relues contre le titre, la phrase source et
 - Familles, tirage aléatoire de 150 lignes : 1,3 % d'étiquettes fausses [0,4-4,7 %],
   4,7 % inutilisables [2,3-9,3 %] en comptant non-oxydes, multiphasés, placeholders et
   doublons. Strates `layered` et `pyrochlore` relues en entier.
-- **Pyrochlore** : 22 lignes sur 38 sont invérifiables, la source ne départageant pas
-  pyrochlore et fluorine défectueuse. Les métriques de cette famille sont à lire avec
-  cette réserve.
+- **Pyrochlore** : 22 lignes sur 38 étaient invérifiables sur le titre et la phrase source. Relues
+  à la source (protocole 13), 9 sont confirmées, 7 sont des fluorines, 6 restent ouvertes. La base
+  gelée garde ses étiquettes d'origine ; les verdicts sont dans `QC/relecture_pyrochlores.csv`.
 - Domaines, tirage stratifié de 48 lignes : **12,5 % faux** [5,9-24,7 %].
 - Corrections appliquées par `tools/clean_database.py` : 4 non-oxydes (fluorures,
   oxyhalogénures) et 3 placeholders de site écartés, 13 multiphasés sans famille,
@@ -244,7 +244,7 @@ calcul (rapport, §11 à §13) :
 
 La page affiche ces résultats dans une carte « Thermodynamique calculée ».
 
-### Test externe : ce que le modèle vaut sur du nouveau (protocoles 10 à 12)
+### Test externe : ce que le modèle vaut sur du nouveau (protocoles 10 à 13)
 
 Tous les critères ont été écrits et enregistrés avant les calculs.
 
@@ -257,6 +257,10 @@ Tous les critères ont été écrits et enregistrés avant les calculs.
 - **Règle des rayons** (`docs/protocoles/12_regle_rayons.md`) : seuil publié de 1,46, sans paramètre
   ajusté. Sur 106 fluorines et pyrochlores inédits, l'exactitude passe de 44 à 73 %
   (+28 points [+14 ; +43]). Un critère sur trois est manqué : la règle est un second avis.
+- **Étiquettes relues** (`docs/protocoles/13_relecture_pyrochlores.md`) : réentraîné avec six
+  pyrochlores rendus aux fluorines, le modèle passe de 44 à **71 %** sur les 106 fluorines et
+  pyrochlores inédits (+26 points [+13 ; +40]) et de 78,6 à 87,8 % sur les 98 compositions. Seules
+  les fluorines y gagnent. Ce modèle n'est pas publié : la version en ligne reste gelée (protocole 7).
 - **Maille prédite** (`docs/protocoles/10_heo_mesures.md`) : sur 72 oxydes (Y,Sm,La,Ce,Pr)Ox mesurés
   (Velasco et al., 2021), écart moyen de 0,54 %, corrélation de rang 0,84. L'écart est presque tout
   entier un décalage constant ; la bibliothèque donne aussi CeO₂ 0,47 % plus petit que la référence
@@ -402,6 +406,7 @@ python tools/validate_xrd_real.py       # idem, diffractogrammes mesurés (QC/xr
 python tools/validate_kit2021.py        # 72 vrais HEO : maille et diffractogrammes (QC/kit2021_validation.txt)
 python tools/external_test.py           # familles sur 98 compositions inédites (QC/external_test.txt)
 python tools/radius_rule_test.py        # fluorine ou pyrochlore (QC/radius_rule_test.txt)
+python tools/pyrochlore_review.py       # pyrochlores relus à la source (QC/relecture_pyrochlores.txt)
 python tools/parity_check.py            # parité Python / JavaScript (nécessite node >= 20)
 python -m pytest tests -q
 ```
