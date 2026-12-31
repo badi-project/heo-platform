@@ -14,16 +14,16 @@ au seuil de detection) ; le jeu 2, reexecute, a rendu exactement les memes chiff
 ===== jeu 1 (a servi aux corrections) =====
 1. Motifs propres (5 000 coups au pic le plus fort)
    compose                 prototype    a vrai   a depart   a affine    ecart   +/-affiche  zero vrai/trouve  reflexions  1er prototype  non indexes  K-alpha2 retiree
-   (CoCuFeMnNi)3O4         spinel       8.3602    8.2859     8.3615  +0.016 %    0.0042   -0.05 / -0.05     12 / 12     spinel           0        oui
-   (AlCoCrFeMgNi)3O4       spinel       8.1900    8.2410     8.1898  -0.002 %    0.0041   +0.00 / -0.00     11 / 11     spinel           0        oui
-   (CoCuLiMgNiZn)O         rocksalt     4.2100    4.1950     4.2092  -0.019 %    0.0021   +0.08 / +0.08      5 / 5      rocksalt         0        oui
-   (CoMgMnNiZn)O           rocksalt     4.2700    4.2900     4.2698  -0.004 %    0.0021   +0.00 / -0.00      5 / 5      rocksalt         0        oui
-   (CeLaPrSmY)O2           fluorite     5.4800    5.5000     5.4799  -0.003 %    0.0027   -0.03 / -0.03      8 / 8      fluorite         0        oui
-   (CeGdHfYZr)O2           fluorite     5.2900    5.2698     5.2900  -0.001 %    0.0026   +0.00 / +0.00      7 / 7      fluorite         0        oui
-   (GdLaNdSmY)CoO3         perovskite   3.8000    3.7393     3.8004  +0.010 %    0.0019   +0.00 / +0.00      9 / 9      perovskite       0        oui
-   Ba(HfNbSnTiZr)O3        perovskite   4.1200    4.0949     4.1196  -0.009 %    0.0021   +0.04 / +0.03      6 / 6      perovskite       0        oui
-   (DyErGdHoY)2Ti2O7       pyrochlore  10.1000   10.1457    10.1002  +0.002 %    0.0051   +0.00 / +0.00     15 / 15     pyrochlore       0        oui
-   (CeEuLaNdSm)2Sn2O7      pyrochlore  10.6000   10.5524    10.6013  +0.012 %    0.0053   -0.06 / -0.06     10 / 10     pyrochlore       0        oui
+   (CoCuFeMnNi)3O4         spinel       8.3602    8.2859     8.3615  +0.016 %    0.0084   -0.05 / -0.05     12 / 12     spinel           0        oui
+   (AlCoCrFeMgNi)3O4       spinel       8.1900    8.2410     8.1898  -0.002 %    0.0082   +0.00 / -0.00     11 / 11     spinel           0        oui
+   (CoCuLiMgNiZn)O         rocksalt     4.2100    4.1950     4.2092  -0.019 %    0.0042   +0.08 / +0.08      5 / 5      rocksalt         0        oui
+   (CoMgMnNiZn)O           rocksalt     4.2700    4.2900     4.2698  -0.004 %    0.0043   +0.00 / -0.00      5 / 5      rocksalt         0        oui
+   (CeLaPrSmY)O2           fluorite     5.4800    5.5000     5.4799  -0.003 %    0.0055   -0.03 / -0.03      8 / 8      fluorite         0        oui
+   (CeGdHfYZr)O2           fluorite     5.2900    5.2698     5.2900  -0.001 %    0.0053   +0.00 / +0.00      7 / 7      fluorite         0        oui
+   (GdLaNdSmY)CoO3         perovskite   3.8000    3.7393     3.8004  +0.010 %    0.0038   +0.00 / +0.00      9 / 9      perovskite       0        oui
+   Ba(HfNbSnTiZr)O3        perovskite   4.1200    4.0949     4.1196  -0.009 %    0.0041   +0.04 / +0.03      6 / 6      perovskite       0        oui
+   (DyErGdHoY)2Ti2O7       pyrochlore  10.1000   10.1457    10.1002  +0.002 %    0.0101   +0.00 / +0.00     15 / 15     pyrochlore       0        oui
+   (CeEuLaNdSm)2Sn2O7      pyrochlore  10.6000   10.5524    10.6013  +0.012 %    0.0106   -0.06 / -0.06     10 / 10     pyrochlore       0        oui
    ecart maximal 0.019 % (critere 0.05 %) -> atteint
    3. prototype vrai classe premier : 10 / 10 -> atteint
    4. pics signales a tort comme non indexes : 0 -> atteint
@@ -64,12 +64,12 @@ Bilan jeu 1 (a servi aux corrections) : 1 exactitude, motifs propres : atteint ;
 ===== jeu 2 (vierge) =====
 1. Motifs propres (5 000 coups au pic le plus fort)
    compose                 prototype    a vrai   a depart   a affine    ecart   +/-affiche  zero vrai/trouve  reflexions  1er prototype  non indexes  K-alpha2 retiree
-   (CoCrFeMnZn)3O4         spinel       8.3700    8.3637     8.3694  -0.008 %    0.0042   +0.03 / +0.03     12 / 12     spinel           0        oui
-   (CoFeGaMgNi)3O4 mono.   spinel       8.3100    8.2808     8.3103  +0.004 %    0.0042   +0.00 / +0.00     11 / 12     spinel           0        non
-   (CoCuMgNiZn)O mono.     rocksalt     4.2400    4.2500     4.2400  -0.000 %    0.0021   -0.04 / -0.04      5 / 5      rocksalt         0        non
-   (CeLaNdPrY)O2 pas 0,05  fluorite     5.5000    5.5132     5.4986  -0.025 %    0.0027   +0.00 / +0.02      8 / 8      fluorite         0        non  (a tort)
-   (BaCaLaNaSr)TiO3 Co     perovskite   3.9100    3.8925     3.9106  +0.015 %    0.0020   +0.00 / +0.01      7 / 7      perovskite       0        oui
-   (GdLaNdSmY)2Zr2O7       pyrochlore  10.5500   10.5841    10.5495  -0.004 %    0.0053   +0.07 / +0.07     11 / 11     pyrochlore       0        oui
+   (CoCrFeMnZn)3O4         spinel       8.3700    8.3637     8.3694  -0.008 %    0.0084   +0.03 / +0.03     12 / 12     spinel           0        oui
+   (CoFeGaMgNi)3O4 mono.   spinel       8.3100    8.2808     8.3103  +0.004 %    0.0083   +0.00 / +0.00     11 / 12     spinel           0        non
+   (CoCuMgNiZn)O mono.     rocksalt     4.2400    4.2500     4.2400  -0.000 %    0.0042   -0.04 / -0.04      5 / 5      rocksalt         0        non
+   (CeLaNdPrY)O2 pas 0,05  fluorite     5.5000    5.5132     5.4986  -0.025 %    0.0055   +0.00 / +0.02      8 / 8      fluorite         0        non  (a tort)
+   (BaCaLaNaSr)TiO3 Co     perovskite   3.9100    3.8925     3.9106  +0.015 %    0.0039   +0.00 / +0.01      7 / 7      perovskite       0        oui
+   (GdLaNdSmY)2Zr2O7       pyrochlore  10.5500   10.5841    10.5495  -0.004 %    0.0105   +0.07 / +0.07     11 / 11     pyrochlore       0        oui
    ecart maximal 0.025 % (critere 0.05 %) -> atteint
    3. prototype vrai classe premier : 6 / 6 -> atteint
    4. pics signales a tort comme non indexes : 0 -> atteint
@@ -100,7 +100,7 @@ Bilan jeu 1 (a servi aux corrections) : 1 exactitude, motifs propres : atteint ;
 Bilan jeu 2 (vierge) : 1 exactitude, motifs propres : atteint ; 3 prototype vrai en tete : atteint ; 4a aucune fausse alerte : atteint ; 2 exactitude, motifs bruites : atteint ; 4b raies etrangeres signalees : atteint ; 5 depart eloigne : atteint
 
 Lecture : l'incertitude affichee est la plus grande de l'erreur statistique de l'ajustement et de
-l'exactitude etablie ici : 0.05 % de a quand le rapport signal sur bruit du pic le plus fort atteint 500,
+l'exactitude etablie ici : 0.10 % de a quand le rapport signal sur bruit du pic le plus fort atteint 500,
 0.25 % en dessous. Les motifs propres ci-dessus ont un rapport de 579 a 793, les motifs bruites de 74 a 112 ;
 sous 70, les donnees sont plus bruitees que tout ce qui a ete verifie et la page le signale.
 Incertitude affichee >= ecart reel : 32 cas sur 32 (les deux jeux, propres et bruites).

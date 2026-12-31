@@ -3,36 +3,36 @@ protocole et criteres : docs/protocoles/09_drx_reelle.md ; donnees : data/refere
 
 Phase cubique connue (P majoritaire, M minoritaire), indexee en rocksalt
   gr fichier                                                 S/B  1er prototype  score   a affine    ecart  +/-affiche   zero  raies  non indexes
-  P  MnO.xy                                                    2635  rocksalt      1.00     4.4449   -0.025 %    0.0022  +0.02     7        0
+  P  MnO.xy                                                    2635  rocksalt      1.00     4.4449   -0.025 %    0.0044  +0.02     7        0
   P  NiO_0p6007-Bi2O3_0p4008--2min.xrdml                        409  rocksalt      0.47     4.1765   -0.037 %    0.0104  +0.34     5       12
-  P  NiO_0p6007-Bi2O3_0p4008--8min.xrdml                        619  rocksalt      0.52     4.1773   -0.016 %    0.0045  +0.34     5        9
-  P  NiO_0p7028-La(OH)3_0p1010-ZnO_0p2000--2min.xrdml           633  rocksalt      0.63     4.1764   -0.037 %    0.0021  +0.05     6       13
-  P  NiO_0p7028-La(OH)3_0p1010-ZnO_0p2000--8min.xrdml          1063  rocksalt      0.63     4.1764   -0.037 %    0.0021  +0.06     6       14
-  P  V2O5_0p4005-NiO_0p6016--2min.xrdml                         644  rocksalt      0.75     4.1772   -0.018 %    0.0021  +0.11     6       11
-  P  V2O5_0p4005-NiO_0p6016--8min.xrdml                        1227  rocksalt      0.73     4.1765   -0.036 %    0.0021  +0.10     6       14
-  M  Li2MnO3+MnO+TiO2.xy                                       1129  rocksalt      0.76     4.4450   -0.023 %    0.0022  +0.02     7        7
+  P  NiO_0p6007-Bi2O3_0p4008--8min.xrdml                        619  rocksalt      0.41     4.1769   -0.026 %    0.0044  +0.33     6       33
+  P  NiO_0p7028-La(OH)3_0p1010-ZnO_0p2000--2min.xrdml           633  rocksalt      0.63     4.1764   -0.037 %    0.0042  +0.05     6       13
+  P  NiO_0p7028-La(OH)3_0p1010-ZnO_0p2000--8min.xrdml          1063  rocksalt      0.63     4.1764   -0.037 %    0.0042  +0.06     6       14
+  P  V2O5_0p4005-NiO_0p6016--2min.xrdml                         644  rocksalt      0.75     4.1772   -0.018 %    0.0042  +0.11     6       11
+  P  V2O5_0p4005-NiO_0p6016--8min.xrdml                        1227  rocksalt      0.73     4.1765   -0.036 %    0.0042  +0.10     6       14
+  M  Li2MnO3+MnO+TiO2.xy                                       1129  rocksalt      0.76     4.4450   -0.023 %    0.0044  +0.02     7        7
   M  NiO_0p1031-La(OH)3_0p2025-TiO2_0p7014--2min.xrdml          482  pyrochlore    0.03     4.1693   -0.208 %    0.0104  +0.00     3       19
   M  NiO_0p1031-La(OH)3_0p2025-TiO2_0p7014--8min.xrdml          915  pyrochlore    0.03     4.1696   -0.201 %    0.0104  +0.00     3       24
-  M  NiO_0p2030-Li2CO3_0p2999-TiO2_0p5025--2min.xrdml           566  rocksalt      0.23     4.1742   -0.090 %    0.0036  +0.05     5       14
-  M  NiO_0p2030-Li2CO3_0p2999-TiO2_0p5025--8min.xrdml          1071  rocksalt      0.22     4.1745   -0.083 %    0.0025  +0.06     5       18
-  M  NiO_0p3035-Bi2O3_0p3016-Li2CO3_0p3997--2min.xrdml          536  spinel        0.23     4.1748   -0.076 %    0.0021  +0.07     4       16
+  M  NiO_0p2030-Li2CO3_0p2999-TiO2_0p5025--2min.xrdml           566  rocksalt      0.23     4.1742   -0.090 %    0.0042  +0.05     5       14
+  M  NiO_0p2030-Li2CO3_0p2999-TiO2_0p5025--8min.xrdml          1071  rocksalt      0.22     4.1745   -0.083 %    0.0042  +0.06     5       18
+  M  NiO_0p3035-Bi2O3_0p3016-Li2CO3_0p3997--2min.xrdml          536  spinel        0.23     4.1748   -0.076 %    0.0042  +0.07     4       16
   M  NiO_0p3035-Bi2O3_0p3016-Li2CO3_0p3997--8min.xrdml          922  spinel        0.16     4.1705   -0.180 %    0.0104  +0.00     3       16
-  M  TiO2+MnO.xy                                               2203  rocksalt      0.91     4.4451   -0.021 %    0.0022  -0.01     7        5
+  M  TiO2+MnO.xy                                               2203  rocksalt      0.91     4.4451   -0.021 %    0.0044  -0.01     7        5
   M  V2O5_0p3005-NiO_0p4020-TiO2_0p3020--2min.xrdml             370  rocksalt      0.48     4.1742   -0.091 %    0.0104  +0.03     6       17
-  M  V2O5_0p3005-NiO_0p4020-TiO2_0p3020--8min.xrdml             663  rocksalt      0.46     4.1757   -0.055 %    0.0021  +0.06     6       18
+  M  V2O5_0p3005-NiO_0p4020-TiO2_0p3020--8min.xrdml             663  rocksalt      0.46     4.1757   -0.055 %    0.0042  +0.06     6       18
 
 Temoins sans phase cubique (N) : meilleure des cinq structures
-  N  Li2CO3_0p9001-ZrO2_0p1000--8min.xrdml                     1519  perovskite    0.07
+  N  Li2CO3_0p9001-ZrO2_0p1000--8min.xrdml                     1519  pyrochlore    0.12
   N  TiO2_0p4009-ZnO_0p6010--8min.xrdml                        1704  rocksalt      0.08
   N  V2O5_0p2012-La(OH)3_0p5004-MnCO3_0p3013--8min.xrdml        610  spinel        0.04
-  N  V2O5_0p2013-La(OH)3_0p5000-ZrO2_0p3001--8min.xrdml         573  fluorite      0.09
+  N  V2O5_0p2013-La(OH)3_0p5000-ZrO2_0p3001--8min.xrdml         573  fluorite      0.07
   N  V2O5_0p3015-TiO2_0p6998--8min.xrdml                       1593  pyrochlore    0.09
   N  V2O5_0p6008-ZnO_0p4010--8min.xrdml                         939  rocksalt      0.08
   N  V2O5_0p7006-MnCO3_0p3001--8min.xrdml                       662  pyrochlore    0.04
   N  V2O5_0p8011-ZrO2_0p2012--8min.xrdml                        705  fluorite      0.00
 
 Criteres
-  1 P : rocksalt premier et annonce           6 / 7  -> NON ATTEINT
+  1 P : rocksalt premier et annonce           5 / 7  -> NON ATTEINT
   2 P : maille a moins de 0.10 %              7 / 7  -> atteint
   3 M : maille a moins de 0.25 %             10 / 10 -> atteint
   4 melanges : phase etrangere signalee      16 / 16 -> atteint
@@ -55,6 +55,6 @@ Jeu vierge (A1)
   6 spinelles : premier, annonce, maille a 0,25 %   2 / 2  -> atteint
   7 temoins : rien d'annonce                        8 / 8  -> atteint
 
-Incertitude affichee >= ecart reel : 13 cas sur 17
+Incertitude affichee >= ecart reel : 17 cas sur 17
 
 genere par tools/validate_xrd_real.py
