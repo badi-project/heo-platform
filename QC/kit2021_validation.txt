@@ -1,0 +1,92 @@
+Vrais oxydes a haute entropie (Y,Sm,La,Ce,Pr)Ox : maille predite et diffractogrammes mesures
+protocole et criteres : docs/protocoles/10_heo_mesures.md ; donnees : data/reference/kit2021/
+
+echantillons retenus : 72 (6 en Ia-3, maille divisee par deux)
+longueur d'onde, ecart maximal sur CeO2 et PrOx : Cu 100.00 %, Co 100.00 %, Mo 4.39 %, Cr 100.00 %, Fe 100.00 % -> Mo
+
+   no  Ce    La    Pr    Sm    Y     groupe  a publiee  a predite  ecart    a affinee  ecart    +/-aff.  1er        annonce
+   31  0.05  0.24  0.23  0.23  0.25  Ia-3      5.4793    5.5127   +0.61 %  non affinee  perovskite none
+   32  0.11  0.22  0.21  0.23  0.23  Fm-3m     5.4966    5.5072   +0.19 %  non affinee  spinel     none
+   33  0.15  0.23  0.21  0.21  0.20  Fm-3m     5.4819    5.5094   +0.50 %  non affinee  perovskite none
+   34  0.24  0.24  0.23  0.24  0.05  Fm-3m     5.4914    5.5221   +0.56 %  non affinee  spinel     none
+   35  0.23  0.24  0.21  0.22  0.10  Fm-3m     5.4866    5.5172   +0.56 %  non affinee  spinel     none
+   36  0.21  0.23  0.20  0.21  0.15  Fm-3m     5.4851    5.5110   +0.47 %  non affinee  spinel     none
+   37  0.23  0.25  0.21  0.06  0.25  Fm-3m     5.4736    5.4992   +0.47 %  non affinee  perovskite none
+   38  0.22  0.24  0.21  0.10  0.23  Fm-3m     5.4811    5.5009   +0.36 %  non affinee  perovskite none
+   39  0.21  0.22  0.20  0.15  0.22  Fm-3m     5.4717    5.5000   +0.52 %  non affinee  perovskite none
+   40  0.23  0.06  0.22  0.23  0.26  Fm-3m     5.4323    5.4636   +0.57 %  non affinee  perovskite none
+   41  0.22  0.11  0.21  0.21  0.25  Fm-3m     5.4570    5.4751   +0.33 %  non affinee  perovskite none
+   42  0.21  0.16  0.21  0.21  0.21  Fm-3m     5.4599    5.4902   +0.56 %  non affinee  perovskite none
+   43  0.23  0.24  0.05  0.23  0.25  Fm-3m     5.4730    5.5039   +0.57 %  non affinee  fluorite   none
+   44  0.21  0.23  0.10  0.22  0.24  Fm-3m     5.4845    5.5032   +0.34 %  non affinee  spinel     none
+   45  0.21  0.22  0.14  0.21  0.22  Fm-3m     5.4984    5.5024   +0.07 %  non affinee  spinel     none
+   46  0.06  0.29  0.26  0.28  0.11  Fm-3m     5.4894    5.5380   +0.88 %  non affinee  perovskite none
+   47  0.06  0.26  0.25  0.26  0.17  Fm-3m     5.4917    5.5251   +0.61 %  non affinee  perovskite none
+   48  0.12  0.30  0.25  0.27  0.06  Fm-3m     5.5069    5.5414   +0.63 %  non affinee  perovskite none
+   49  0.11  0.25  0.24  0.24  0.16  Fm-3m     5.4967    5.5206   +0.43 %  non affinee  spinel     none
+   50  0.17  0.28  0.25  0.25  0.05  Fm-3m     5.5062    5.5347   +0.52 %  non affinee  spinel     none
+   51  0.17  0.25  0.22  0.24  0.12  Fm-3m     5.4886    5.5213   +0.60 %  non affinee  perovskite none
+   52  0.28  0.29  0.24  0.13  0.06  Fm-3m     5.4911    5.5257   +0.63 %  non affinee  spinel     none
+   53  0.27  0.27  0.23  0.17  0.06  Fm-3m     5.4924    5.5234   +0.56 %  non affinee  spinel     none
+   54  0.27  0.30  0.24  0.06  0.13  Fm-3m     5.4834    5.5191   +0.65 %  non affinee  perovskite none
+   55  0.24  0.25  0.22  0.17  0.12  Fm-3m     5.4871    5.5150   +0.51 %  non affinee  spinel     none
+   56  0.25  0.29  0.23  0.06  0.17  Fm-3m     5.4829    5.5143   +0.57 %  non affinee  perovskite none
+   57  0.24  0.26  0.22  0.12  0.16  Fm-3m     5.4868    5.5115   +0.45 %  non affinee  spinel     none
+   58  0.27  0.13  0.24  0.06  0.30  Fm-3m     5.4410    5.4664   +0.47 %  non affinee  perovskite none
+   59  0.26  0.18  0.24  0.06  0.26  Fm-3m     5.4612    5.4815   +0.37 %  non affinee  perovskite none
+   60  0.27  0.06  0.25  0.12  0.30  Fm-3m     5.4253    5.4535   +0.52 %  non affinee  perovskite none
+   61  0.23  0.18  0.22  0.12  0.25  Fm-3m     5.4636    5.4863   +0.41 %  non affinee  perovskite none
+   62  0.26  0.06  0.23  0.17  0.28  Fm-3m     5.4286    5.4578   +0.54 %  non affinee  perovskite none
+   63  0.24  0.13  0.23  0.17  0.23  Fm-3m     5.4364    5.4787   +0.78 %  non affinee  perovskite none
+   64  0.27  0.07  0.11  0.27  0.28  Fm-3m     5.4222    5.4636   +0.76 %  non affinee  perovskite none
+   65  0.26  0.07  0.16  0.25  0.26  Fm-3m     5.4447    5.4651   +0.38 %  non affinee  perovskite none
+   66  0.27  0.13  0.05  0.26  0.29  Fm-3m     5.4468    5.4754   +0.53 %  non affinee  fluorite   none
+   67  0.24  0.13  0.16  0.23  0.24  Fm-3m     5.4488    5.4802   +0.58 %  non affinee  perovskite none
+   68  0.26  0.18  0.05  0.25  0.26  Fm-3m     5.4637    5.4892   +0.47 %  non affinee  spinel     none
+   69  0.24  0.18  0.11  0.24  0.23  Fm-3m     5.4737    5.4925   +0.34 %  non affinee  spinel     none
+   70  0.27  0.29  0.05  0.12  0.27  Fm-3m     5.4668    5.5066   +0.73 %  non affinee  fluorite   none
+   72  0.26  0.30  0.11  0.06  0.27  Fm-3m     5.4591    5.5068   +0.87 %  non affinee  spinel     none
+   73  0.22  0.25  0.10  0.17  0.26  Fm-3m     5.4790    5.5032   +0.44 %  non affinee  rocksalt   none
+   74  0.25  0.26  0.16  0.06  0.27  Fm-3m     5.4759    5.4986   +0.41 %  non affinee  spinel     none
+   75  0.24  0.25  0.15  0.11  0.25  Fm-3m     5.4841    5.5007   +0.30 %  non affinee  spinel     none
+   76  0.11  0.28  0.26  0.06  0.28  Fm-3m     5.4920    5.5092   +0.31 %  non affinee  perovskite none
+   77  0.17  0.27  0.24  0.05  0.27  Fm-3m     5.4793    5.5043   +0.45 %  non affinee  perovskite none
+   78  0.07  0.29  0.25  0.12  0.27  Fm-3m     5.4884    5.5164   +0.51 %  non affinee  perovskite none
+   79  0.16  0.26  0.23  0.11  0.24  Fm-3m     5.4998    5.5077   +0.14 %  non affinee  spinel     none
+   80  0.06  0.25  0.25  0.17  0.27  Fm-3m     5.5000    5.5102   +0.19 %  non affinee  perovskite none
+   81  0.10  0.24  0.23  0.17  0.26  Fm-3m     5.4953    5.5069   +0.21 %  non affinee  perovskite none
+   82  0.06  0.30  0.11  0.26  0.27  Ia-3      5.4706    5.5248   +0.99 %  non affinee  perovskite none
+   83  0.06  0.25  0.16  0.26  0.27  Fm-3m     5.4898    5.5138   +0.44 %  non affinee  fluorite   none
+   84  0.12  0.28  0.05  0.27  0.28  Fm-3m     5.4690    5.5169   +0.88 %  non affinee  spinel     none
+   85  0.11  0.26  0.15  0.22  0.26  Fm-3m     5.4751    5.5128   +0.69 %  non affinee  fluorite   none
+   86  0.17  0.26  0.05  0.26  0.26  Fm-3m     5.4865    5.5115   +0.46 %  non affinee  fluorite   none
+   87  0.16  0.27  0.10  0.23  0.24  Fm-3m     5.4801    5.5148   +0.63 %  non affinee  spinel     none
+   90  0.28  0.28  0.11  0.27  0.06  Fm-3m     5.4982    5.5292   +0.56 %  non affinee  spinel     none
+   91  0.25  0.26  0.11  0.23  0.15  Fm-3m     5.4768    5.5164   +0.72 %  non affinee  spinel     none
+   93  0.24  0.26  0.16  0.23  0.11  Fm-3m     5.4949    5.5206   +0.47 %  non affinee  spinel     none
+   94  0.28  0.13  0.26  0.27  0.06  Fm-3m     5.4639    5.4963   +0.59 %  non affinee  perovskite none
+   95  0.25  0.18  0.24  0.26  0.07  Fm-3m     5.4674    5.5074   +0.73 %  non affinee  perovskite none
+   96  0.28  0.07  0.26  0.28  0.11  Fm-3m     5.4469    5.4791   +0.59 %  non affinee  perovskite none
+   97  0.25  0.18  0.22  0.23  0.12  Fm-3m     5.4718    5.5017   +0.55 %  non affinee  perovskite none
+   98  0.26  0.07  0.25  0.25  0.17  Fm-3m     5.4325    5.4733   +0.75 %  non affinee  perovskite none
+   99  0.24  0.13  0.22  0.24  0.17  Fm-3m     5.4578    5.4870   +0.54 %  non affinee  perovskite none
+  100  0.11  0.07  0.30  0.26  0.26  Ia-3      5.4286    5.4729   +0.82 %  non affinee  perovskite none
+  101  0.18  0.06  0.25  0.25  0.26  Fm-3m     5.4246    5.4668   +0.78 %  non affinee  perovskite none
+  102  0.06  0.13  0.25  0.27  0.29  Ia-3      5.4493    5.4861   +0.68 %  non affinee  perovskite none
+  103  0.16  0.11  0.23  0.24  0.26  Ia-3      5.4443    5.4784   +0.63 %  non affinee  perovskite none
+  104  0.06  0.17  0.24  0.25  0.28  Ia-3      5.4678    5.4950   +0.50 %  non affinee  perovskite none
+  105  0.10  0.17  0.23  0.24  0.26  Fm-3m     5.4662    5.4944   +0.52 %  non affinee  perovskite none
+  106  0.21  0.22  0.19  0.19  0.19  Fm-3m     5.4683    5.5044   +0.66 %  non affinee  perovskite none
+
+maille predite : biais +0.54 %, ecart absolu moyen 0.54 % (0.13 % une fois le biais retire) ;
+  prediction constante egale a la moyenne de la serie : 0.32 % ; correlation lineaire 0.90
+
+Criteres
+  1 maille predite, ecart absolu moyen <= 1 %     0.54 % -> atteint
+  2 correlation de rang >= 0,70                     0.84 -> atteint
+  3 fluorine premiere et annoncee >= 95 %         0 / 72 -> NON ATTEINT
+  4a maille affinee, ecart median <= 0,10 %        nan % -> NON ATTEINT
+  4b maille affinee, 95e centile <= 0,25 %         nan % -> NON ATTEINT
+  5 incertitude couvrant l'ecart >= 90 %          0 / 72 -> NON ATTEINT
+
+genere par tools/validate_kit2021.py
